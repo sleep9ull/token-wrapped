@@ -91,8 +91,8 @@ export function LandingGenerator({
           <img src="/favicon.svg" alt="" className="tw-hero-icon" />
           <span aria-hidden="true" className="tw-hero-divider" />
           <h1 className="tw-hero-title">
-            Your 2026
-            <br className="tw-mobile-br" /> in Token
+            <span className="tw-hero-line">Your AI year,</span>
+            <span className="tw-hero-line tw-hero-line-accent">unwrapped.</span>
           </h1>
         </div>
 

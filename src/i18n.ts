@@ -1,7 +1,7 @@
 export const copy = {
   brand: 'token-wrapped',
   heroKicker: '/ 2026 Year Wall Generator',
-  heroTitle: 'Your 2026 in Token',
+  heroTitle: 'Your AI year, unwrapped.',
   heroSub:
     'Pull your public profile from tokens.ci, tokscale.ai, or viberank.app — or connect your local Magpie gateway / export with zero server upload.',
   sourceLabel: '/ 01 Choose Data Source',
