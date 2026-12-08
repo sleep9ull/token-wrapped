@@ -153,8 +153,8 @@ export function ReportWorkspace({
   const [mode, setMode] = useState<WorkspaceMode>('wall');
   const [layoutId, setLayoutId] = useState<CardLayoutId>(() =>
     typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
-      ? 'specimen'
-      : 'monograph'
+      ? 'portrait'
+      : 'landscape'
   );
   const [themeId, setThemeId] = useState<WallThemeId>(resolveInitialTheme);
   const [exportBusy, setExportBusy] = useState(false);
@@ -203,7 +203,7 @@ export function ReportWorkspace({
     }
     await document.fonts.ready;
     const fontCss = await getEmbeddedFontCss();
-    const scale = activeLayout.id === 'monograph' ? 2 : 3;
+    const scale = activeLayout.id === 'landscape' ? 2 : 3;
     const blob = await domToBlob(exportCardRef.current, {
       width: activeLayout.width,
       height: activeLayout.height,

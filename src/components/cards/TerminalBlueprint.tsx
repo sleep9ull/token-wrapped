@@ -10,12 +10,13 @@ import {
   MONTH_NAMES,
   resolveSafeAvatarSrc,
   typo,
-  WALL_THEMES,
   WEEKDAY_NAMES,
 } from '../../theme/design';
 import { ArchitecturalAvatar, FrameCrosshairs } from '../PlusMarks';
 import { TokenWallSvg } from '../TokenWallSvg';
-import { PORTRAIT_H, PORTRAIT_W } from './SpecimenCard';
+
+export const PORTRAIT_W = 380;
+export const PORTRAIT_H = 675;
 
 function SchematicBox({
   label,
@@ -24,6 +25,8 @@ function SchematicBox({
   accent,
   ink,
   line,
+  isDark,
+  surfaceBg,
 }: {
   label: string;
   value: string;
@@ -31,6 +34,8 @@ function SchematicBox({
   accent: string;
   ink: string;
   line: string;
+  isDark: boolean;
+  surfaceBg: string;
 }) {
   return (
     <div
@@ -39,15 +44,15 @@ function SchematicBox({
         minWidth: 0,
         padding: '9px 11px',
         border: `1px solid ${highlight ? accent : line}`,
-        background: highlight ? accent : 'rgba(255,255,255,0.03)',
-        color: highlight ? '#141618' : ink,
+        background: highlight ? accent : isDark ? 'rgba(255,255,255,0.03)' : surfaceBg,
+        color: highlight ? (isDark ? '#141618' : '#F4F4F4') : ink,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
         height: 58,
       }}
     >
-      <span style={{ ...typo.kicker, fontSize: 8.5, opacity: highlight ? 0.78 : 0.62, whiteSpace: 'nowrap' }}>{label}</span>
+      <span style={{ ...typo.kicker, fontSize: 8.5, opacity: highlight ? 0.84 : 0.68, whiteSpace: 'nowrap' }}>{label}</span>
       <span
         style={{
           fontFamily: FONT_MONO,
@@ -65,9 +70,8 @@ function SchematicBox({
 }
 
 export function TerminalBlueprint({ report, theme }: CardRenderProps) {
-  // Terminal Blueprint uses Carbon palette, staying dark schematic
-  const darkTheme = theme.isDark ? theme : WALL_THEMES.carbon;
-  const accent = theme.id === 'sheet' ? '#C4E817' : darkTheme.accent;
+  const accent = theme.accent;
+  const gridLine = theme.isDark ? 'rgba(234,234,234,0.035)' : 'rgba(30,30,30,0.045)';
   const avatarSrc = resolveSafeAvatarSrc(report.user.avatarUrl, report.source, report.user.username);
   const badge = getStandingBadge(report);
 
@@ -84,11 +88,10 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
       style={{
         width: PORTRAIT_W,
         height: PORTRAIT_H,
-        backgroundColor: '#111315',
-        backgroundImage:
-          'linear-gradient(rgba(234,234,234,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(234,234,234,0.035) 1px, transparent 1px)',
+        backgroundColor: theme.isDark ? '#111315' : theme.bg,
+        backgroundImage: `linear-gradient(${gridLine} 1px, transparent 1px), linear-gradient(90deg, ${gridLine} 1px, transparent 1px)`,
         backgroundSize: '20px 20px',
-        color: '#EAEAEA',
+        color: theme.ink,
         padding: 16,
         boxSizing: 'border-box',
         fontFamily: FONT_SANS,
@@ -98,8 +101,8 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
         style={{
           width: '100%',
           height: '100%',
-          background: 'rgba(20, 22, 24, 0.92)',
-          border: '1px solid rgba(234,234,234,0.18)',
+          background: theme.isDark ? 'rgba(20, 22, 24, 0.92)' : theme.surface,
+          border: `1px solid ${theme.lineStrong}`,
           padding: '16px 18px 14px',
           position: 'relative',
           display: 'flex',
@@ -107,7 +110,7 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
           gap: 12,
         }}
       >
-        <FrameCrosshairs color={accent} />
+        <FrameCrosshairs color={theme.plus} />
 
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -116,7 +119,7 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
               style={{
                 ...typo.mono,
                 fontSize: 11.5,
-                color: '#EAEAEA',
+                color: theme.ink,
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',
@@ -131,14 +134,14 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
                 initials={report.user.username.slice(0, 2).toUpperCase()}
                 size={30}
                 bg={accent}
-                fg="#141618"
-                borderColor="rgba(234,234,234,0.22)"
+                fg={theme.isDark ? '#141618' : '#F4F4F4'}
+                borderColor={theme.lineStrong}
               />
               <span
                 style={{
                   ...typo.mono,
                   fontSize: 11.5,
-                  color: '#EAEAEA',
+                  color: theme.ink,
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap',
@@ -155,7 +158,7 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
 
         {/* Hero Statement */}
         <div style={{ paddingTop: 4 }}>
-          <div style={{ ...typo.mono, fontSize: 11, color: 'rgba(234,234,234,0.62)' }}>
+          <div style={{ ...typo.mono, fontSize: 11, color: theme.muted }}>
             THIS YEAR I PROCESSED
           </div>
           <div
@@ -178,7 +181,7 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
               fontSize: 22,
               fontWeight: 500,
               letterSpacing: '-0.025em',
-              color: '#EAEAEA',
+              color: theme.ink,
               marginTop: 6,
               whiteSpace: 'nowrap',
             }}
@@ -195,15 +198,19 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
               value={`${formatInt(report.longestStreak.days)} days`}
               highlight
               accent={accent}
-              ink="#EAEAEA"
-              line="rgba(234,234,234,0.18)"
+              ink={theme.ink}
+              line={theme.line}
+              isDark={theme.isDark}
+              surfaceBg={theme.bg}
             />
             <SchematicBox
               label="Est. Spend"
               value={formatCost(report.totals.totalCost)}
               accent={accent}
-              ink="#EAEAEA"
-              line="rgba(234,234,234,0.18)"
+              ink={theme.ink}
+              line={theme.line}
+              isDark={theme.isDark}
+              surfaceBg={theme.bg}
             />
           </div>
           <div style={{ display: 'flex', gap: 7 }}>
@@ -211,15 +218,19 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
               label="Peak Month"
               value={bestMonth}
               accent={accent}
-              ink="#EAEAEA"
-              line="rgba(234,234,234,0.18)"
+              ink={theme.ink}
+              line={theme.line}
+              isDark={theme.isDark}
+              surfaceBg={theme.bg}
             />
             <SchematicBox
               label="Peak Weekday"
               value={bestDay}
               accent={accent}
-              ink="#EAEAEA"
-              line="rgba(234,234,234,0.18)"
+              ink={theme.ink}
+              line={theme.line}
+              isDark={theme.isDark}
+              surfaceBg={theme.bg}
             />
           </div>
           <div style={{ display: 'flex', gap: 7 }}>
@@ -227,16 +238,20 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
               label="Lead Model"
               value={leadModel}
               accent={accent}
-              ink="#EAEAEA"
-              line="rgba(234,234,234,0.18)"
+              ink={theme.ink}
+              line={theme.line}
+              isDark={theme.isDark}
+              surfaceBg={theme.bg}
             />
             <SchematicBox
               label="Persona"
               value={report.persona.title}
               highlight
               accent={accent}
-              ink="#EAEAEA"
-              line="rgba(234,234,234,0.18)"
+              ink={theme.ink}
+              line={theme.line}
+              isDark={theme.isDark}
+              surfaceBg={theme.bg}
             />
           </div>
         </div>
@@ -246,7 +261,7 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
             style={{
               ...typo.mono,
               fontSize: 9.5,
-              color: 'rgba(234,234,234,0.62)',
+              color: theme.muted,
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',
@@ -258,17 +273,17 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
 
         {/* Matrix + Footer */}
         <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <TokenWallSvg report={report} theme={darkTheme} width={310} gap={1.5} />
+          <TokenWallSvg report={report} theme={theme} width={310} gap={1.5} />
           <div
             style={{
-              borderTop: '1px solid rgba(234,234,234,0.16)',
+              borderTop: `1px solid ${theme.line}`,
               paddingTop: 8,
               display: 'flex',
               justifyContent: 'space-between',
               gap: 8,
               ...typo.mono,
               fontSize: 9.5,
-              color: 'rgba(234,234,234,0.58)',
+              color: theme.muted,
             }}
           >
             <span style={{ whiteSpace: 'nowrap' }}>token-wrapped.com</span>

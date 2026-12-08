@@ -6,7 +6,7 @@ import { MagpieImportPanel } from './MagpieImportPanel';
 import { FrameCrosshairs } from './PlusMarks';
 import { ResponsiveCardFrame } from './ResponsiveCardFrame';
 import { MONOGRAPH_H, MONOGRAPH_W, MonographWall } from './cards/MonographWall';
-import { PORTRAIT_H, PORTRAIT_W, SpecimenCard } from './cards/SpecimenCard';
+import { PORTRAIT_H, PORTRAIT_W, TerminalBlueprint } from './cards/TerminalBlueprint';
 
 interface LandingGeneratorProps {
   demoReport: YearWallReport;
@@ -345,7 +345,7 @@ export function LandingGenerator({
             background={WALL_THEMES.sheet.bg}
           >
             {isMobile ? (
-              <SpecimenCard report={demoReport} theme={WALL_THEMES.sheet} />
+              <TerminalBlueprint report={demoReport} theme={WALL_THEMES.sheet} />
             ) : (
               <MonographWall report={demoReport} theme={WALL_THEMES.sheet} />
             )}
