@@ -69,13 +69,6 @@ export function LandingGenerator({
     await onGenerateRemote(source, clean, year);
   };
 
-  const quickTry = async (src: 'tokens' | 'tokscale' | 'viberank', handle: string) => {
-    setSource(src);
-    setUsername(handle);
-    setLocalError(null);
-    await onGenerateRemote(src, handle, year);
-  };
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2.25rem' }}>
       {/* Editorial Hero matching sleep9ull.com / stripe.dev */}
@@ -283,25 +276,9 @@ export function LandingGenerator({
                 type="button"
                 className="essay-control essay-control-btn"
                 style={{ height: 26, fontSize: 11 }}
-                onClick={() => quickTry('tokens', 'sleep9ull')}
+                onClick={() => onReportReady(demoReport)}
               >
-                tokens.ci/@sleep9ull
-              </button>
-              <button
-                type="button"
-                className="essay-control essay-control-btn"
-                style={{ height: 26, fontSize: 11 }}
-                onClick={() => quickTry('tokscale', '19h')}
-              >
-                tokscale.ai/@19h
-              </button>
-              <button
-                type="button"
-                className="essay-control essay-control-btn"
-                style={{ height: 26, fontSize: 11 }}
-                onClick={() => quickTry('viberank', 'metalcorpe')}
-              >
-                viberank.app/@metalcorpe
+                Get a preview demo
               </button>
             </div>
 
@@ -359,7 +336,7 @@ export function LandingGenerator({
           role="button"
           tabIndex={0}
           onKeyDown={(e) => e.key === 'Enter' && onReportReady(demoReport)}
-          aria-label="Open @sleep9ull 2026 Year Wall"
+          aria-label="Open 2026 Year Wall preview demo"
           style={{ width: '100%', cursor: 'pointer' }}
         >
           <ResponsiveCardFrame

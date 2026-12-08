@@ -10,9 +10,9 @@ export const copy = {
   generateBtn: 'Start Wrapping →',
   loadingBtn: 'Fetching public telemetry...',
   demoKicker: '/ Live Specimen',
-  demoTitle: 'Preview: @sleep9ull’s 2026 Year Wall',
+  demoTitle: 'Preview: 2026 AI Token Year Wall',
   demoCta: 'Inspect full interactive wall →',
-  quickSamples: 'Live public examples:',
+  quickSamples: 'Live example:',
   magpiePanelTitle: 'Magpie integration (browser-only, with your consent)',
   magpiePanelSub:
     'Your Magpie gateway data and exported files are parsed strictly inside this browser tab. Nothing is uploaded to any server.',

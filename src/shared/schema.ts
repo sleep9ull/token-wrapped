@@ -78,6 +78,7 @@ export interface PersonaInfo {
 }
 
 export interface YearWallReport {
+  isDemo?: boolean;
   source: DataSourceId;
   sourceLabel: string;
   sourceUrl: string | null;

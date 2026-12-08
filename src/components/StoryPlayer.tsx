@@ -49,9 +49,11 @@ const SLIDES: SlideSpec[] = [
           <div style={{ fontFamily: FONT_SANS, fontSize: 'clamp(4.5rem, 11vw, 7rem)', fontWeight: 500, letterSpacing: '-0.05em', lineHeight: 0.95 }}>
             {report.year}
           </div>
-          <div style={{ fontFamily: FONT_SANS, fontSize: 'clamp(1.6rem, 4vw, 2.4rem)', fontWeight: 500, letterSpacing: '-0.03em', marginTop: 12 }}>
-            @{report.user.username}
-          </div>
+          {!report.isDemo && (
+            <div style={{ fontFamily: FONT_SANS, fontSize: 'clamp(1.6rem, 4vw, 2.4rem)', fontWeight: 500, letterSpacing: '-0.03em', marginTop: 12 }}>
+              @{report.user.username}
+            </div>
+          )}
           <div style={{ fontSize: 16, color: 'rgba(30,30,30,0.68)', marginTop: 8 }}>
             Your architectural year wall of AI tokens, streaks, and context efficiency.
           </div>
@@ -250,14 +252,16 @@ const SLIDES: SlideSpec[] = [
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <ArchitecturalAvatar
-                src={avatarSrc}
-                initials={report.user.username.slice(0, 2).toUpperCase()}
-                size={46}
-                bg="#1E1E1E"
-                fg="#EAEAEA"
-                borderColor="rgba(30,30,30,0.28)"
-              />
+              {!report.isDemo && (
+                <ArchitecturalAvatar
+                  src={avatarSrc}
+                  initials={report.user.username.slice(0, 2).toUpperCase()}
+                  size={46}
+                  bg="#1E1E1E"
+                  fg="#EAEAEA"
+                  borderColor="rgba(30,30,30,0.28)"
+                />
+              )}
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: 22, fontWeight: 600, letterSpacing: '-0.03em' }}>
                   {report.persona.title}

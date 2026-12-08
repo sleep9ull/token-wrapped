@@ -25,7 +25,20 @@ function parseRoutePath(pathname: string): {
 }
 
 export function App() {
-  const demoReport = useMemo(() => normalizeTokensWrappedPayload(demoRaw), []);
+  const demoReport = useMemo<YearWallReport>(() => {
+    const normalized = normalizeTokensWrappedPayload(demoRaw);
+    return {
+      ...normalized,
+      isDemo: true,
+      sourceUrl: null,
+      user: {
+        ...normalized.user,
+        username: 'demo',
+        displayName: 'Preview Demo',
+        avatarUrl: null,
+      },
+    };
+  }, []);
   const [activeReport, setActiveReport] = useState<YearWallReport | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -87,16 +100,17 @@ export function App() {
     [fetchCommunityStats]
   );
 
-  // Sync with initial URL (/u/:source/:username) and popstate
+  // Sync with initial URL (/demo or /u/:source/:username) and popstate
   useEffect(() => {
     const syncFromLocation = () => {
+      if (window.location.pathname === '/demo') {
+        setActiveReport(demoReport);
+        return;
+      }
       const route = parseRoutePath(window.location.pathname);
       if (route) {
         const src =
           route.source === 'tokscale' || route.source === 'viberank' ? route.source : 'tokens';
-        if (src === 'tokens' && route.username.toLowerCase() === 'sleep9ull') {
-          setActiveReport(demoReport);
-        }
         loadRemoteUser(src, route.username, 2026, false);
       } else {
         setActiveReport(null);
@@ -117,7 +131,9 @@ export function App() {
   const handleReportReady = (report: YearWallReport) => {
     setError(null);
     setActiveReport(report);
-    if (report.source === 'tokens' || report.source === 'tokscale' || report.source === 'viberank') {
+    if (report.isDemo) {
+      window.history.pushState(null, '', '/demo');
+    } else if (report.source === 'tokens' || report.source === 'tokscale' || report.source === 'viberank') {
       window.history.pushState(
         null,
         '',
@@ -163,9 +179,10 @@ export function App() {
             onBackHome={handleBackHome}
             refreshing={loading}
             onRefreshRemote={
-              activeReport.source === 'tokens' ||
-              activeReport.source === 'tokscale' ||
-              activeReport.source === 'viberank'
+              !activeReport.isDemo &&
+              (activeReport.source === 'tokens' ||
+                activeReport.source === 'tokscale' ||
+                activeReport.source === 'viberank')
                 ? () =>
                     loadRemoteUser(
                       activeReport.source as 'tokens' | 'tokscale' | 'viberank',

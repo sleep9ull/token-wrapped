@@ -97,11 +97,15 @@ function buildShareCopy(
         `See the full Year Wall: ${targetUrl}`,
       ].join('\n');
     case 'reddit':
-      return `My ${report.year} AI Token Year Wall (@${report.user.username}): ${tokens} tokens · ${cost} est. spend · ${streak} · ${modelLine}\n\n${targetUrl}`;
+      return report.isDemo
+        ? `My ${report.year} AI Token Year Wall: ${tokens} tokens · ${cost} est. spend · ${streak} · ${modelLine}\n\n${targetUrl}`
+        : `My ${report.year} AI Token Year Wall (@${report.user.username}): ${tokens} tokens · ${cost} est. spend · ${streak} · ${modelLine}\n\n${targetUrl}`;
     case 'general':
     default:
       return [
-        `@${report.user.username} — ${report.year} AI Token Year Wall (${report.sourceLabel})`,
+        report.isDemo
+          ? `${report.year} AI Token Year Wall (${report.sourceLabel})`
+          : `@${report.user.username} — ${report.year} AI Token Year Wall (${report.sourceLabel})`,
         `${tokens} tokens · ${cost} est. spend · ${streak}`,
         modelLine,
         targetUrl,
@@ -166,7 +170,9 @@ export function ReportWorkspace({
   const activeTheme = WALL_THEME_LIST.find((th) => th.id === themeId) ?? WALL_THEME_LIST[0];
   const CardComp = activeLayout.Component;
 
-  const isRemote = report.source === 'tokens' || report.source === 'tokscale' || report.source === 'viberank';
+  const isRemote =
+    !report.isDemo &&
+    (report.source === 'tokens' || report.source === 'tokscale' || report.source === 'viberank');
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://token-wrapped.com';
   const themeQuery = activeTheme.id !== 'sheet' ? `?theme=${activeTheme.id}` : '';
   const shareUrl = isRemote
@@ -230,7 +236,7 @@ export function ReportWorkspace({
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `token-wrapped-${report.user.username}-${report.year}-${activeLayout.id}-${activeTheme.id}.png`;
+      a.download = `token-wrapped-${report.isDemo ? 'demo' : report.user.username}-${report.year}-${activeLayout.id}-${activeTheme.id}.png`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -294,8 +300,17 @@ export function ReportWorkspace({
           </button>
 
           <span className="tw-ws-user-tag">
-            @{report.user.username}
-            <span style={{ color: 'var(--muted)' }}> · {report.sourceLabel} · {report.year}</span>
+            {report.isDemo ? (
+              <>
+                Preview Demo
+                <span style={{ color: 'var(--muted)' }}> · {report.year} · Data Only</span>
+              </>
+            ) : (
+              <>
+                @{report.user.username}
+                <span style={{ color: 'var(--muted)' }}> · {report.sourceLabel} · {report.year}</span>
+              </>
+            )}
           </span>
 
           {isRemote && onRefreshRemote && (
@@ -633,6 +648,8 @@ export function ReportWorkspace({
               >
                 {isRemote
                   ? 'Link embeds a live 1200×630 PNG Year Wall card (twitter:card = summary_large_image) — pasting on X attaches the image & link automatically.'
+                  : report.isDemo
+                  ? 'Preview demo shows sample telemetry data only — wrap your own handle to generate a shareable card image link.'
                   : 'Magpie reports stay private in your browser — click Copy PNG or Download PNG to attach the image with your post.'}
               </div>
             </section>
@@ -696,7 +713,11 @@ export function ReportWorkspace({
                 </pre>
               </>
             ) : (
-              <div style={{ fontSize: 13.5, color: 'var(--muted)' }}>{t.magpieNoEmbed}</div>
+              <div style={{ fontSize: 13.5, color: 'var(--muted)' }}>
+                {report.isDemo
+                  ? 'Preview demo shows sample data only — wrap your own handle to get a live share link & embeddable SVG badge.'
+                  : t.magpieNoEmbed}
+              </div>
             )}
           </section>
 

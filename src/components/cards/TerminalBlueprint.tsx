@@ -111,15 +111,7 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
 
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
-            <ArchitecturalAvatar
-              src={avatarSrc}
-              initials={report.user.username.slice(0, 2).toUpperCase()}
-              size={30}
-              bg={accent}
-              fg="#141618"
-              borderColor="rgba(234,234,234,0.22)"
-            />
+          {report.isDemo ? (
             <span
               style={{
                 ...typo.mono,
@@ -130,9 +122,32 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
                 whiteSpace: 'nowrap',
               }}
             >
-              @{report.user.username}
+              {report.persona.title.toUpperCase()}
             </span>
-          </div>
+          ) : (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
+              <ArchitecturalAvatar
+                src={avatarSrc}
+                initials={report.user.username.slice(0, 2).toUpperCase()}
+                size={30}
+                bg={accent}
+                fg="#141618"
+                borderColor="rgba(234,234,234,0.22)"
+              />
+              <span
+                style={{
+                  ...typo.mono,
+                  fontSize: 11.5,
+                  color: '#EAEAEA',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                @{report.user.username}
+              </span>
+            </div>
+          )}
           <span style={{ ...typo.mono, fontSize: 10.5, color: accent, whiteSpace: 'nowrap', flexShrink: 0 }}>
             // {report.year} · {badge}
           </span>

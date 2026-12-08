@@ -59,14 +59,16 @@ export function DossierGrid({ report, theme }: CardRenderProps) {
             gap: 12,
           }}
         >
-          <ArchitecturalAvatar
-            src={avatarSrc}
-            initials={report.user.username.slice(0, 2).toUpperCase()}
-            size={56}
-            bg={theme.ink}
-            fg={theme.bg}
-            borderColor={theme.lineStrong}
-          />
+          {!report.isDemo && (
+            <ArchitecturalAvatar
+              src={avatarSrc}
+              initials={report.user.username.slice(0, 2).toUpperCase()}
+              size={56}
+              bg={theme.ink}
+              fg={theme.bg}
+              borderColor={theme.lineStrong}
+            />
+          )}
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 23, fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1.05 }}>
               My {report.year}
@@ -82,7 +84,7 @@ export function DossierGrid({ report, theme }: CardRenderProps) {
                 whiteSpace: 'nowrap',
               }}
             >
-              @{report.user.username}
+              {report.isDemo ? report.persona.title.toUpperCase() : `@${report.user.username}`}
             </div>
           </div>
           <div

@@ -119,57 +119,104 @@ export function MonographWall({ report, theme }: CardRenderProps) {
               minWidth: 0,
             }}
           >
-            <ArchitecturalAvatar
-              src={avatarSrc}
-              initials={report.user.username.slice(0, 2).toUpperCase()}
-              size={64}
-              bg={theme.ink}
-              fg={theme.bg}
-              borderColor={theme.lineStrong}
-            />
-            <div style={{ width: 1, height: 56, background: theme.lineStrong, flexShrink: 0 }} />
-            <div style={{ minWidth: 0 }}>
-              <div
-                style={{
-                  fontSize: 30,
-                  fontWeight: 500,
-                  letterSpacing: '-0.035em',
-                  lineHeight: 1.05,
-                  color: theme.ink,
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                @{report.user.username}
+            {report.isDemo ? (
+              <div style={{ minWidth: 0 }}>
+                <div
+                  style={{
+                    fontSize: 26,
+                    fontWeight: 500,
+                    letterSpacing: '-0.035em',
+                    lineHeight: 1.08,
+                    color: theme.ink,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {report.persona.title}
+                </div>
+                <div
+                  style={{
+                    ...typo.mono,
+                    fontSize: 10.5,
+                    color: theme.accent,
+                    marginTop: 6,
+                    letterSpacing: '0.06em',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  }}
+                >
+                  {report.year} PREVIEW · DATA ONLY
+                </div>
+                <div
+                  style={{
+                    ...typo.mono,
+                    fontSize: 10.5,
+                    color: theme.muted,
+                    marginTop: 2,
+                    letterSpacing: '0.04em',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {report.firstActiveDate} — {report.lastActiveDate}
+                </div>
               </div>
-              <div
-                style={{
-                  ...typo.mono,
-                  fontSize: 10.5,
-                  color: theme.accent,
-                  marginTop: 6,
-                  letterSpacing: '0.06em',
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-              >
-                {report.persona.title.toUpperCase()}
-              </div>
-              <div
-                style={{
-                  ...typo.mono,
-                  fontSize: 10.5,
-                  color: theme.muted,
-                  marginTop: 2,
-                  letterSpacing: '0.04em',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {report.firstActiveDate} — {report.lastActiveDate}
-              </div>
-            </div>
+            ) : (
+              <>
+                <ArchitecturalAvatar
+                  src={avatarSrc}
+                  initials={report.user.username.slice(0, 2).toUpperCase()}
+                  size={64}
+                  bg={theme.ink}
+                  fg={theme.bg}
+                  borderColor={theme.lineStrong}
+                />
+                <div style={{ width: 1, height: 56, background: theme.lineStrong, flexShrink: 0 }} />
+                <div style={{ minWidth: 0 }}>
+                  <div
+                    style={{
+                      fontSize: 30,
+                      fontWeight: 500,
+                      letterSpacing: '-0.035em',
+                      lineHeight: 1.05,
+                      color: theme.ink,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    @{report.user.username}
+                  </div>
+                  <div
+                    style={{
+                      ...typo.mono,
+                      fontSize: 10.5,
+                      color: theme.accent,
+                      marginTop: 6,
+                      letterSpacing: '0.06em',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}
+                  >
+                    {report.persona.title.toUpperCase()}
+                  </div>
+                  <div
+                    style={{
+                      ...typo.mono,
+                      fontSize: 10.5,
+                      color: theme.muted,
+                      marginTop: 2,
+                      letterSpacing: '0.04em',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {report.firstActiveDate} — {report.lastActiveDate}
+                  </div>
+                </div>
+              </>
+            )}
           </div>
 
           {/* KPI 1: Total Tokens */}
@@ -435,7 +482,9 @@ export function MonographWall({ report, theme }: CardRenderProps) {
           }}
         >
           <span style={{ whiteSpace: 'nowrap' }}>
-            token-wrapped.com/u/{report.source}/{report.user.username}
+            {report.isDemo
+              ? 'token-wrapped.com'
+              : `token-wrapped.com/u/${report.source}/${report.user.username}`}
           </span>
           <span style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>UPDATED {report.asOfDate}</span>
         </div>

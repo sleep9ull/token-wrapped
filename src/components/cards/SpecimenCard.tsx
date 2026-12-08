@@ -130,20 +130,11 @@ export function SpecimenCard({ report, theme }: CardRenderProps) {
         </div>
 
         {/* Identity Row */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <ArchitecturalAvatar
-            src={avatarSrc}
-            initials={report.user.username.slice(0, 2).toUpperCase()}
-            size={54}
-            bg={theme.ink}
-            fg={theme.bg}
-            borderColor={theme.lineStrong}
-          />
-          <div style={{ width: 1, height: 46, background: theme.lineStrong, flexShrink: 0 }} />
+        {report.isDemo ? (
           <div style={{ minWidth: 0 }}>
             <div
               style={{
-                fontSize: 24,
+                fontSize: 22,
                 fontWeight: 500,
                 letterSpacing: '-0.035em',
                 lineHeight: 1.08,
@@ -153,13 +144,44 @@ export function SpecimenCard({ report, theme }: CardRenderProps) {
                 whiteSpace: 'nowrap',
               }}
             >
-              @{report.user.username}
+              {report.persona.title}
             </div>
             <div style={{ ...typo.mono, fontSize: 10, color: theme.accent, marginTop: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {report.persona.title.toUpperCase()}
+              {report.firstActiveDate} — {report.lastActiveDate}
             </div>
           </div>
-        </div>
+        ) : (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <ArchitecturalAvatar
+              src={avatarSrc}
+              initials={report.user.username.slice(0, 2).toUpperCase()}
+              size={54}
+              bg={theme.ink}
+              fg={theme.bg}
+              borderColor={theme.lineStrong}
+            />
+            <div style={{ width: 1, height: 46, background: theme.lineStrong, flexShrink: 0 }} />
+            <div style={{ minWidth: 0 }}>
+              <div
+                style={{
+                  fontSize: 24,
+                  fontWeight: 500,
+                  letterSpacing: '-0.035em',
+                  lineHeight: 1.08,
+                  color: theme.ink,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                @{report.user.username}
+              </div>
+              <div style={{ ...typo.mono, fontSize: 10, color: theme.accent, marginTop: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {report.persona.title.toUpperCase()}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Heatmap Matrix */}
         <div style={{ padding: '10px 0', borderTop: `1px solid ${theme.line}`, borderBottom: `1px solid ${theme.line}` }}>
