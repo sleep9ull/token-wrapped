@@ -29,7 +29,7 @@ export function LandingGenerator({
 }: LandingGeneratorProps) {
   const t = copy;
   const [source, setSource] = useState<DataSourceId>('tokens');
-  const [username, setUsername] = useState('sleep9ull');
+  const [username, setUsername] = useState('');
   const [year, setYear] = useState(2026);
   const [localError, setLocalError] = useState<string | null>(null);
 

@@ -25,7 +25,7 @@ export function MagpieImportPanel({
 }: MagpieImportPanelProps) {
   const t = copy;
   const [consented, setConsented] = useState(false);
-  const [labelName, setLabelName] = useState(usernameHint || 'sleep9ull');
+  const [labelName, setLabelName] = useState(usernameHint || '');
   const [gatewayUrl, setGatewayUrl] = useState('http://127.0.0.1:3425');
   const [gatewayToken, setGatewayToken] = useState('');
   const [pastedText, setPastedText] = useState('');
