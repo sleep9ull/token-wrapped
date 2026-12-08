@@ -46,6 +46,17 @@ export function LandingGenerator({
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
+  const isTouchMobileUa =
+    typeof navigator !== 'undefined' &&
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  const magpieDisabled = isMobile || isTouchMobileUa;
+
+  useEffect(() => {
+    if (magpieDisabled && source === 'magpie') {
+      setSource('tokens');
+    }
+  }, [magpieDisabled, source]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (source === 'magpie') return;
@@ -151,19 +162,31 @@ export function LandingGenerator({
 
             <button
               type="button"
-              aria-pressed={source === 'magpie'}
+              disabled={magpieDisabled}
+              aria-pressed={!magpieDisabled && source === 'magpie'}
+              title={magpieDisabled ? 'Magpie local import is available on desktop only' : undefined}
               onClick={() => {
+                if (magpieDisabled) return;
                 setSource('magpie');
                 setLocalError(null);
               }}
               className="tw-source-btn"
-              style={{
-                border: `1px solid ${source === 'magpie' ? 'var(--ink)' : 'var(--line-strong)'}`,
-                background: source === 'magpie' ? 'var(--ink)' : 'var(--page)',
-                color: source === 'magpie' ? '#C4E817' : 'var(--ink)',
-              }}
+              style={
+                magpieDisabled
+                  ? {
+                      border: '1px solid var(--line)',
+                      background: 'var(--page)',
+                      color: 'var(--muted)',
+                    }
+                  : {
+                      border: `1px solid ${source === 'magpie' ? 'var(--ink)' : 'var(--line-strong)'}`,
+                      background: source === 'magpie' ? 'var(--ink)' : 'var(--page)',
+                      color: source === 'magpie' ? '#C4E817' : 'var(--ink)',
+                    }
+              }
             >
-              Magpie
+              <span>Magpie</span>
+              {magpieDisabled && <span className="tw-source-note">(desktop only)</span>}
             </button>
           </div>
 
@@ -183,7 +206,7 @@ export function LandingGenerator({
         </div>
 
         {/* Step 02: Remote Handle OR Magpie Importer */}
-        {source === 'magpie' ? (
+        {source === 'magpie' && !magpieDisabled ? (
           <MagpieImportPanel
             year={year}
             usernameHint={username}
