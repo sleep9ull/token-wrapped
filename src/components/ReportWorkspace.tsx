@@ -379,7 +379,7 @@ export function ReportWorkspace({
                 </pre>
               </>
             ) : (
-              <div style={{ fontSize: 13.5, color: 'var(--muted)' }}>{t.localNoEmbed}</div>
+              <div style={{ fontSize: 13.5, color: 'var(--muted)' }}>{t.magpieNoEmbed}</div>
             )}
           </section>
 

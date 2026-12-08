@@ -91,7 +91,7 @@ export function App() {
     window.history.pushState(null, '', '/');
   };
 
-  const handleLocalOrDemoReady = (report: YearWallReport) => {
+  const handleReportReady = (report: YearWallReport) => {
     setError(null);
     setActiveReport(report);
     if (report.source === 'tokens' || report.source === 'tokscale' || report.source === 'viberank') {
@@ -158,7 +158,7 @@ export function App() {
           <LandingGenerator
             demoReport={demoReport}
             onGenerateRemote={(src, user, yr) => loadRemoteUser(src, user, yr, true)}
-            onReportReady={handleLocalOrDemoReady}
+            onReportReady={handleReportReady}
             loading={loading}
             error={error}
           />

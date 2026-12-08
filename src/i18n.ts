@@ -3,7 +3,7 @@ export const copy = {
   heroKicker: '/ 2026 Year Wall Generator',
   heroTitle: 'Your 2026 AI tokens, drafted as a Year Wall.',
   heroSub:
-    'Pull your public profile from tokens.ci, tokscale.ai, or viberank.app — or import local ccusage, Claude Code, Codex, and Magpie gateway logs with zero server upload.',
+    'Pull your public profile from tokens.ci, tokscale.ai, or viberank.app — or connect your local Magpie gateway / export with zero server upload.',
   sourceLabel: '/ 01 Choose Data Source',
   handleLabel: '/ 02 Enter Handle & Year',
   usernamePlaceholder: 'username (e.g. sleep9ull)',
@@ -13,17 +13,20 @@ export const copy = {
   demoTitle: 'Preview: @sleep9ull’s 2026 Year Wall',
   demoCta: 'Inspect full interactive wall →',
   quickSamples: 'Live public examples:',
-  localTitle: 'Local-first parsing (with your explicit consent)',
-  localSub:
-    'Files and folders you select are parsed strictly inside your browser tab. Zero prompts, transcripts, or usage totals ever leave your device.',
+  magpiePanelTitle: 'Magpie integration (browser-only, with your consent)',
+  magpiePanelSub:
+    'Your Magpie gateway data and exported files are parsed strictly inside this browser tab. Nothing is uploaded to any server.',
   consentLabel:
-    'I consent to reading the local files or local gateway endpoint I explicitly select below inside this browser.',
-  chooseFiles: 'Select JSON / JSONL Files',
-  chooseFolder: 'Select ~/.claude or ~/.codex Folder',
-  magpieTitle: 'Magpie Local Gateway (Optional)',
-  magpieHint: 'Default local endpoint http://127.0.0.1:3425 — or paste JSON output directly below.',
-  connectMagpie: 'Connect Magpie',
-  parsePasted: 'Generate from Pasted JSON / JSONL →',
+    'I consent to reading my local Magpie gateway or exported Magpie usage file inside this browser tab.',
+  magpieGatewayTitle: 'Option A — Connect Local Magpie Gateway',
+  magpieGatewayHint:
+    'Requires adding this site in Magpie → Settings → Network and sharing → Web pages, plus a read-only gateway key.',
+  connectMagpie: 'Connect Magpie →',
+  magpieFileTitle: 'Option B — Import Magpie Export (Zero-Config, Exact Daily Heatmap)',
+  magpieFileHint:
+    'Export full 2026 history via CLI (recommended, includes exact daily timestamps & cost), or pick ~/.config/magpie/usage.jsonl / Magpie JSON.',
+  chooseMagpieFile: 'Select Magpie .csv / .jsonl / .json',
+  parsePasted: 'Generate from Pasted Magpie JSON / CSV →',
   modeWall: 'Year Wall',
   modeStory: 'Story Mode',
   modeTelemetry: 'Full Telemetry',
@@ -36,8 +39,8 @@ export const copy = {
   embedKicker: '/ Embeddable SVG Badge (GitHub README & Personal Site)',
   copyMd: 'Copy Markdown',
   copyHtml: 'Copy <img> HTML',
-  localNoEmbed:
-    'Local / Magpie reports stay private in your browser and have no remote server SVG URL. Use Download PNG above to save and share.',
+  magpieNoEmbed:
+    'Magpie reports stay private in your browser and have no remote server SVG URL. Use Download PNG above to save and share.',
   footerNote:
-    'Architectural drafting-sheet aesthetic · Supports tokens.ci, tokscale.ai, viberank.app, ccusage, Claude Code, Codex & Magpie.',
+    'Architectural drafting-sheet aesthetic · Supports tokens.ci, tokscale.ai, viberank.app & Magpie.',
 } as const;

@@ -1,4 +1,4 @@
-export type DataSourceId = 'tokens' | 'tokscale' | 'viberank' | 'local' | 'magpie';
+export type DataSourceId = 'tokens' | 'tokscale' | 'viberank' | 'magpie';
 
 export interface DailyEntry {
   date: string;

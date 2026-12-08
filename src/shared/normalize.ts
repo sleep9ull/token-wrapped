@@ -967,19 +967,474 @@ export function normalizeViberankPayload(
 }
 
 /**
- * 4. Normalize local browser-imported data:
- * - ccusage JSON (`npx ccusage daily --json` / `@ccusage/codex`)
- * - Magpie / local gateway JSON (`daily` / `sessions` / `entries` / `usage`)
- * - Raw Claude Code (~/.claude/projects/*.jsonl) or Codex (~/.codex/sessions/*.jsonl) transcripts
- * - Exported tokens.ci / tokscale.ai JSON
+ * 4. Normalize Magpie local gateway responses and streamed Magpie exports (.csv / .jsonl / .json).
  */
-export function normalizeLocalInputs(params: {
-  files: Array<{ name: string; content: string }>;
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function agentDisplayName(id: string | undefined, agentsArr?: any[]): string {
+  if (!id) return 'magpie';
+  if (Array.isArray(agentsArr)) {
+    const found = agentsArr.find((a) => a && a.id === id);
+    if (found && typeof found.name === 'string' && found.name.trim()) {
+      return found.name.trim();
+    }
+  }
+  return id;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function extractDayRecordFromBucket(b: any, dateStr: string, agentsArr?: any[]): AggregatedDailyInput {
+  const inp = Number(b?.input ?? 0);
+  const out = Number(b?.output ?? 0);
+  const cr = Number(b?.cache_read ?? 0);
+  const cw = Number(b?.cache_write ?? 0);
+  const reas = Number(b?.reasoning ?? 0);
+  const tot = inp + out + cr + cw + reas;
+  const cost = Number(b?.cost ?? 0);
+  const calls = Number(b?.calls ?? 0);
+
+  const models: Record<string, { tokens: number; cost: number; messages?: number }> = {};
+  if (b?.by?.model && typeof b.by.model === 'object') {
+    for (const [mName, mv] of Object.entries<any>(b.by.model)) {
+      const mt = Number(mv?.tokens ?? 0);
+      if (mt <= 0 && Number(mv?.cost ?? 0) <= 0) continue;
+      models[mName] = {
+        tokens: mt,
+        cost: Number(mv?.cost ?? 0),
+        messages: Number(mv?.calls ?? 0),
+      };
+    }
+  }
+
+  const clients: Record<string, { tokens: number; cost: number; messages?: number }> = {};
+  if (b?.by?.agent && typeof b.by.agent === 'object') {
+    for (const [aId, av] of Object.entries<any>(b.by.agent)) {
+      const at = Number(av?.tokens ?? 0);
+      if (at <= 0 && Number(av?.cost ?? 0) <= 0) continue;
+      const label = agentDisplayName(aId, agentsArr);
+      const prev = clients[label] ?? { tokens: 0, cost: 0, messages: 0 };
+      clients[label] = {
+        tokens: prev.tokens + at,
+        cost: prev.cost + Number(av?.cost ?? 0),
+        messages: (prev.messages ?? 0) + Number(av?.calls ?? 0),
+      };
+    }
+  }
+
+  return {
+    date: dateStr,
+    tokens: tot,
+    cost,
+    inputTokens: inp,
+    outputTokens: out,
+    cacheReadTokens: cr,
+    cacheWriteTokens: cw,
+    reasoningTokens: reas,
+    messages: calls,
+    models,
+    clients,
+  };
+}
+
+function scaleMapEntries(
+  source: Record<string, { tokens: number; cost: number; messages?: number }> | undefined,
+  ratio: number
+): Record<string, { tokens: number; cost: number; messages?: number }> {
+  const out: Record<string, { tokens: number; cost: number; messages?: number }> = {};
+  if (!source || ratio <= 0) return out;
+  for (const [k, v] of Object.entries(source)) {
+    const t = Math.round(v.tokens * ratio);
+    const c = v.cost * ratio;
+    const m = Math.max(0, Math.round((v.messages ?? 0) * ratio));
+    if (t > 0 || c > 0) {
+      out[k] = { tokens: t, cost: c, messages: m };
+    }
+  }
+  return out;
+}
+
+export function normalizeMagpieGatewayData(params: {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  requestsPayload?: any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  daily30dPayload?: any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  gatewayUsagePayload?: any;
   username: string;
   year: number;
-  sourceKind: 'local' | 'magpie';
 }): YearWallReport {
+  const req = params.requestsPayload;
+  const daily30 = params.daily30dPayload;
+  const gw = params.gatewayUsagePayload;
+  const agentsArr = Array.isArray(req?.agents)
+    ? req.agents
+    : Array.isArray(daily30?.agents)
+    ? daily30.agents
+    : Array.isArray(gw?.agents)
+    ? gw.agents
+    : undefined;
+
+  const cleanUsername = params.username.trim().replace(/^@/, '') || 'magpie-user';
+
+  // Branch A: /v1/magpie/usage/requests payload (with optional 30d daily & gateway daily payloads)
+  if (req && Array.isArray(req.series)) {
+    const exactDailyMap = new Map<string, AggregatedDailyInput>();
+    if (daily30 && daily30.bucket === 'day' && Array.isArray(daily30.series)) {
+      for (const s of daily30.series) {
+        const dStr = String(s?.time ?? '').slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dStr)) continue;
+        const rec = extractDayRecordFromBucket(s, dStr, agentsArr);
+        if (rec.tokens > 0) {
+          exactDailyMap.set(dStr, rec);
+        }
+      }
+    }
+
+    const gwDailyWeights = new Map<string, number>();
+    if (gw && gw.bucket === 'day' && Array.isArray(gw.series)) {
+      for (const s of gw.series) {
+        const dStr = String(s?.time ?? '').slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dStr)) continue;
+        const t =
+          Number(s?.input ?? 0) +
+          Number(s?.output ?? 0) +
+          Number(s?.cache_read ?? 0) +
+          Number(s?.cache_write ?? 0) +
+          Number(s?.reasoning ?? 0);
+        if (t > 0) gwDailyWeights.set(dStr, t);
+      }
+    }
+
+    const candidateDates: string[] = [];
+    if (daily30 && Array.isArray(daily30.series) && daily30.series.length > 0) {
+      const last = daily30.series[daily30.series.length - 1];
+      if (typeof last?.time === 'string') candidateDates.push(last.time.slice(0, 10));
+    }
+    if (gw && Array.isArray(gw.series) && gw.series.length > 0) {
+      const last = gw.series[gw.series.length - 1];
+      if (typeof last?.time === 'string') candidateDates.push(last.time.slice(0, 10));
+    }
+    if (Array.isArray(req.rows) && typeof req.rows[0]?.t === 'string') {
+      candidateDates.push(req.rows[0].t.slice(0, 10));
+    }
+    const validCandidates = candidateDates.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+    const todayIso =
+      validCandidates.length > 0
+        ? validCandidates[validCandidates.length - 1]
+        : new Date().toISOString().slice(0, 10);
+
+    const allDays: AggregatedDailyInput[] = [];
+    const emittedExactDates = new Set<string>();
+
+    for (const b of req.series) {
+      const startIso = String(b?.time ?? '').slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(startIso)) continue;
+      const bucketRec = extractDayRecordFromBucket(b, startIso, agentsArr);
+      if (bucketRec.tokens <= 0) continue;
+
+      if (req.bucket === 'day') {
+        const exact = exactDailyMap.get(startIso);
+        if (exact) {
+          allDays.push(exact);
+          emittedExactDates.add(startIso);
+        } else {
+          allDays.push(bucketRec);
+        }
+        continue;
+      }
+
+      if (req.bucket === 'week') {
+        const weekDates = Array.from({ length: 7 }, (_, i) => addDays(startIso, i)).filter(
+          (d) => d <= todayIso
+        );
+        const targetDates = weekDates.length > 0 ? weekDates : [startIso];
+
+        const coveredDates: string[] = [];
+        const uncoveredDates: string[] = [];
+        for (const d of targetDates) {
+          if (exactDailyMap.has(d)) coveredDates.push(d);
+          else uncoveredDates.push(d);
+        }
+
+        let covTokens = 0;
+        let covCost = 0;
+        let covIn = 0;
+        let covOut = 0;
+        let covCr = 0;
+        let covCw = 0;
+        let covReas = 0;
+        let covMsgs = 0;
+
+        for (const d of coveredDates) {
+          const ex = exactDailyMap.get(d)!;
+          if (!emittedExactDates.has(d)) {
+            allDays.push(ex);
+            emittedExactDates.add(d);
+          }
+          covTokens += ex.tokens;
+          covCost += ex.cost;
+          covIn += ex.inputTokens ?? 0;
+          covOut += ex.outputTokens ?? 0;
+          covCr += ex.cacheReadTokens ?? 0;
+          covCw += ex.cacheWriteTokens ?? 0;
+          covReas += ex.reasoningTokens ?? 0;
+          covMsgs += ex.messages ?? 0;
+        }
+
+        const remTokens = Math.max(0, bucketRec.tokens - covTokens);
+        const remCost = Math.max(0, bucketRec.cost - covCost);
+        const remIn = Math.max(0, (bucketRec.inputTokens ?? 0) - covIn);
+        const remOut = Math.max(0, (bucketRec.outputTokens ?? 0) - covOut);
+        const remCr = Math.max(0, (bucketRec.cacheReadTokens ?? 0) - covCr);
+        const remCw = Math.max(0, (bucketRec.cacheWriteTokens ?? 0) - covCw);
+        const remReas = Math.max(0, (bucketRec.reasoningTokens ?? 0) - covReas);
+        const remMsgs = Math.max(0, (bucketRec.messages ?? 0) - covMsgs);
+
+        if (remTokens > 0 && uncoveredDates.length > 0) {
+          const gwSum = uncoveredDates.reduce((acc, d) => acc + (gwDailyWeights.get(d) ?? 0), 0);
+          let weightedDates: Array<{ date: string; weight: number }> = [];
+
+          if (gwSum > 0) {
+            weightedDates = uncoveredDates
+              .map((d) => ({ date: d, weight: (gwDailyWeights.get(d) ?? 0) / gwSum }))
+              .filter((x) => x.weight > 0);
+          } else {
+            const count = Math.min(uncoveredDates.length, Math.max(1, remMsgs || 1));
+            const slice = uncoveredDates.slice(0, count);
+            weightedDates = slice.map((d) => ({ date: d, weight: 1 / slice.length }));
+          }
+
+          const bucketBaseRatio = bucketRec.tokens > 0 ? remTokens / bucketRec.tokens : 1;
+          for (const { date: d, weight } of weightedDates) {
+            const dt = Math.max(1, Math.round(remTokens * weight));
+            const shareRatio = bucketBaseRatio * weight;
+            allDays.push({
+              date: d,
+              tokens: dt,
+              cost: Math.max(0, remCost * weight),
+              inputTokens: Math.max(0, Math.round(remIn * weight)),
+              outputTokens: Math.max(0, Math.round(remOut * weight)),
+              cacheReadTokens: Math.max(0, Math.round(remCr * weight)),
+              cacheWriteTokens: Math.max(0, Math.round(remCw * weight)),
+              reasoningTokens: Math.max(0, Math.round(remReas * weight)),
+              messages: Math.max(0, Math.round(remMsgs * weight)),
+              models: scaleMapEntries(bucketRec.models, shareRatio),
+              clients: scaleMapEntries(bucketRec.clients, shareRatio),
+            });
+          }
+        }
+        continue;
+      }
+
+      // Fallback for month/other coarse buckets
+      allDays.push(bucketRec);
+    }
+
+    for (const [d, ex] of exactDailyMap.entries()) {
+      if (!emittedExactDates.has(d)) {
+        allDays.push(ex);
+        emittedExactDates.add(d);
+      }
+    }
+
+    allDays.sort((a, b) => a.date.localeCompare(b.date));
+    let targetYear = params.year;
+    let filtered = allDays.filter((d) => d.date.startsWith(`${targetYear}-`));
+    if (filtered.length === 0 && allDays.length > 0) {
+      targetYear = Number(allDays[allDays.length - 1].date.slice(0, 4)) || params.year;
+      filtered = allDays.filter((d) => d.date.startsWith(`${targetYear}-`));
+    }
+
+    if (filtered.length === 0) {
+      throw new Error('No token usage entries found in Magpie gateway response.');
+    }
+
+    const allInTargetYear = allDays.every((d) => d.date.startsWith(`${targetYear}-`));
+    const reqInp = Number(req.input ?? 0);
+    const reqOut = Number(req.output ?? 0);
+    const reqCr = Number(req.cache_read ?? 0);
+    const reqCw = Number(req.cache_write ?? 0);
+    const reqReas = Number(req.reasoning ?? 0);
+    const reqTot = reqInp + reqOut + reqCr + reqCw + reqReas;
+
+    const overrideTotals =
+      allInTargetYear && reqTot > 0
+        ? {
+            totalTokens: reqTot,
+            totalCost: Number(req.cost ?? 0),
+            inputTokens: reqInp,
+            outputTokens: reqOut,
+            cacheReadTokens: reqCr,
+            cacheWriteTokens: reqCw,
+            reasoningTokens: reqReas,
+            totalMessages: Number(req.calls ?? 0),
+          }
+        : undefined;
+
+    return buildReportFromDailyInputs({
+      source: 'magpie',
+      sourceLabel: 'Magpie',
+      sourceUrl: null,
+      year: targetYear,
+      username: cleanUsername,
+      displayName: cleanUsername,
+      dailyInputs: filtered,
+      overrideTotals,
+      asOfDate: todayIso,
+    });
+  }
+
+  // Branch B: Gateway-only /v1/magpie/usage?period=all payload
+  if (gw && Array.isArray(gw.series)) {
+    const allDays: AggregatedDailyInput[] = [];
+    for (const s of gw.series) {
+      const dStr = String(s?.time ?? '').slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dStr)) continue;
+      const inp = Number(s?.input ?? 0);
+      const out = Number(s?.output ?? 0);
+      const cr = Number(s?.cache_read ?? 0);
+      const cw = Number(s?.cache_write ?? 0);
+      const reas = Number(s?.reasoning ?? 0);
+      const tot = inp + out + cr + cw + reas;
+      if (tot <= 0) continue;
+      allDays.push({
+        date: dStr,
+        tokens: tot,
+        cost: Number(s?.cost ?? 0),
+        inputTokens: inp,
+        outputTokens: out,
+        cacheReadTokens: cr,
+        cacheWriteTokens: cw,
+        reasoningTokens: reas,
+        messages: Number(s?.calls ?? 0),
+      });
+    }
+
+    allDays.sort((a, b) => a.date.localeCompare(b.date));
+    let targetYear = params.year;
+    let filtered = allDays.filter((d) => d.date.startsWith(`${targetYear}-`));
+    if (filtered.length === 0 && allDays.length > 0) {
+      targetYear = Number(allDays[allDays.length - 1].date.slice(0, 4)) || params.year;
+      filtered = allDays.filter((d) => d.date.startsWith(`${targetYear}-`));
+    }
+
+    if (filtered.length === 0) {
+      throw new Error('No token usage entries found in Magpie /v1/magpie/usage response.');
+    }
+
+    const modelAgg = new Map<string, { tokens: number; cost: number; cacheRead: number; messages: number }>();
+    if (Array.isArray(gw.models)) {
+      for (const m of gw.models) {
+        const key = String(m?.model || m?.name || m?.id || 'unknown');
+        const tot =
+          Number(m?.input ?? 0) +
+          Number(m?.output ?? 0) +
+          Number(m?.cache_read ?? 0) +
+          Number(m?.cache_write ?? 0) +
+          Number(m?.reasoning ?? 0);
+        if (tot <= 0 && Number(m?.cost ?? 0) <= 0) continue;
+        const prev = modelAgg.get(key) ?? { tokens: 0, cost: 0, cacheRead: 0, messages: 0 };
+        modelAgg.set(key, {
+          tokens: prev.tokens + tot,
+          cost: prev.cost + Number(m?.cost ?? 0),
+          cacheRead: prev.cacheRead + Number(m?.cache_read ?? 0),
+          messages: prev.messages + Number(m?.calls ?? 0),
+        });
+      }
+    }
+    const modelBase = [...modelAgg.values()].reduce((acc, v) => acc + v.tokens, 0) || 1;
+    const overrideModels: ModelStat[] = [...modelAgg.entries()]
+      .map(([model, v]) => ({
+        model,
+        tokens: v.tokens,
+        cost: v.cost,
+        cacheRead: v.cacheRead,
+        messages: v.messages,
+        share: (v.tokens / modelBase) * 100,
+      }))
+      .sort((a, b) => b.tokens - a.tokens);
+
+    const clientAgg = new Map<string, { tokens: number; cost: number; messages: number }>();
+    if (Array.isArray(gw.agents)) {
+      for (const a of gw.agents) {
+        const key = String(a?.name || a?.id || 'magpie');
+        const tot =
+          Number(a?.input ?? 0) +
+          Number(a?.output ?? 0) +
+          Number(a?.cache_read ?? 0) +
+          Number(a?.cache_write ?? 0) +
+          Number(a?.reasoning ?? 0);
+        if (tot <= 0 && Number(a?.cost ?? 0) <= 0) continue;
+        const prev = clientAgg.get(key) ?? { tokens: 0, cost: 0, messages: 0 };
+        clientAgg.set(key, {
+          tokens: prev.tokens + tot,
+          cost: prev.cost + Number(a?.cost ?? 0),
+          messages: prev.messages + Number(a?.calls ?? 0),
+        });
+      }
+    }
+    const clientBase = [...clientAgg.values()].reduce((acc, v) => acc + v.tokens, 0) || 1;
+    const overrideClients: ClientStat[] = [...clientAgg.entries()]
+      .map(([client, v]) => ({
+        client,
+        tokens: v.tokens,
+        cost: v.cost,
+        messages: v.messages,
+        activeDays: filtered.length,
+        share: (v.tokens / clientBase) * 100,
+      }))
+      .sort((a, b) => b.tokens - a.tokens);
+
+    return buildReportFromDailyInputs({
+      source: 'magpie',
+      sourceLabel: 'Magpie',
+      sourceUrl: null,
+      year: targetYear,
+      username: cleanUsername,
+      displayName: cleanUsername,
+      dailyInputs: filtered,
+      overrideModels: overrideModels.length > 0 ? overrideModels : undefined,
+      overrideClients: overrideClients.length > 0 ? overrideClients : undefined,
+    });
+  }
+
+  throw new Error('Unrecognized Magpie gateway payload shape.');
+}
+
+function parseCsvRow(line: string): string[] {
+  const fields: string[] = [];
+  let cur = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (line[i + 1] === '"') {
+          cur += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        cur += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      fields.push(cur);
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  fields.push(cur);
+  return fields;
+}
+
+export function createMagpieAccumulator() {
   const dailyMap = new Map<string, AggregatedDailyInput>();
+  let csvCols: Record<string, number> | null = null;
+  let ingestedRows = 0;
 
   const addRecord = (rec: {
     date: string;
@@ -995,6 +1450,7 @@ export function normalizeLocalInputs(params: {
     client?: string;
   }) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(rec.date) || rec.tokens <= 0) return;
+    ingestedRows++;
     let cur = dailyMap.get(rec.date);
     if (!cur) {
       cur = {
@@ -1040,188 +1496,230 @@ export function normalizeLocalInputs(params: {
     }
   };
 
-  for (const file of params.files) {
-    const trimmed = file.content.trim();
-    if (!trimmed) continue;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const ingestJsonRecord = (obj: any) => {
+    if (!obj || typeof obj !== 'object') return;
+    if (obj.kind === 'model_list' || obj.source === 'probe') return;
 
-    // Try single JSON document first
-    if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
-      try {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const parsed: any = JSON.parse(trimmed);
+    const tsRaw = obj.t ?? obj.time ?? obj.timestamp ?? obj.date;
+    if (!tsRaw) return;
+    const dateStr = String(tsRaw).slice(0, 10);
 
-        // tokens.ci / tokscale.ai export
-        if (parsed?.contributions && Array.isArray(parsed.contributions)) {
-          return normalizeTokscaleLikePayload(
-            {
-              ...parsed,
-              user: { ...parsed.user, username: params.username || parsed.user?.username || 'local' },
-            },
-            'tokens',
-            params.year
-          );
-        }
+    const inp = Number(obj.in ?? obj.input_tokens ?? obj.inputTokens ?? obj.input ?? 0);
+    const out = Number(obj.out ?? obj.output_tokens ?? obj.outputTokens ?? obj.output ?? 0);
+    const cr = Number(obj.cache_read ?? obj.cache_read_tokens ?? obj.cacheReadTokens ?? 0);
+    const cw = Number(obj.cache_write ?? obj.cache_write_tokens ?? obj.cacheWriteTokens ?? 0);
+    const reas = Number(obj.reasoning ?? obj.reasoning_tokens ?? obj.reasoningTokens ?? 0);
+    const tot = Number(obj.total_tokens ?? obj.tokens ?? inp + out + cr + cw + reas);
+    if (!Number.isFinite(tot) || tot <= 0) return;
 
-        // tokens.ci wrapped JSON export
-        if (parsed?.dailyCalendar && parsed?.totals && parsed?.months) {
-          return {
-            ...normalizeTokensWrappedPayload(parsed),
-            source: params.sourceKind,
-            sourceLabel: params.sourceKind === 'magpie' ? 'Magpie Gateway' : 'Local Export',
-          };
-        }
+    const cost = Number(obj.cost ?? obj.cost_usd ?? obj.costUSD ?? 0);
+    const model = String(
+      obj.served || obj.served_model || obj.model || obj.req || obj.requested_model || 'unknown'
+    );
+    const client = String(obj.agent || obj.client || 'magpie');
 
-        // ccusage daily --json or Magpie daily[] array
-        const dailyArr: any[] = Array.isArray(parsed)
-          ? parsed
-          : Array.isArray(parsed?.daily)
-          ? parsed.daily
-          : Array.isArray(parsed?.days)
-          ? parsed.days
-          : Array.isArray(parsed?.entries)
-          ? parsed.entries
-          : Array.isArray(parsed?.usage)
-          ? parsed.usage
-          : [];
+    addRecord({
+      date: dateStr,
+      tokens: tot,
+      cost: Number.isFinite(cost) ? cost : 0,
+      inputTokens: inp,
+      outputTokens: out,
+      cacheReadTokens: cr,
+      cacheWriteTokens: cw,
+      reasoningTokens: reas,
+      messages: 1,
+      model,
+      client,
+    });
+  };
 
-        for (const item of dailyArr) {
-          const dateStr = String(item?.date ?? item?.day ?? item?.timestamp ?? '').slice(0, 10);
-          const inp = Number(item?.inputTokens ?? item?.input_tokens ?? item?.input ?? 0);
-          const out = Number(item?.outputTokens ?? item?.output_tokens ?? item?.output ?? 0);
-          const cr = Number(item?.cacheReadTokens ?? item?.cache_read_input_tokens ?? item?.cacheRead ?? 0);
-          const cw = Number(item?.cacheCreationTokens ?? item?.cache_creation_input_tokens ?? item?.cacheWrite ?? 0);
-          const reas = Number(item?.reasoningTokens ?? item?.reasoning ?? 0);
-          const tot = Number(item?.totalTokens ?? item?.total_tokens ?? item?.tokens ?? inp + out + cr + cw + reas);
-          const cost = Number(item?.totalCost ?? item?.costUSD ?? item?.cost ?? 0);
-          const model =
-            item?.model ??
-            (Array.isArray(item?.modelsUsed) ? item.modelsUsed[0] : undefined) ??
-            (Array.isArray(item?.modelBreakdowns) ? item.modelBreakdowns[0]?.modelName : undefined) ??
-            'local-model';
-          const client = item?.client ?? item?.agent ?? (params.sourceKind === 'magpie' ? 'magpie' : 'local-cli');
+  const setCsvHeader = (headerLine: string): boolean => {
+    const cleanHeader = headerLine.replace(/^\uFEFF/, '').trim();
+    if (!cleanHeader) return false;
+    const cols = parseCsvRow(cleanHeader).map((c) => c.trim().toLowerCase());
+    const idxMap: Record<string, number> = {};
+    cols.forEach((name, idx) => {
+      if (name) idxMap[name] = idx;
+    });
+    if (idxMap.time === undefined && idxMap.t === undefined && idxMap.date === undefined) {
+      return false;
+    }
+    if (
+      idxMap.input_tokens === undefined &&
+      idxMap.output_tokens === undefined &&
+      idxMap.in === undefined
+    ) {
+      return false;
+    }
+    csvCols = idxMap;
+    return true;
+  };
 
-          if (Array.isArray(item?.modelBreakdowns) && item.modelBreakdowns.length > 0) {
-            for (const mb of item.modelBreakdowns) {
-              const mbInp = Number(mb?.inputTokens ?? 0);
-              const mbOut = Number(mb?.outputTokens ?? 0);
-              const mbCr = Number(mb?.cacheReadTokens ?? 0);
-              const mbCw = Number(mb?.cacheCreationTokens ?? 0);
-              const mbTot = Number(mb?.totalTokens ?? mbInp + mbOut + mbCr + mbCw);
-              addRecord({
-                date: dateStr,
-                tokens: mbTot,
-                cost: Number(mb?.cost ?? 0),
-                inputTokens: mbInp,
-                outputTokens: mbOut,
-                cacheReadTokens: mbCr,
-                cacheWriteTokens: mbCw,
-                model: mb?.modelName ?? model,
-                client,
-              });
-            }
-          } else {
-            addRecord({
-              date: dateStr,
-              tokens: tot,
-              cost,
-              inputTokens: inp,
-              outputTokens: out,
-              cacheReadTokens: cr,
-              cacheWriteTokens: cw,
-              reasoningTokens: reas,
-              model,
-              client,
-            });
-          }
-        }
-        continue;
-      } catch {
-        // Fall through to JSONL parsing
-      }
+  const ingestCsvLine = (line: string) => {
+    if (!csvCols) return;
+    const trimmed = line.trim();
+    if (!trimmed) return;
+    const parts = parseCsvRow(trimmed);
+    const get = (k: string): string => {
+      const idx = csvCols![k];
+      return idx !== undefined && idx < parts.length ? parts[idx] : '';
+    };
+    const kind = get('kind');
+    const source = get('source');
+    if (kind === 'model_list' || source === 'probe') return;
+
+    const ts = get('time') || get('t') || get('date');
+    const dateStr = ts.slice(0, 10);
+    const inp = Number(get('input_tokens') || get('in') || 0);
+    const out = Number(get('output_tokens') || get('out') || 0);
+    const cr = Number(get('cache_read_tokens') || get('cache_read') || 0);
+    const cw = Number(get('cache_write_tokens') || get('cache_write') || 0);
+    const reas = Number(get('reasoning_tokens') || get('reasoning') || 0);
+    const tot = inp + out + cr + cw + reas;
+    if (!Number.isFinite(tot) || tot <= 0) return;
+
+    const cost = Number(get('cost_usd') || get('cost') || 0);
+    const model = get('served_model') || get('model') || get('requested_model') || 'unknown';
+    const client = get('agent') || get('client') || 'magpie';
+
+    addRecord({
+      date: dateStr,
+      tokens: tot,
+      cost: Number.isFinite(cost) ? cost : 0,
+      inputTokens: inp,
+      outputTokens: out,
+      cacheReadTokens: cr,
+      cacheWriteTokens: cw,
+      reasoningTokens: reas,
+      messages: 1,
+      model,
+      client,
+    });
+  };
+
+  const ingestJsonlLine = (line: string) => {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed[0] !== '{') return;
+    try {
+      const obj = JSON.parse(trimmed);
+      ingestJsonRecord(obj);
+    } catch {
+      // Skip malformed JSONL line
+    }
+  };
+
+  const finalize = (params: { username: string; year: number }): YearWallReport => {
+    const allDays = [...dailyMap.values()].sort((a, b) => a.date.localeCompare(b.date));
+    let targetYear = params.year;
+    let filtered = allDays.filter((d) => d.date.startsWith(`${targetYear}-`));
+    if (filtered.length === 0 && allDays.length > 0) {
+      targetYear = Number(allDays[allDays.length - 1].date.slice(0, 4)) || params.year;
+      filtered = allDays.filter((d) => d.date.startsWith(`${targetYear}-`));
     }
 
-    // Parse JSONL transcripts (Claude Code / Codex / Magpie logs)
-    const lines = trimmed.split(/\r?\n/);
-    for (const line of lines) {
-      if (!line || line[0] !== '{') continue;
-      try {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const obj: any = JSON.parse(line);
-        const tsRaw = obj.timestamp ?? obj.created_at ?? obj.date;
-        if (!tsRaw) continue;
-        const dateStr = String(tsRaw).slice(0, 10);
+    if (filtered.length === 0 || ingestedRows === 0) {
+      throw new Error('No Magpie token usage entries found in the selected file.');
+    }
 
-        // Claude Code JSONL shape: obj.message?.usage
-        const claudeUsage = obj.message?.usage ?? obj.usage;
-        if (claudeUsage && (claudeUsage.input_tokens !== undefined || claudeUsage.output_tokens !== undefined)) {
-          const inp = Number(claudeUsage.input_tokens ?? 0);
-          const out = Number(claudeUsage.output_tokens ?? 0);
-          const cr = Number(claudeUsage.cache_read_input_tokens ?? 0);
-          const cw = Number(claudeUsage.cache_creation_input_tokens ?? 0);
-          const model = String(obj.message?.model ?? obj.model ?? 'claude');
-          addRecord({
-            date: dateStr,
-            tokens: inp + out + cr + cw,
-            cost: Number(obj.costUSD ?? 0),
-            inputTokens: inp,
-            outputTokens: out,
-            cacheReadTokens: cr,
-            cacheWriteTokens: cw,
-            messages: 1,
-            model,
-            client: 'claude',
-          });
-          continue;
-        }
+    const cleanUsername = params.username.trim().replace(/^@/, '') || 'magpie-user';
+    return buildReportFromDailyInputs({
+      source: 'magpie',
+      sourceLabel: 'Magpie',
+      sourceUrl: null,
+      year: targetYear,
+      username: cleanUsername,
+      displayName: cleanUsername,
+      dailyInputs: filtered,
+    });
+  };
 
-        // Codex JSONL shape: obj.payload?.info?.last_token_usage or token_count event
-        const codexUsage = obj.payload?.info?.last_token_usage ?? obj.payload?.token_usage;
-        if (codexUsage && (codexUsage.total_tokens !== undefined || codexUsage.input_tokens !== undefined)) {
-          const inp = Number(codexUsage.input_tokens ?? 0);
-          const cr = Number(codexUsage.cached_input_tokens ?? 0);
-          const out = Number(codexUsage.output_tokens ?? 0);
-          const reas = Number(codexUsage.reasoning_output_tokens ?? 0);
-          const tot = Number(codexUsage.total_tokens ?? inp + out + cr + reas);
-          const model = String(obj.payload?.model ?? obj.model ?? 'codex');
-          addRecord({
-            date: dateStr,
-            tokens: tot,
-            cost: 0,
-            inputTokens: Math.max(0, inp - cr),
-            outputTokens: out,
-            cacheReadTokens: cr,
-            reasoningTokens: reas,
-            messages: 1,
-            model,
-            client: 'codex',
-          });
-        }
-      } catch {
-        // Skip malformed JSONL line
+  return {
+    setCsvHeader,
+    ingestCsvLine,
+    ingestJsonlLine,
+    ingestJsonRecord,
+    finalize,
+    get rowCount() {
+      return ingestedRows;
+    },
+  };
+}
+
+export function normalizeMagpieText(params: {
+  text: string;
+  username: string;
+  year: number;
+}): YearWallReport {
+  const trimmed = params.text.replace(/^\uFEFF/, '').trim();
+  if (!trimmed) {
+    throw new Error('Paste Magpie JSON, JSONL, or CSV content first.');
+  }
+
+  // 1. Single JSON document (/v1/magpie/usage/requests, /v1/magpie/usage, rows array, or wrapped export)
+  if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const parsed: any = JSON.parse(trimmed);
+      if (parsed && Array.isArray(parsed.series) && parsed.by) {
+        return normalizeMagpieGatewayData({
+          requestsPayload: parsed,
+          username: params.username,
+          year: params.year,
+        });
       }
+      if (parsed && Array.isArray(parsed.series) && (parsed.models || parsed.agents)) {
+        return normalizeMagpieGatewayData({
+          gatewayUsagePayload: parsed,
+          username: params.username,
+          year: params.year,
+        });
+      }
+      if (parsed?.dailyCalendar && parsed?.totals && parsed?.months) {
+        const rep = normalizeTokensWrappedPayload(parsed);
+        return {
+          ...rep,
+          source: 'magpie',
+          sourceLabel: 'Magpie',
+          sourceUrl: null,
+          user: {
+            ...rep.user,
+            username: params.username.trim().replace(/^@/, '') || rep.user.username,
+          },
+        };
+      }
+      const rows = Array.isArray(parsed)
+        ? parsed
+        : Array.isArray(parsed?.rows)
+        ? parsed.rows
+        : null;
+      if (rows) {
+        const acc = createMagpieAccumulator();
+        for (const r of rows) acc.ingestJsonRecord(r);
+        return acc.finalize({ username: params.username, year: params.year });
+      }
+    } catch {
+      // Fall through to line-by-line JSONL / CSV
     }
   }
 
-  const allDays = [...dailyMap.values()];
-  let targetYear = params.year;
-  let filtered = allDays.filter((d) => d.date.startsWith(`${targetYear}-`));
-  if (filtered.length === 0 && allDays.length > 0) {
-    allDays.sort((a, b) => a.date.localeCompare(b.date));
-    targetYear = Number(allDays[allDays.length - 1].date.slice(0, 4)) || params.year;
-    filtered = allDays.filter((d) => d.date.startsWith(`${targetYear}-`));
+  const acc = createMagpieAccumulator();
+  const lines = trimmed.split(/\r?\n/);
+  const firstNonEmptyIdx = lines.findIndex((l) => l.trim().length > 0);
+  if (firstNonEmptyIdx === -1) {
+    throw new Error('No Magpie token usage entries found.');
   }
 
-  if (filtered.length === 0) {
-    throw new Error('No token usage entries found in the selected local file(s).');
+  const firstLine = lines[firstNonEmptyIdx];
+  if (acc.setCsvHeader(firstLine)) {
+    for (let i = firstNonEmptyIdx + 1; i < lines.length; i++) {
+      acc.ingestCsvLine(lines[i]);
+    }
+    return acc.finalize({ username: params.username, year: params.year });
   }
 
-  return buildReportFromDailyInputs({
-    source: params.sourceKind,
-    sourceLabel: params.sourceKind === 'magpie' ? 'Magpie Local' : 'Local Logs',
-    sourceUrl: null,
-    year: targetYear,
-    username: params.username || 'local-builder',
-    displayName: params.username || 'local-builder',
-    dailyInputs: filtered,
-  });
+  for (const line of lines) {
+    acc.ingestJsonlLine(line);
+  }
+  return acc.finalize({ username: params.username, year: params.year });
 }

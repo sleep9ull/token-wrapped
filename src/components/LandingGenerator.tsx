@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { copy } from '../i18n';
 import type { DataSourceId, YearWallReport } from '../shared/schema';
 import { FONT_MONO, WALL_THEMES } from '../theme/design';
-import { LocalImportPanel } from './LocalImportPanel';
+import { MagpieImportPanel } from './MagpieImportPanel';
 import { FrameCrosshairs } from './PlusMarks';
 import { MONOGRAPH_W, MonographWall } from './cards/MonographWall';
 
@@ -35,7 +35,7 @@ export function LandingGenerator({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (source === 'local' || source === 'magpie') return;
+    if (source === 'magpie') return;
     const clean = username.trim().replace(/^@/, '');
     if (!clean) {
       setLocalError('Please enter a username.');
@@ -156,18 +156,18 @@ export function LandingGenerator({
 
             <button
               type="button"
-              aria-pressed={source === 'local' || source === 'magpie'}
+              aria-pressed={source === 'magpie'}
               onClick={() => {
-                setSource('local');
+                setSource('magpie');
                 setLocalError(null);
               }}
               style={{
                 flex: '1 1 190px',
                 padding: '10px 14px',
                 textAlign: 'left',
-                border: `1px solid ${source === 'local' || source === 'magpie' ? 'var(--ink)' : 'var(--line-strong)'}`,
-                background: source === 'local' || source === 'magpie' ? 'var(--ink)' : 'var(--page)',
-                color: source === 'local' || source === 'magpie' ? '#C4E817' : 'var(--ink)',
+                border: `1px solid ${source === 'magpie' ? 'var(--ink)' : 'var(--line-strong)'}`,
+                background: source === 'magpie' ? 'var(--ink)' : 'var(--page)',
+                color: source === 'magpie' ? '#C4E817' : 'var(--ink)',
                 cursor: 'pointer',
                 display: 'flex',
                 flexDirection: 'column',
@@ -175,23 +175,23 @@ export function LandingGenerator({
               }}
             >
               <span style={{ fontFamily: FONT_MONO, fontSize: 13, fontWeight: 600 }}>
-                Local / Magpie
+                Magpie
               </span>
               <span
                 style={{
                   fontSize: 11.5,
-                  color: source === 'local' || source === 'magpie' ? 'rgba(244,244,244,0.82)' : 'var(--muted)',
+                  color: source === 'magpie' ? 'rgba(244,244,244,0.82)' : 'var(--muted)',
                 }}
               >
-                ccusage · Claude · Codex · Magpie
+                Local Gateway · CSV / JSONL
               </span>
             </button>
           </div>
         </div>
 
-        {/* Step 02: Remote Handle OR Local Importer */}
-        {source === 'local' || source === 'magpie' ? (
-          <LocalImportPanel
+        {/* Step 02: Remote Handle OR Magpie Importer */}
+        {source === 'magpie' ? (
+          <MagpieImportPanel
             year={year}
             usernameHint={username}
             onReportReady={onReportReady}
