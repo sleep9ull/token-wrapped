@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { copy } from '../i18n';
 import type { DataSourceId, YearWallReport } from '../shared/schema';
 import { FONT_MONO, WALL_THEMES } from '../theme/design';
 import { MagpieImportPanel } from './MagpieImportPanel';
 import { FrameCrosshairs } from './PlusMarks';
-import { MONOGRAPH_W, MonographWall } from './cards/MonographWall';
+import { ResponsiveCardFrame } from './ResponsiveCardFrame';
+import { MONOGRAPH_H, MONOGRAPH_W, MonographWall } from './cards/MonographWall';
+import { PORTRAIT_H, PORTRAIT_W, SpecimenCard } from './cards/SpecimenCard';
 
 interface LandingGeneratorProps {
   demoReport: YearWallReport;
@@ -32,6 +34,17 @@ export function LandingGenerator({
   const [username, setUsername] = useState('');
   const [year, setYear] = useState(2026);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 640px)').matches : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 640px)');
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,23 +83,12 @@ export function LandingGenerator({
           {t.heroKicker}
         </p>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1.15rem', marginBottom: '1.2rem' }}>
-          <img src="/favicon.svg" width={76} height={76} alt="" style={{ flexShrink: 0 }} />
-          <span
-            aria-hidden="true"
-            style={{ width: 1, height: 68, background: 'var(--line-strong)', flexShrink: 0 }}
-          />
-          <h1
-            style={{
-              margin: 0,
-              fontSize: 'clamp(2.5rem, 5.8vw, 4.35rem)',
-              fontWeight: 600,
-              letterSpacing: '-0.045em',
-              lineHeight: 1.02,
-              color: 'var(--ink)',
-            }}
-          >
-            {t.heroTitle}
+        <div className="tw-hero-row">
+          <img src="/favicon.svg" alt="" className="tw-hero-icon" />
+          <span aria-hidden="true" className="tw-hero-divider" />
+          <h1 className="tw-hero-title">
+            Your 2026
+            <br className="tw-mobile-br" /> in Token
           </h1>
         </div>
 
@@ -123,7 +125,7 @@ export function LandingGenerator({
             {t.sourceLabel}
           </div>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <div className="tw-source-grid">
             {REMOTE_SOURCES.map((s) => {
               const active = source === s.id;
               return (
@@ -135,19 +137,11 @@ export function LandingGenerator({
                     setSource(s.id);
                     setLocalError(null);
                   }}
+                  className="tw-source-btn"
                   style={{
-                    flex: '1 1 170px',
-                    padding: '10px 14px',
-                    textAlign: 'left',
                     border: `1px solid ${active ? 'var(--ink)' : 'var(--line-strong)'}`,
                     background: active ? 'var(--ink)' : 'var(--page)',
                     color: active ? '#F4F4F4' : 'var(--ink)',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    fontFamily: FONT_MONO,
-                    fontSize: 13,
-                    fontWeight: 600,
                   }}
                 >
                   {s.label}
@@ -162,32 +156,26 @@ export function LandingGenerator({
                 setSource('magpie');
                 setLocalError(null);
               }}
+              className="tw-source-btn"
               style={{
-                flex: '1 1 170px',
-                padding: '10px 14px',
-                textAlign: 'left',
                 border: `1px solid ${source === 'magpie' ? 'var(--ink)' : 'var(--line-strong)'}`,
                 background: source === 'magpie' ? 'var(--ink)' : 'var(--page)',
                 color: source === 'magpie' ? '#C4E817' : 'var(--ink)',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                fontFamily: FONT_MONO,
-                fontSize: 13,
-                fontWeight: 600,
               }}
             >
               Magpie
             </button>
           </div>
 
-          <div style={{ fontFamily: FONT_MONO, fontSize: 11.5, color: 'var(--muted)', lineHeight: 1.5 }}>
-            Missing your token tracker?{' '}
+          <div style={{ fontFamily: FONT_MONO, fontSize: 11.5, color: 'var(--muted)', lineHeight: 1.55 }}>
+            Missing your token tracker?
+            <br className="tw-mobile-br" />{' '}
             <a
               className="tw-link"
               href="https://github.com/sleep9ull/token-wrapped/issues"
               target="_blank"
               rel="noreferrer"
+              style={{ whiteSpace: 'nowrap' }}
             >
               Request a source on GitHub →
             </a>
@@ -238,20 +226,22 @@ export function LandingGenerator({
                 />
               </div>
 
-              <select
-                value={year}
-                onChange={(e) => setYear(Number(e.target.value))}
-                aria-label="Year"
-                className="tw-input tw-select"
-                style={{ width: 108 }}
-              >
-                <option value={2026}>2026</option>
-                <option value={2025}>2025</option>
-              </select>
+              <div className="tw-form-actions">
+                <select
+                  value={year}
+                  onChange={(e) => setYear(Number(e.target.value))}
+                  aria-label="Year"
+                  className="tw-input tw-select"
+                  style={{ width: 108 }}
+                >
+                  <option value={2026}>2026</option>
+                  <option value={2025}>2025</option>
+                </select>
 
-              <button type="submit" className="tw-btn-primary" disabled={loading}>
-                {loading ? t.loadingBtn : t.generateBtn}
-              </button>
+                <button type="submit" className="tw-btn-primary" disabled={loading}>
+                  {loading ? t.loadingBtn : t.generateBtn}
+                </button>
+              </div>
             </div>
 
             {/* Quick sample handles */}
@@ -341,24 +331,26 @@ export function LandingGenerator({
           </button>
         </div>
 
-        {/* Scaled MonographWall preview */}
+        {/* Scaled Year Wall preview: Specimen (9:16 portrait) on mobile, Monograph (16:10) on desktop */}
         <div
           onClick={() => onReportReady(demoReport)}
           role="button"
           tabIndex={0}
           onKeyDown={(e) => e.key === 'Enter' && onReportReady(demoReport)}
           aria-label="Open @sleep9ull 2026 Year Wall"
-          style={{
-            width: '100%',
-            overflowX: 'auto',
-            cursor: 'pointer',
-            border: '1px solid var(--line-strong)',
-            background: WALL_THEMES.sheet.bg,
-          }}
+          style={{ width: '100%', cursor: 'pointer' }}
         >
-          <div style={{ minWidth: MONOGRAPH_W, display: 'flex', justifyContent: 'center' }}>
-            <MonographWall report={demoReport} theme={WALL_THEMES.sheet} />
-          </div>
+          <ResponsiveCardFrame
+            width={isMobile ? PORTRAIT_W : MONOGRAPH_W}
+            height={isMobile ? PORTRAIT_H : MONOGRAPH_H}
+            background={WALL_THEMES.sheet.bg}
+          >
+            {isMobile ? (
+              <SpecimenCard report={demoReport} theme={WALL_THEMES.sheet} />
+            ) : (
+              <MonographWall report={demoReport} theme={WALL_THEMES.sheet} />
+            )}
+          </ResponsiveCardFrame>
         </div>
       </section>
     </div>

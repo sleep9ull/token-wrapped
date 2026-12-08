@@ -27,6 +27,7 @@ import { CARD_LAYOUTS, type CardLayoutId } from './cards/cardRegistry';
 import { StoryPlayer } from './StoryPlayer';
 import { TelemetryView } from './TelemetryView';
 import { FrameCrosshairs } from './PlusMarks';
+import { ResponsiveCardFrame } from './ResponsiveCardFrame';
 import { getEmbeddedFontCss } from '../utils/exportFonts';
 
 type WorkspaceMode = 'wall' | 'story' | 'telemetry';
@@ -146,7 +147,11 @@ export function ReportWorkspace({
 }: ReportWorkspaceProps) {
   const t = copy;
   const [mode, setMode] = useState<WorkspaceMode>('wall');
-  const [layoutId, setLayoutId] = useState<CardLayoutId>('monograph');
+  const [layoutId, setLayoutId] = useState<CardLayoutId>(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
+      ? 'specimen'
+      : 'monograph'
+  );
   const [themeId, setThemeId] = useState<WallThemeId>(resolveInitialTheme);
   const [exportBusy, setExportBusy] = useState(false);
   const [copyPngBusy, setCopyPngBusy] = useState(false);
@@ -439,18 +444,13 @@ export function ReportWorkspace({
           </div>
 
           {/* Interactive Wall Stage */}
-          <div
-            style={{
-              width: '100%',
-              overflowX: 'auto',
-              display: 'flex',
-              justifyContent: 'center',
-            }}
+          <ResponsiveCardFrame
+            width={activeLayout.width}
+            height={activeLayout.height}
+            background={activeTheme.bg}
           >
-            <div style={{ border: '1px solid var(--line-strong)', flexShrink: 0 }}>
-              <CardComp report={report} theme={activeTheme} />
-            </div>
-          </div>
+            <CardComp report={report} theme={activeTheme} />
+          </ResponsiveCardFrame>
 
           {/* Action Buttons Bar */}
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
