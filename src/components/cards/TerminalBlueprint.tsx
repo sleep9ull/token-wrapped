@@ -3,6 +3,8 @@ import {
   FONT_MONO,
   FONT_SANS,
   formatCost,
+  formatDateShort,
+  formatDurationHours,
   formatInt,
   formatShortModel,
   formatTokens,
@@ -42,21 +44,21 @@ function SchematicBox({
       style={{
         flex: 1,
         minWidth: 0,
-        padding: '9px 11px',
+        padding: '8px 10px',
         border: `1px solid ${highlight ? accent : line}`,
         background: highlight ? accent : isDark ? 'rgba(255,255,255,0.03)' : surfaceBg,
         color: highlight ? (isDark ? '#141618' : '#F4F4F4') : ink,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        height: 58,
+        height: 56,
       }}
     >
       <span style={{ ...typo.kicker, fontSize: 8.5, opacity: highlight ? 0.84 : 0.68, whiteSpace: 'nowrap' }}>{label}</span>
       <span
         style={{
           fontFamily: FONT_MONO,
-          fontSize: value.length > 13 ? 12.5 : 15,
+          fontSize: value.length > 13 ? 11.5 : 14.5,
           fontWeight: 600,
           overflow: 'hidden',
           textOverflow: 'ellipsis',
@@ -78,6 +80,35 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
   const bestMonth = MONTH_NAMES[(report.peakMonth || 1) - 1] ?? '—';
   const bestDay = WEEKDAY_NAMES[report.busiestWeekday] ?? '—';
   const leadModel = formatShortModel(report.models[0]?.model ?? '—');
+  const dailyPace = `${formatTokens(report.averages.tokensPerActiveDay)}/d`;
+  const recordDay = `${formatTokens(report.busiestDay.tokens)} · ${formatDateShort(report.busiestDay.date)}`;
+  const cacheHit =
+    report.cache.estimatedSavingsUsd > 0
+      ? `${report.cache.cacheHitRate.toFixed(1)}% · ${formatCost(report.cache.estimatedSavingsUsd)}`
+      : `${report.cache.cacheHitRate.toFixed(1)}%`;
+
+  const activityTile =
+    report.totals.activeTimeMs > 0
+      ? { label: 'Active Time', value: formatDurationHours(report.totals.activeTimeMs) }
+      : report.totals.totalMessages > 0
+      ? { label: 'Messages', value: formatTokens(report.totals.totalMessages) }
+      : report.clients[0]?.client
+      ? { label: 'Lead Client', value: report.clients[0].client }
+      : { label: 'Weekend Share', value: `${report.weekendShare.toFixed(1)}%` };
+
+  const tiles: Array<{ label: string; value: string; highlight?: boolean }> = [
+    { label: 'Longest Streak', value: `${formatInt(report.longestStreak.days)} days`, highlight: true },
+    { label: 'Est. Spend', value: formatCost(report.totals.totalCost) },
+    { label: 'Peak Month', value: bestMonth },
+    { label: 'Peak Weekday', value: bestDay },
+    { label: 'Daily Pace', value: dailyPace },
+    { label: 'Record Day', value: recordDay },
+    { label: 'Cache Hit', value: cacheHit },
+    activityTile,
+    { label: 'Lead Model', value: leadModel },
+    { label: 'Persona', value: report.persona.title, highlight: true },
+  ];
+
   const secondary = report.models
     .slice(1, 4)
     .map((m) => formatShortModel(m.model).toUpperCase())
@@ -103,11 +134,11 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
           height: '100%',
           background: theme.isDark ? 'rgba(20, 22, 24, 0.92)' : theme.surface,
           border: `1px solid ${theme.lineStrong}`,
-          padding: '16px 18px 14px',
+          padding: '14px 16px 12px',
           position: 'relative',
           display: 'flex',
           flexDirection: 'column',
-          gap: 12,
+          gap: 10,
         }}
       >
         <FrameCrosshairs color={theme.plus} />
@@ -157,14 +188,14 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
         </div>
 
         {/* Hero Statement */}
-        <div style={{ paddingTop: 4 }}>
+        <div style={{ paddingTop: 2 }}>
           <div style={{ ...typo.mono, fontSize: 11, color: theme.muted }}>
             THIS YEAR I PROCESSED
           </div>
           <div
             style={{
               fontFamily: FONT_SANS,
-              fontSize: 68,
+              fontSize: 62,
               fontWeight: 600,
               letterSpacing: '-0.05em',
               lineHeight: 0.95,
@@ -178,11 +209,11 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
           <div
             style={{
               fontFamily: FONT_SANS,
-              fontSize: 22,
+              fontSize: 20,
               fontWeight: 500,
               letterSpacing: '-0.025em',
               color: theme.ink,
-              marginTop: 6,
+              marginTop: 5,
               whiteSpace: 'nowrap',
             }}
           >
@@ -190,70 +221,21 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
           </div>
         </div>
 
-        {/* 3x2 Telemetry Grid */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-          <div style={{ display: 'flex', gap: 7 }}>
+        {/* 5x2 Telemetry Grid */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 7 }}>
+          {tiles.map((tile) => (
             <SchematicBox
-              label="Longest Streak"
-              value={`${formatInt(report.longestStreak.days)} days`}
-              highlight
+              key={tile.label}
+              label={tile.label}
+              value={tile.value}
+              highlight={tile.highlight}
               accent={accent}
               ink={theme.ink}
               line={theme.line}
               isDark={theme.isDark}
               surfaceBg={theme.bg}
             />
-            <SchematicBox
-              label="Est. Spend"
-              value={formatCost(report.totals.totalCost)}
-              accent={accent}
-              ink={theme.ink}
-              line={theme.line}
-              isDark={theme.isDark}
-              surfaceBg={theme.bg}
-            />
-          </div>
-          <div style={{ display: 'flex', gap: 7 }}>
-            <SchematicBox
-              label="Peak Month"
-              value={bestMonth}
-              accent={accent}
-              ink={theme.ink}
-              line={theme.line}
-              isDark={theme.isDark}
-              surfaceBg={theme.bg}
-            />
-            <SchematicBox
-              label="Peak Weekday"
-              value={bestDay}
-              accent={accent}
-              ink={theme.ink}
-              line={theme.line}
-              isDark={theme.isDark}
-              surfaceBg={theme.bg}
-            />
-          </div>
-          <div style={{ display: 'flex', gap: 7 }}>
-            <SchematicBox
-              label="Lead Model"
-              value={leadModel}
-              accent={accent}
-              ink={theme.ink}
-              line={theme.line}
-              isDark={theme.isDark}
-              surfaceBg={theme.bg}
-            />
-            <SchematicBox
-              label="Persona"
-              value={report.persona.title}
-              highlight
-              accent={accent}
-              ink={theme.ink}
-              line={theme.line}
-              isDark={theme.isDark}
-              surfaceBg={theme.bg}
-            />
-          </div>
+          ))}
         </div>
 
         {secondary && (
