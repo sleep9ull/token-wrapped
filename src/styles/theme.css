@@ -3,7 +3,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/ibm-plex-mono-400.woff2') format('woff2');
+  src: url('/fonts/ibm-plex-mono-400.woff2?v=2') format('woff2');
 }
 
 @font-face {
@@ -11,7 +11,7 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url('/fonts/ibm-plex-mono-500.woff2') format('woff2');
+  src: url('/fonts/ibm-plex-mono-500.woff2?v=2') format('woff2');
 }
 
 @font-face {
@@ -19,7 +19,7 @@
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url('/fonts/ibm-plex-mono-600.woff2') format('woff2');
+  src: url('/fonts/ibm-plex-mono-600.woff2?v=2') format('woff2');
 }
 
 @font-face {
@@ -28,7 +28,7 @@
   font-weight: 400 700;
   font-stretch: 100%;
   font-display: swap;
-  src: url('/fonts/instrument-sans-var.woff2') format('woff2');
+  src: url('/fonts/instrument-sans-var.woff2?v=2') format('woff2');
 }
 
 :root {

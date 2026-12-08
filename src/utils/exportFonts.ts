@@ -5,10 +5,10 @@ interface FontSpec {
 }
 
 const FONT_SPECS: FontSpec[] = [
-  { family: 'IBM Plex Mono', weight: '400', url: '/fonts/ibm-plex-mono-400.woff2' },
-  { family: 'IBM Plex Mono', weight: '500', url: '/fonts/ibm-plex-mono-500.woff2' },
-  { family: 'IBM Plex Mono', weight: '600', url: '/fonts/ibm-plex-mono-600.woff2' },
-  { family: 'Instrument Sans', weight: '400 700', url: '/fonts/instrument-sans-var.woff2' },
+  { family: 'IBM Plex Mono', weight: '400', url: '/fonts/ibm-plex-mono-400.woff2?v=2' },
+  { family: 'IBM Plex Mono', weight: '500', url: '/fonts/ibm-plex-mono-500.woff2?v=2' },
+  { family: 'IBM Plex Mono', weight: '600', url: '/fonts/ibm-plex-mono-600.woff2?v=2' },
+  { family: 'Instrument Sans', weight: '400 700', url: '/fonts/instrument-sans-var.woff2?v=2' },
 ];
 
 let cachedCssPromise: Promise<string> | null = null;
@@ -33,8 +33,9 @@ export function getEmbeddedFontCss(): Promise<string> {
     cachedCssPromise = Promise.all(
       FONT_SPECS.map(async (spec) => {
         const res = await fetch(spec.url);
-        if (!res.ok) {
-          throw new Error(`Failed to fetch font ${spec.url}: HTTP ${res.status}`);
+        const ct = res.headers.get('content-type') || '';
+        if (!res.ok || ct.includes('text/html')) {
+          throw new Error(`Failed to fetch font ${spec.url}: HTTP ${res.status} (${ct})`);
         }
         const buf = await res.arrayBuffer();
         const b64 = arrayBufferToBase64(buf);
