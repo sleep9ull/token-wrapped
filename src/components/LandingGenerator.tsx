@@ -14,10 +14,10 @@ interface LandingGeneratorProps {
   error: string | null;
 }
 
-const REMOTE_SOURCES: Array<{ id: 'tokens' | 'tokscale' | 'viberank'; label: string; hint: string }> = [
-  { id: 'tokens', label: 'tokens.ci', hint: 'Tokens Tracker & Leaderboard' },
-  { id: 'tokscale', label: 'tokscale.ai', hint: 'Tokscale Global Scale' },
-  { id: 'viberank', label: 'viberank.app', hint: 'Viberank Public Profile' },
+const REMOTE_SOURCES: Array<{ id: 'tokens' | 'tokscale' | 'viberank'; label: string }> = [
+  { id: 'tokens', label: 'tokens.ci' },
+  { id: 'tokscale', label: 'tokscale.ai' },
+  { id: 'viberank', label: 'viberank.app' },
 ];
 
 export function LandingGenerator({
@@ -144,12 +144,13 @@ export function LandingGenerator({
                     color: active ? '#F4F4F4' : 'var(--ink)',
                     cursor: 'pointer',
                     display: 'flex',
-                    flexDirection: 'column',
-                    gap: 3,
+                    alignItems: 'center',
+                    fontFamily: FONT_MONO,
+                    fontSize: 13,
+                    fontWeight: 600,
                   }}
                 >
-                  <span style={{ fontFamily: FONT_MONO, fontSize: 13, fontWeight: 600 }}>{s.label}</span>
-                  <span style={{ fontSize: 11.5, opacity: active ? 0.78 : 0.65 }}>{s.hint}</span>
+                  {s.label}
                 </button>
               );
             })}
@@ -162,7 +163,7 @@ export function LandingGenerator({
                 setLocalError(null);
               }}
               style={{
-                flex: '1 1 190px',
+                flex: '1 1 170px',
                 padding: '10px 14px',
                 textAlign: 'left',
                 border: `1px solid ${source === 'magpie' ? 'var(--ink)' : 'var(--line-strong)'}`,
@@ -170,21 +171,13 @@ export function LandingGenerator({
                 color: source === 'magpie' ? '#C4E817' : 'var(--ink)',
                 cursor: 'pointer',
                 display: 'flex',
-                flexDirection: 'column',
-                gap: 3,
+                alignItems: 'center',
+                fontFamily: FONT_MONO,
+                fontSize: 13,
+                fontWeight: 600,
               }}
             >
-              <span style={{ fontFamily: FONT_MONO, fontSize: 13, fontWeight: 600 }}>
-                Magpie
-              </span>
-              <span
-                style={{
-                  fontSize: 11.5,
-                  color: source === 'magpie' ? 'rgba(244,244,244,0.82)' : 'var(--muted)',
-                }}
-              >
-                Local Gateway · CSV / JSONL
-              </span>
+              Magpie
             </button>
           </div>
         </div>
