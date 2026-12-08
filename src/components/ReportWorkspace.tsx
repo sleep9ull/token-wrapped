@@ -339,7 +339,7 @@ export function ReportWorkspace({
               <span style={{ fontFamily: FONT_MONO, fontSize: 10.5, letterSpacing: '0.08em', color: 'var(--muted)', textTransform: 'uppercase' }}>
                 {t.themeLabel}:
               </span>
-              <div className="tw-theme-grid">
+              <div className="tw-layout-seg-group">
                 {WALL_THEME_LIST.map((th) => {
                   const active = th.id === themeId;
                   return (
@@ -349,14 +349,15 @@ export function ReportWorkspace({
                       aria-pressed={active}
                       title={th.name}
                       onClick={() => setThemeId(th.id)}
-                      className="tw-theme-btn"
-                      style={{
-                        border: `1px solid ${active ? 'var(--ink)' : 'var(--line-strong)'}`,
-                        background: active ? 'var(--ink)' : 'var(--page)',
-                        color: active ? '#F4F4F4' : 'var(--ink)',
-                      }}
+                      className="essay-seg"
                     >
-                      <span className="tw-theme-swatch" style={{ background: th.swatch }} />
+                      <span
+                        className="tw-theme-swatch"
+                        style={{
+                          background: th.swatch,
+                          borderColor: active ? 'rgba(255,255,255,0.38)' : 'rgba(0,0,0,0.28)',
+                        }}
+                      />
                       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{th.name}</span>
                     </button>
                   );
