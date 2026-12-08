@@ -65,9 +65,9 @@ function SchematicBox({
 }
 
 export function TerminalBlueprint({ report, theme }: CardRenderProps) {
-  // Terminal Blueprint uses Carbon palette unless user picks Chartreuse/Sheet, staying dark schematic
+  // Terminal Blueprint uses Carbon palette, staying dark schematic
   const darkTheme = theme.isDark ? theme : WALL_THEMES.carbon;
-  const accent = theme.id === 'paper' ? '#38BDF8' : theme.id === 'sheet' ? '#C4E817' : darkTheme.accent;
+  const accent = theme.id === 'sheet' ? '#C4E817' : darkTheme.accent;
   const avatarSrc = resolveSafeAvatarSrc(report.user.avatarUrl, report.source, report.user.username);
   const badge = getStandingBadge(report);
 

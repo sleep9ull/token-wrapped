@@ -655,7 +655,7 @@ function loadOgFontBuffers(env: Env | undefined, origin: string): Promise<Uint8A
 }
 
 function parseCardTheme(raw: string | undefined): SvgThemeId {
-  return raw === 'paper' || raw === 'chartreuse' || raw === 'carbon' ? raw : 'sheet';
+  return raw === 'carbon' ? 'carbon' : 'sheet';
 }
 
 function formatOgTokens(n: number): string {

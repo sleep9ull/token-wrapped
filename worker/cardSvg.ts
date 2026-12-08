@@ -1,6 +1,6 @@
 import type { YearWallReport } from '../src/shared/schema';
 
-export type SvgThemeId = 'sheet' | 'paper' | 'chartreuse' | 'carbon';
+export type SvgThemeId = 'sheet' | 'carbon';
 
 interface SvgTheme {
   bg: string;
@@ -23,26 +23,6 @@ const SVG_THEMES: Record<SvgThemeId, SvgTheme> = {
     accent: '#1A6B78',
     plus: '#1A6B78',
     levels: ['rgba(30,30,30,0.08)', 'rgba(26,107,120,0.28)', 'rgba(26,107,120,0.52)', 'rgba(26,107,120,0.78)', '#1E1E1E'],
-  },
-  paper: {
-    bg: '#F7F9FB',
-    surface: '#FFFFFF',
-    ink: '#111827',
-    muted: '#5B6572',
-    line: '#DCE4EC',
-    accent: '#00A7C7',
-    plus: '#1A6B78',
-    levels: ['#EEF3F7', 'rgba(0,167,199,0.28)', 'rgba(0,167,199,0.52)', 'rgba(0,167,199,0.82)', '#111827'],
-  },
-  chartreuse: {
-    bg: '#E6E8E6',
-    surface: '#F0F1EF',
-    ink: '#1E1E1E',
-    muted: 'rgba(30,30,30,0.62)',
-    line: 'rgba(30,30,30,0.2)',
-    accent: '#1E1E1E',
-    plus: '#1E1E1E',
-    levels: ['rgba(30,30,30,0.08)', 'rgba(196,232,23,0.45)', 'rgba(196,232,23,0.85)', '#1A6B78', '#1E1E1E'],
   },
   carbon: {
     bg: '#141618',

@@ -45,7 +45,7 @@ const SHARE_DESTINATIONS: Array<{ id: ShareDestinationId; label: string }> = [
 function resolveInitialTheme(): WallThemeId {
   if (typeof window === 'undefined') return 'sheet';
   const raw = new URLSearchParams(window.location.search).get('theme');
-  if (raw === 'paper' || raw === 'chartreuse' || raw === 'carbon' || raw === 'sheet') {
+  if (raw === 'carbon' || raw === 'sheet') {
     return raw;
   }
   return 'sheet';

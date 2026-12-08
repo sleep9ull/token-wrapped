@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { YearWallReport } from '../shared/schema';
 
-export type WallThemeId = 'sheet' | 'paper' | 'chartreuse' | 'carbon';
+export type WallThemeId = 'sheet' | 'carbon';
 
 export interface WallTheme {
   id: WallThemeId;
@@ -47,54 +47,6 @@ export const WALL_THEMES: Record<WallThemeId, WallTheme> = {
     ],
     isDark: false,
   },
-  paper: {
-    id: 'paper',
-    name: 'Pure Paper',
-    swatch: '#FFFFFF',
-    bg: '#F7F9FB',
-    surface: '#FFFFFF',
-    surfaceSoft: '#EEF3F7',
-    ink: '#111827',
-    muted: '#5B6572',
-    quiet: '#8B95A1',
-    line: '#DCE4EC',
-    lineStrong: '#C6D2DE',
-    accent: '#00A7C7',
-    highlight: '#C4E817',
-    plus: '#1A6B78',
-    levels: [
-      '#EEF3F7',
-      'rgba(0, 167, 199, 0.28)',
-      'rgba(0, 167, 199, 0.54)',
-      'rgba(0, 167, 199, 0.82)',
-      '#111827',
-    ],
-    isDark: false,
-  },
-  chartreuse: {
-    id: 'chartreuse',
-    name: 'Chartreuse Press',
-    swatch: '#C4E817',
-    bg: '#E6E8E6',
-    surface: '#F2F3F1',
-    surfaceSoft: '#D5D7DA',
-    ink: '#1E1E1E',
-    muted: 'rgba(30, 30, 30, 0.62)',
-    quiet: 'rgba(30, 30, 30, 0.44)',
-    line: 'rgba(30, 30, 30, 0.20)',
-    lineStrong: 'rgba(30, 30, 30, 0.36)',
-    accent: '#1E1E1E',
-    highlight: '#C4E817',
-    plus: '#1E1E1E',
-    levels: [
-      'rgba(30, 30, 30, 0.09)',
-      'rgba(196, 232, 23, 0.55)',
-      '#C4E817',
-      '#1A6B78',
-      '#1E1E1E',
-    ],
-    isDark: false,
-  },
   carbon: {
     id: 'carbon',
     name: 'Carbon Blueprint',
@@ -123,8 +75,6 @@ export const WALL_THEMES: Record<WallThemeId, WallTheme> = {
 
 export const WALL_THEME_LIST: WallTheme[] = [
   WALL_THEMES.sheet,
-  WALL_THEMES.paper,
-  WALL_THEMES.chartreuse,
   WALL_THEMES.carbon,
 ];
 
