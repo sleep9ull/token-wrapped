@@ -443,14 +443,11 @@ export function ReportWorkspace({
             style={{
               width: '100%',
               overflowX: 'auto',
-              border: '1px solid var(--line-strong)',
-              background: 'var(--surface-soft)',
-              padding: 'clamp(14px, 3vw, 28px)',
               display: 'flex',
               justifyContent: 'center',
             }}
           >
-            <div style={{ boxShadow: '0 22px 60px rgba(17, 24, 39, 0.14)', flexShrink: 0 }}>
+            <div style={{ border: '1px solid var(--line-strong)', flexShrink: 0 }}>
               <CardComp report={report} theme={activeTheme} />
             </div>
           </div>
