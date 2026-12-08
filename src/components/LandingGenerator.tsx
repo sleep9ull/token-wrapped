@@ -186,7 +186,7 @@ export function LandingGenerator({
               }
             >
               <span>Magpie</span>
-              {magpieDisabled && <span className="tw-source-note">(desktop only)</span>}
+              {magpieDisabled && <span className="tw-source-note">(desktop)</span>}
             </button>
           </div>
 
