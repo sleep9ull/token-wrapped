@@ -50,7 +50,8 @@ function SchematicBox({
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        height: 56,
+        height: 58,
+        boxSizing: 'border-box',
       }}
     >
       <span style={{ ...typo.kicker, fontSize: 8.5, opacity: highlight ? 0.84 : 0.68, whiteSpace: 'nowrap' }}>{label}</span>
@@ -132,17 +133,28 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
           height: '100%',
           background: theme.isDark ? 'rgba(20, 22, 24, 0.92)' : theme.surface,
           border: `1px solid ${theme.lineStrong}`,
-          padding: '14px 16px 12px',
+          padding: '15px 16px 13px',
+          boxSizing: 'border-box',
           position: 'relative',
           display: 'flex',
           flexDirection: 'column',
-          gap: 10,
+          justifyContent: 'space-between',
+          gap: 8,
         }}
       >
         <FrameCrosshairs color={theme.plus} />
 
         {/* Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div
+          style={{
+            minHeight: 28,
+            paddingBottom: 9,
+            borderBottom: `1px solid ${theme.line}`,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
           {report.isDemo ? (
             <span
               style={{
@@ -161,7 +173,7 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
               <ArchitecturalAvatar
                 src={avatarSrc}
                 initials={report.user.username.slice(0, 2).toUpperCase()}
-                size={30}
+                size={28}
                 bg={accent}
                 fg={theme.isDark ? '#141618' : '#F4F4F4'}
                 borderColor={theme.lineStrong}
@@ -186,17 +198,17 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
         </div>
 
         {/* Hero Statement */}
-        <div style={{ paddingTop: 2 }}>
-          <div style={{ ...typo.mono, fontSize: 11, color: theme.muted }}>
+        <div>
+          <div style={{ ...typo.mono, fontSize: 10.5, lineHeight: 1.2, color: theme.muted }}>
             THIS YEAR I PROCESSED
           </div>
           <div
             style={{
               fontFamily: FONT_SANS,
-              fontSize: 62,
+              fontSize: 60,
               fontWeight: 600,
               letterSpacing: '-0.05em',
-              lineHeight: 0.95,
+              lineHeight: 0.94,
               color: accent,
               marginTop: 4,
               whiteSpace: 'nowrap',
@@ -207,9 +219,10 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
           <div
             style={{
               fontFamily: FONT_SANS,
-              fontSize: 20,
+              fontSize: 19,
               fontWeight: 500,
               letterSpacing: '-0.025em',
+              lineHeight: 1.2,
               color: theme.ink,
               marginTop: 5,
               whiteSpace: 'nowrap',
@@ -219,45 +232,78 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
           </div>
         </div>
 
-        {/* 5x2 Telemetry Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 7 }}>
-          {tiles.map((tile) => (
-            <SchematicBox
-              key={tile.label}
-              label={tile.label}
-              value={tile.value}
-              highlight={tile.highlight}
-              accent={accent}
-              ink={theme.ink}
-              line={theme.line}
-              isDark={theme.isDark}
-              surfaceBg={theme.bg}
-            />
-          ))}
+        {/* 5x2 Telemetry Grid + Secondary Models */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
+            {tiles.map((tile) => (
+              <SchematicBox
+                key={tile.label}
+                label={tile.label}
+                value={tile.value}
+                highlight={tile.highlight}
+                accent={accent}
+                ink={theme.ink}
+                line={theme.line}
+                isDark={theme.isDark}
+                surfaceBg={theme.bg}
+              />
+            ))}
+          </div>
+
+          {secondary && (
+            <div
+              style={{
+                ...typo.mono,
+                fontSize: 9.5,
+                lineHeight: 1.25,
+                color: theme.muted,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              ALSO: {secondary}
+            </div>
+          )}
         </div>
 
-        {secondary && (
-          <div
-            style={{
-              ...typo.mono,
-              fontSize: 9.5,
-              color: theme.muted,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            ALSO: {secondary}
-          </div>
-        )}
-
         {/* Matrix + Footer */}
-        <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <TokenWallSvg report={report} theme={theme} width={310} gap={1.5} />
+        <div
+          style={{
+            borderTop: `1px solid ${theme.line}`,
+            paddingTop: 9,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 8,
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <span style={{ ...typo.kicker, fontSize: 8.5, color: theme.muted, whiteSpace: 'nowrap' }}>
+              / {report.year} ACTIVITY MATRIX
+            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 3, flexShrink: 0 }}>
+              <span style={{ ...typo.mono, fontSize: 8, color: theme.muted, whiteSpace: 'nowrap' }}>LESS</span>
+              {theme.levels.map((lv, i) => (
+                <span
+                  key={i}
+                  style={{
+                    width: 7,
+                    height: 7,
+                    background: lv,
+                    border: `1px solid ${theme.line}`,
+                    display: 'inline-block',
+                  }}
+                />
+              ))}
+              <span style={{ ...typo.mono, fontSize: 8, color: theme.muted, whiteSpace: 'nowrap' }}>MORE</span>
+            </div>
+          </div>
+          <TokenWallSvg report={report} theme={theme} width={314} gap={1.5} />
           <div
             style={{
               borderTop: `1px solid ${theme.line}`,
-              paddingTop: 8,
+              paddingTop: 7,
+              lineHeight: 1.2,
               display: 'flex',
               justifyContent: 'space-between',
               gap: 8,
