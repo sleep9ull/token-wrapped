@@ -180,6 +180,18 @@ export function LandingGenerator({
               Magpie
             </button>
           </div>
+
+          <div style={{ fontFamily: FONT_MONO, fontSize: 11.5, color: 'var(--muted)', lineHeight: 1.5 }}>
+            Missing your token tracker?{' '}
+            <a
+              className="tw-link"
+              href="https://github.com/sleep9ull/token-wrapped/issues"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Request a source on GitHub →
+            </a>
+          </div>
         </div>
 
         {/* Step 02: Remote Handle OR Magpie Importer */}
