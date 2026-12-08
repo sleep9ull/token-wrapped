@@ -47,7 +47,7 @@ function SchematicBox({
         height: 58,
       }}
     >
-      <span style={{ ...typo.kicker, fontSize: 8.5, opacity: highlight ? 0.78 : 0.62 }}>{label}</span>
+      <span style={{ ...typo.kicker, fontSize: 8.5, opacity: highlight ? 0.78 : 0.62, whiteSpace: 'nowrap' }}>{label}</span>
       <span
         style={{
           fontFamily: FONT_MONO,
@@ -133,7 +133,7 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
               @{report.user.username}
             </span>
           </div>
-          <span style={{ ...typo.mono, fontSize: 10.5, color: accent }}>
+          <span style={{ ...typo.mono, fontSize: 10.5, color: accent, whiteSpace: 'nowrap', flexShrink: 0 }}>
             // {report.year} · {badge}
           </span>
         </div>
@@ -152,6 +152,7 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
               lineHeight: 0.95,
               color: accent,
               marginTop: 4,
+              whiteSpace: 'nowrap',
             }}
           >
             {formatTokens(report.totals.totalTokens)}
@@ -164,6 +165,7 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
               letterSpacing: '-0.025em',
               color: '#EAEAEA',
               marginTop: 6,
+              whiteSpace: 'nowrap',
             }}
           >
             tokens across {formatInt(report.totals.activeDays)} days.
@@ -248,13 +250,14 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
               paddingTop: 8,
               display: 'flex',
               justifyContent: 'space-between',
+              gap: 8,
               ...typo.mono,
               fontSize: 9.5,
               color: 'rgba(234,234,234,0.58)',
             }}
           >
-            <span>token-wrapped.com</span>
-            <span>{report.sourceLabel} · {report.year}</span>
+            <span style={{ whiteSpace: 'nowrap' }}>token-wrapped.com</span>
+            <span style={{ whiteSpace: 'nowrap' }}>{report.sourceLabel} · {report.year}</span>
           </div>
         </div>
       </div>

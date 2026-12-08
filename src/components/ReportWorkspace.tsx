@@ -8,6 +8,7 @@ import { CARD_LAYOUTS, type CardLayoutId } from './cards/cardRegistry';
 import { StoryPlayer } from './StoryPlayer';
 import { TelemetryView } from './TelemetryView';
 import { FrameCrosshairs } from './PlusMarks';
+import { getEmbeddedFontCss } from '../utils/exportFonts';
 
 type WorkspaceMode = 'wall' | 'story' | 'telemetry';
 
@@ -61,12 +62,27 @@ export function ReportWorkspace({
     setExportBusy(true);
     try {
       await document.fonts.ready;
+      const fontCss = await getEmbeddedFontCss();
       const scale = activeLayout.id === 'monograph' ? 2 : 3;
       const blob = await domToBlob(exportCardRef.current, {
         width: activeLayout.width,
         height: activeLayout.height,
         scale,
         type: 'image/png',
+        font: {
+          cssText: fontCss,
+        },
+        features: {
+          fixSvgXmlDecode: true,
+        },
+        style: {
+          position: 'static',
+          left: '0',
+          top: '0',
+          opacity: '1',
+          transform: 'none',
+          margin: '0',
+        },
       });
       if (!blob) throw new Error('PNG capture failed');
       const url = URL.createObjectURL(blob);

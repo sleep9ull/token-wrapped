@@ -95,6 +95,7 @@ export function DossierGrid({ report, theme }: CardRenderProps) {
               color: '#1E1E1E',
               border: `1px solid ${theme.lineStrong}`,
               flexShrink: 0,
+              whiteSpace: 'nowrap',
             }}
           >
             {badge}
@@ -119,13 +120,13 @@ export function DossierGrid({ report, theme }: CardRenderProps) {
               justifyContent: 'space-between',
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ ...typo.kicker, fontSize: 9.5, color: theme.muted }}>Tokens</span>
-              <span style={{ ...typo.mono, fontSize: 9.5, color: theme.accent }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+              <span style={{ ...typo.kicker, fontSize: 9.5, color: theme.muted, whiteSpace: 'nowrap' }}>Tokens</span>
+              <span style={{ ...typo.mono, fontSize: 9.5, color: theme.accent, whiteSpace: 'nowrap' }}>
                 {formatCost(report.totals.totalCost)}
               </span>
             </div>
-            <div style={{ fontSize: 38, fontWeight: 600, letterSpacing: '-0.04em', lineHeight: 0.95 }}>
+            <div style={{ fontSize: 38, fontWeight: 600, letterSpacing: '-0.04em', lineHeight: 0.95, whiteSpace: 'nowrap' }}>
               {formatTokens(report.totals.totalTokens)}
             </div>
             <div style={{ display: 'flex', gap: 2, alignItems: 'flex-end', height: 28 }}>
@@ -160,11 +161,12 @@ export function DossierGrid({ report, theme }: CardRenderProps) {
                   letterSpacing: '-0.04em',
                   lineHeight: 0.95,
                   color: theme.accent,
+                  whiteSpace: 'nowrap',
                 }}
               >
                 {formatInt(report.longestStreak.days)}
               </div>
-              <div style={{ ...typo.mono, fontSize: 10.5, color: theme.ink, marginTop: 4 }}>
+              <div style={{ ...typo.mono, fontSize: 10.5, color: theme.ink, marginTop: 4, whiteSpace: 'nowrap' }}>
                 days in a row
               </div>
             </div>
@@ -262,7 +264,7 @@ export function DossierGrid({ report, theme }: CardRenderProps) {
               minWidth: 0,
             }}
           >
-            <span style={{ ...typo.kicker, fontSize: 9.5, color: theme.muted }}>Top Models</span>
+            <span style={{ ...typo.kicker, fontSize: 9.5, color: theme.muted, whiteSpace: 'nowrap' }}>Top Models</span>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               {top3.map((m, idx) => (
                 <div
@@ -285,7 +287,7 @@ export function DossierGrid({ report, theme }: CardRenderProps) {
                   >
                     {formatShortModel(m.model)}
                   </span>
-                  <span style={{ color: theme.muted, flexShrink: 0 }}>{m.share.toFixed(0)}%</span>
+                  <span style={{ color: theme.muted, flexShrink: 0, whiteSpace: 'nowrap' }}>{m.share.toFixed(0)}%</span>
                 </div>
               ))}
             </div>
@@ -300,12 +302,12 @@ export function DossierGrid({ report, theme }: CardRenderProps) {
               justifyContent: 'space-between',
             }}
           >
-            <span style={{ ...typo.kicker, fontSize: 9.5, color: theme.muted }}>Persona</span>
+            <span style={{ ...typo.kicker, fontSize: 9.5, color: theme.muted, whiteSpace: 'nowrap' }}>Persona</span>
             <div>
               <div style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.15 }}>
                 {report.persona.title}
               </div>
-              <div style={{ ...typo.mono, fontSize: 9.5, color: theme.accent, marginTop: 4 }}>
+              <div style={{ ...typo.mono, fontSize: 9.5, color: theme.accent, marginTop: 4, whiteSpace: 'nowrap' }}>
                 {report.cache.reuseMultiplier.toFixed(1)}× reuse
               </div>
             </div>
@@ -327,6 +329,7 @@ export function DossierGrid({ report, theme }: CardRenderProps) {
             style={{
               display: 'flex',
               justifyContent: 'space-between',
+              gap: 8,
               ...typo.mono,
               fontSize: 9.5,
               color: theme.muted,
@@ -334,8 +337,8 @@ export function DossierGrid({ report, theme }: CardRenderProps) {
               paddingTop: 7,
             }}
           >
-            <span>token-wrapped.com</span>
-            <span>{report.sourceLabel} · {report.year}</span>
+            <span style={{ whiteSpace: 'nowrap' }}>token-wrapped.com</span>
+            <span style={{ whiteSpace: 'nowrap' }}>{report.sourceLabel} · {report.year}</span>
           </div>
         </div>
       </div>

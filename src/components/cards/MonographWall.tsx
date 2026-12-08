@@ -58,7 +58,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
       >
         <FrameCrosshairs color={theme.plus} />
 
-        {/* Row 1: Top Telemetry Header (48px) */}
+        {/* Row 1: Top Telemetry Header (46px) */}
         <div
           style={{
             height: 46,
@@ -67,14 +67,15 @@ export function MonographWall({ report, theme }: CardRenderProps) {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            gap: 16,
             flexShrink: 0,
           }}
         >
-          <div style={{ ...typo.kicker, fontSize: 11, color: theme.muted }}>
+          <div style={{ ...typo.kicker, fontSize: 11, color: theme.muted, whiteSpace: 'nowrap' }}>
             / {report.year} AI TOKEN YEAR WALL · {report.sourceLabel.toUpperCase()}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ ...typo.mono, fontSize: 11, color: theme.muted }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+            <span style={{ ...typo.mono, fontSize: 11, color: theme.muted, whiteSpace: 'nowrap' }}>
               {report.totals.distinctClients} CLIENTS · {report.totals.distinctModels} MODELS
             </span>
             <span
@@ -86,6 +87,8 @@ export function MonographWall({ report, theme }: CardRenderProps) {
                 padding: '5px 12px',
                 background: theme.ink,
                 color: theme.bg,
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
               }}
             >
               {badge}
@@ -141,13 +144,28 @@ export function MonographWall({ report, theme }: CardRenderProps) {
               <div
                 style={{
                   ...typo.mono,
-                  fontSize: 11,
+                  fontSize: 10.5,
                   color: theme.accent,
                   marginTop: 6,
                   letterSpacing: '0.06em',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
                 }}
               >
-                {report.persona.title.toUpperCase()} · {report.firstActiveDate} → {report.lastActiveDate}
+                {report.persona.title.toUpperCase()}
+              </div>
+              <div
+                style={{
+                  ...typo.mono,
+                  fontSize: 10.5,
+                  color: theme.muted,
+                  marginTop: 2,
+                  letterSpacing: '0.04em',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {report.firstActiveDate} — {report.lastActiveDate}
               </div>
             </div>
           </div>
@@ -162,7 +180,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
               justifyContent: 'space-between',
             }}
           >
-            <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted }}>Total Tokens</div>
+            <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap' }}>Total Tokens</div>
             <div
               style={{
                 fontSize: 40,
@@ -170,6 +188,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
                 letterSpacing: '-0.04em',
                 lineHeight: 1,
                 color: theme.ink,
+                whiteSpace: 'nowrap',
               }}
             >
               {formatTokens(report.totals.totalTokens)}
@@ -186,7 +205,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
               justifyContent: 'space-between',
             }}
           >
-            <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted }}>Est. Spend</div>
+            <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap' }}>Est. Spend</div>
             <div
               style={{
                 fontSize: 38,
@@ -194,6 +213,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
                 letterSpacing: '-0.04em',
                 lineHeight: 1,
                 color: theme.ink,
+                whiteSpace: 'nowrap',
               }}
             >
               {formatCost(report.totals.totalCost)}
@@ -209,7 +229,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
               justifyContent: 'space-between',
             }}
           >
-            <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted }}>Longest Streak</div>
+            <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap' }}>Longest Streak</div>
             <div
               style={{
                 fontSize: 38,
@@ -217,6 +237,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
                 letterSpacing: '-0.04em',
                 lineHeight: 1,
                 color: theme.accent,
+                whiteSpace: 'nowrap',
               }}
             >
               {formatInt(report.longestStreak.days)}d
@@ -235,12 +256,12 @@ export function MonographWall({ report, theme }: CardRenderProps) {
             flexShrink: 0,
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ ...typo.kicker, fontSize: 10, color: theme.muted }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+            <span style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap' }}>
               / 53-Week Activity Matrix ({formatInt(report.totals.activeDays)} Active Days)
             </span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-              <span style={{ ...typo.mono, fontSize: 9.5, color: theme.muted }}>LESS</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 }}>
+              <span style={{ ...typo.mono, fontSize: 9.5, color: theme.muted, whiteSpace: 'nowrap' }}>LESS</span>
               {theme.levels.map((lv, i) => (
                 <span
                   key={i}
@@ -253,7 +274,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
                   }}
                 />
               ))}
-              <span style={{ ...typo.mono, fontSize: 9.5, color: theme.muted }}>MORE</span>
+              <span style={{ ...typo.mono, fontSize: 9.5, color: theme.muted, whiteSpace: 'nowrap' }}>MORE</span>
             </div>
           </div>
 
@@ -280,7 +301,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
               justifyContent: 'space-between',
             }}
           >
-            <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted }}>Top Models</div>
+            <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap' }}>Top Models</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {topModels.map((m, idx) => (
                 <div
@@ -305,7 +326,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
                   >
                     {idx + 1}. {formatShortModel(m.model)}
                   </span>
-                  <span style={{ color: idx === 0 ? theme.accent : theme.muted, flexShrink: 0 }}>
+                  <span style={{ color: idx === 0 ? theme.accent : theme.muted, flexShrink: 0, whiteSpace: 'nowrap' }}>
                     {formatTokens(m.tokens)} ({m.share.toFixed(0)}%)
                   </span>
                 </div>
@@ -323,9 +344,9 @@ export function MonographWall({ report, theme }: CardRenderProps) {
               justifyContent: 'space-between',
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ ...typo.kicker, fontSize: 10, color: theme.muted }}>Monthly Rhythm</span>
-              <span style={{ ...typo.mono, fontSize: 10.5, color: theme.accent }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+              <span style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap' }}>Monthly Rhythm</span>
+              <span style={{ ...typo.mono, fontSize: 10.5, color: theme.accent, whiteSpace: 'nowrap', flexShrink: 0 }}>
                 Peak: {peakMonthShort}
               </span>
             </div>
@@ -369,27 +390,27 @@ export function MonographWall({ report, theme }: CardRenderProps) {
               justifyContent: 'space-between',
             }}
           >
-            <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted }}>Cache & Cadence</div>
+            <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap' }}>Cache & Cadence</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, ...typo.mono, fontSize: 11.5 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: theme.muted }}>Cache hit</span>
-                <span style={{ color: theme.accent, fontWeight: 600 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                <span style={{ color: theme.muted, whiteSpace: 'nowrap', flexShrink: 0 }}>Cache hit</span>
+                <span style={{ color: theme.accent, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>
                   {report.cache.cacheHitRate.toFixed(1)}% ({report.cache.reuseMultiplier.toFixed(1)}×)
                 </span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: theme.muted }}>Est. saved</span>
-                <span style={{ color: theme.ink }}>{formatCost(report.cache.estimatedSavingsUsd)}</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                <span style={{ color: theme.muted, whiteSpace: 'nowrap', flexShrink: 0 }}>Est. saved</span>
+                <span style={{ color: theme.ink, whiteSpace: 'nowrap', flexShrink: 0 }}>{formatCost(report.cache.estimatedSavingsUsd)}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: theme.muted }}>Peak day</span>
-                <span style={{ color: theme.ink }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                <span style={{ color: theme.muted, whiteSpace: 'nowrap', flexShrink: 0 }}>Peak day</span>
+                <span style={{ color: theme.ink, whiteSpace: 'nowrap', flexShrink: 0 }}>
                   {peakDayShort} ({peakDayShare.toFixed(0)}%)
                 </span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: theme.muted }}>Lead client</span>
-                <span style={{ color: theme.ink }}>{report.clients[0]?.client ?? '—'}</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                <span style={{ color: theme.muted, whiteSpace: 'nowrap', flexShrink: 0 }}>Lead client</span>
+                <span style={{ color: theme.ink, whiteSpace: 'nowrap', flexShrink: 0 }}>{report.clients[0]?.client ?? '—'}</span>
               </div>
             </div>
           </div>
@@ -403,16 +424,17 @@ export function MonographWall({ report, theme }: CardRenderProps) {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            gap: 16,
             ...typo.mono,
             fontSize: 10.5,
             color: theme.muted,
             flexShrink: 0,
           }}
         >
-          <span>
+          <span style={{ whiteSpace: 'nowrap' }}>
             token-wrapped.com/u/{report.source}/{report.user.username}
           </span>
-          <span>UPDATED {report.asOfDate}</span>
+          <span style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>UPDATED {report.asOfDate}</span>
         </div>
       </div>
     </div>

@@ -42,7 +42,7 @@ function RuledStat({
         borderBottom: last ? 'none' : `1px solid ${theme.lineStrong}`,
       }}
     >
-      <span style={{ ...typo.kicker, fontSize: 10, color: theme.muted }}>{label}</span>
+      <span style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap' }}>{label}</span>
       <span
         style={{
           fontFamily: FONT_SANS,
@@ -51,6 +51,7 @@ function RuledStat({
           letterSpacing: '-0.04em',
           lineHeight: 0.96,
           color: accentValue ? theme.accent : theme.ink,
+          whiteSpace: 'nowrap',
         }}
       >
         {value}
@@ -108,7 +109,7 @@ export function SpecimenCard({ report, theme }: CardRenderProps) {
             paddingBottom: 10,
           }}
         >
-          <span style={{ ...typo.kicker, fontSize: 10, color: theme.muted }}>
+          <span style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap' }}>
             / SPECIMEN {report.year}
           </span>
           <span
@@ -120,6 +121,8 @@ export function SpecimenCard({ report, theme }: CardRenderProps) {
               background: theme.ink,
               color: theme.bg,
               letterSpacing: '0.06em',
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
             }}
           >
             {badge}
@@ -152,7 +155,7 @@ export function SpecimenCard({ report, theme }: CardRenderProps) {
             >
               @{report.user.username}
             </div>
-            <div style={{ ...typo.mono, fontSize: 10, color: theme.accent, marginTop: 4 }}>
+            <div style={{ ...typo.mono, fontSize: 10, color: theme.accent, marginTop: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {report.persona.title.toUpperCase()}
             </div>
           </div>
@@ -218,13 +221,14 @@ export function SpecimenCard({ report, theme }: CardRenderProps) {
             paddingTop: 8,
             display: 'flex',
             justifyContent: 'space-between',
+            gap: 8,
             ...typo.mono,
             fontSize: 9.5,
             color: theme.muted,
           }}
         >
-          <span>token-wrapped.com</span>
-          <span>{report.sourceLabel} · {report.year}</span>
+          <span style={{ whiteSpace: 'nowrap' }}>token-wrapped.com</span>
+          <span style={{ whiteSpace: 'nowrap' }}>{report.sourceLabel} · {report.year}</span>
         </div>
       </div>
     </div>
