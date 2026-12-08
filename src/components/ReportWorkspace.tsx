@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { domToBlob } from 'modern-screenshot';
 import { BarChart3, Check, Code2, Copy, Download, Layers, Play, RefreshCw } from 'lucide-react';
-import { copy, type Lang } from '../i18n';
+import { copy } from '../i18n';
 import type { YearWallReport } from '../shared/schema';
 import { FONT_MONO, WALL_THEME_LIST, type WallThemeId } from '../theme/design';
 import { CARD_LAYOUTS, type CardLayoutId } from './cards/cardRegistry';
@@ -14,7 +14,6 @@ type WorkspaceMode = 'wall' | 'story' | 'telemetry';
 
 interface ReportWorkspaceProps {
   report: YearWallReport;
-  lang: Lang;
   onBackHome: () => void;
   onRefreshRemote?: () => Promise<void>;
   refreshing?: boolean;
@@ -22,12 +21,11 @@ interface ReportWorkspaceProps {
 
 export function ReportWorkspace({
   report,
-  lang,
   onBackHome,
   onRefreshRemote,
   refreshing = false,
 }: ReportWorkspaceProps) {
-  const t = copy[lang];
+  const t = copy;
   const [mode, setMode] = useState<WorkspaceMode>('wall');
   const [layoutId, setLayoutId] = useState<CardLayoutId>('monograph');
   const [themeId, setThemeId] = useState<WallThemeId>('sheet');
@@ -192,9 +190,9 @@ export function ReportWorkspace({
 
       {/* Mode Content */}
       {mode === 'story' ? (
-        <StoryPlayer report={report} lang={lang} onFinish={() => setMode('wall')} />
+        <StoryPlayer report={report} onFinish={() => setMode('wall')} />
       ) : mode === 'telemetry' ? (
-        <TelemetryView report={report} lang={lang} />
+        <TelemetryView report={report} />
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           {/* Layout & Theme Toolbar */}
@@ -224,7 +222,7 @@ export function ReportWorkspace({
                     className="essay-seg"
                     onClick={() => setLayoutId(l.id)}
                   >
-                    {lang === 'zh' ? l.zhLabel : l.label}
+                    {l.label}
                   </button>
                 ))}
               </div>
@@ -243,7 +241,7 @@ export function ReportWorkspace({
                       key={th.id}
                       type="button"
                       aria-pressed={active}
-                      title={lang === 'zh' ? th.zhName : th.name}
+                      title={th.name}
                       onClick={() => setThemeId(th.id)}
                       style={{
                         display: 'inline-flex',
@@ -268,7 +266,7 @@ export function ReportWorkspace({
                           display: 'inline-block',
                         }}
                       />
-                      <span>{lang === 'zh' ? th.zhName : th.name}</span>
+                      <span>{th.name}</span>
                     </button>
                   );
                 })}

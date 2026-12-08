@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import demoRaw from './data/demo-sleep9ull.json';
-import { copy, type Lang } from './i18n';
+import { copy } from './i18n';
 import { normalizeTokensWrappedPayload } from './shared/normalize';
 import type { DataSourceId, YearWallReport } from './shared/schema';
 import { LandingGenerator } from './components/LandingGenerator';
@@ -24,13 +24,12 @@ function parseRoutePath(pathname: string): {
 }
 
 export function App() {
-  const [lang, setLang] = useState<Lang>('en');
   const demoReport = useMemo(() => normalizeTokensWrappedPayload(demoRaw), []);
   const [activeReport, setActiveReport] = useState<YearWallReport | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const t = copy[lang];
+  const t = copy;
 
   const loadRemoteUser = useCallback(
     async (
@@ -124,39 +123,20 @@ export function App() {
           >
             {t.brand}
           </button>
-          <span
-            className="essay-control"
-            style={{ padding: '0 0.65rem', background: 'transparent', color: 'var(--muted)' }}
-          >
-            2026
-          </span>
         </div>
 
-        <nav className="essay-seg-group" aria-label="Language">
-          <button
-            type="button"
-            className="essay-seg"
-            aria-pressed={lang === 'en'}
-            onClick={() => setLang('en')}
-          >
-            EN
-          </button>
-          <button
-            type="button"
-            className="essay-seg"
-            aria-pressed={lang === 'zh'}
-            onClick={() => setLang('zh')}
-          >
-            中
-          </button>
-        </nav>
+        <span
+          className="essay-control"
+          style={{ padding: '0 0.75rem', background: 'transparent', color: 'var(--muted)' }}
+        >
+          2026 EDITION
+        </span>
       </header>
 
       <main className="sheet-main">
         {activeReport ? (
           <ReportWorkspace
             report={activeReport}
-            lang={lang}
             onBackHome={handleBackHome}
             refreshing={loading}
             onRefreshRemote={
@@ -176,7 +156,6 @@ export function App() {
           />
         ) : (
           <LandingGenerator
-            lang={lang}
             demoReport={demoReport}
             onGenerateRemote={(src, user, yr) => loadRemoteUser(src, user, yr, true)}
             onReportReady={handleLocalOrDemoReady}

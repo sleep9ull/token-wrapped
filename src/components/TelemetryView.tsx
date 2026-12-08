@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import type { Lang } from '../i18n';
 import type { YearWallReport } from '../shared/schema';
 import {
   FONT_MONO,
@@ -20,10 +19,9 @@ import { TokenWallSvg } from './TokenWallSvg';
 
 interface TelemetryViewProps {
   report: YearWallReport;
-  lang: Lang;
 }
 
-export function TelemetryView({ report, lang }: TelemetryViewProps) {
+export function TelemetryView({ report }: TelemetryViewProps) {
   const [selectedMonth, setSelectedMonth] = useState<number>(report.peakMonth || 11);
   const theme = WALL_THEMES.sheet;
 
@@ -128,11 +126,10 @@ export function TelemetryView({ report, lang }: TelemetryViewProps) {
             / 2026 Persona
           </div>
           <div style={{ fontSize: 24, fontWeight: 500, letterSpacing: '-0.03em', marginTop: 8 }}>
-            {report.persona.title}{' '}
-            <span style={{ fontSize: 14, color: 'var(--teal)' }}>({report.persona.zhTitle})</span>
+            {report.persona.title}
           </div>
           <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--muted)', margin: '8px 0 12px' }}>
-            {lang === 'zh' ? report.persona.zhSummary : report.persona.summary}
+            {report.persona.summary}
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {report.persona.secondaryIds.map((id) => (

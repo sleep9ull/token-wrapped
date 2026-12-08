@@ -6,7 +6,6 @@ export type WallThemeId = 'sheet' | 'paper' | 'chartreuse' | 'carbon';
 export interface WallTheme {
   id: WallThemeId;
   name: string;
-  zhName: string;
   swatch: string;
   bg: string;
   surface: string;
@@ -27,7 +26,6 @@ export const WALL_THEMES: Record<WallThemeId, WallTheme> = {
   sheet: {
     id: 'sheet',
     name: 'Drafting Sheet',
-    zhName: '制图纸灰',
     swatch: '#EAEAEA',
     bg: '#EAEAEA',
     surface: '#F4F4F4',
@@ -52,7 +50,6 @@ export const WALL_THEMES: Record<WallThemeId, WallTheme> = {
   paper: {
     id: 'paper',
     name: 'Pure Paper',
-    zhName: '纯白纸面',
     swatch: '#FFFFFF',
     bg: '#F7F9FB',
     surface: '#FFFFFF',
@@ -77,7 +74,6 @@ export const WALL_THEMES: Record<WallThemeId, WallTheme> = {
   chartreuse: {
     id: 'chartreuse',
     name: 'Chartreuse Press',
-    zhName: '荧光校样',
     swatch: '#C4E817',
     bg: '#E6E8E6',
     surface: '#F2F3F1',
@@ -102,7 +98,6 @@ export const WALL_THEMES: Record<WallThemeId, WallTheme> = {
   carbon: {
     id: 'carbon',
     name: 'Carbon Blueprint',
-    zhName: '暗色蓝图',
     swatch: '#141618',
     bg: '#141618',
     surface: '#1B1E21',

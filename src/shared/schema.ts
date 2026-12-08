@@ -73,9 +73,7 @@ export interface MilestoneEntry {
 export interface PersonaInfo {
   id: string;
   title: string;
-  zhTitle: string;
   summary: string;
-  zhSummary: string;
   secondaryIds: string[];
 }
 

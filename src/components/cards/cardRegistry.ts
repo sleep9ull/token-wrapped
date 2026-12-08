@@ -16,7 +16,6 @@ export type CardLayoutId = 'monograph' | 'specimen' | 'dossier' | 'terminal';
 export interface CardLayoutDef {
   id: CardLayoutId;
   label: string;
-  zhLabel: string;
   ratio: string;
   width: number;
   height: number;
@@ -27,7 +26,6 @@ export const CARD_LAYOUTS: CardLayoutDef[] = [
   {
     id: 'monograph',
     label: 'Monograph Wall',
-    zhLabel: '横向图纸墙',
     ratio: '16:10',
     width: MONOGRAPH_W,
     height: MONOGRAPH_H,
@@ -36,7 +34,6 @@ export const CARD_LAYOUTS: CardLayoutDef[] = [
   {
     id: 'specimen',
     label: 'Specimen 9:16',
-    zhLabel: '竖版年报卡',
     ratio: '9:16',
     width: PORTRAIT_W,
     height: PORTRAIT_H,
@@ -45,7 +42,6 @@ export const CARD_LAYOUTS: CardLayoutDef[] = [
   {
     id: 'dossier',
     label: 'Dossier Grid',
-    zhLabel: '模块化方格',
     ratio: '9:16',
     width: PORTRAIT_W,
     height: PORTRAIT_H,
@@ -54,7 +50,6 @@ export const CARD_LAYOUTS: CardLayoutDef[] = [
   {
     id: 'terminal',
     label: 'Blueprint Dark',
-    zhLabel: '暗色工程蓝图',
     ratio: '9:16',
     width: PORTRAIT_W,
     height: PORTRAIT_H,

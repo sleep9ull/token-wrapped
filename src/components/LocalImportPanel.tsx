@@ -1,12 +1,11 @@
 import { useRef, useState } from 'react';
 import { Check, Copy, FolderOpen, Lock, Plug, Upload } from 'lucide-react';
-import { copy, type Lang } from '../i18n';
+import { copy } from '../i18n';
 import { normalizeLocalInputs } from '../shared/normalize';
 import type { YearWallReport } from '../shared/schema';
 import { FONT_MONO } from '../theme/design';
 
 interface LocalImportPanelProps {
-  lang: Lang;
   year: number;
   usernameHint: string;
   onReportReady: (report: YearWallReport) => void;
@@ -16,12 +15,11 @@ const MAX_FILES_TO_READ = 400;
 const MAX_SINGLE_FILE_BYTES = 15 * 1024 * 1024; // 15 MB per file safety cap
 
 export function LocalImportPanel({
-  lang,
   year,
   usernameHint,
   onReportReady,
 }: LocalImportPanelProps) {
-  const t = copy[lang];
+  const t = copy;
   const [consented, setConsented] = useState(false);
   const [labelName, setLabelName] = useState(usernameHint || 'sleep9ull');
   const [gatewayUrl, setGatewayUrl] = useState('http://127.0.0.1:3425');
@@ -36,11 +34,7 @@ export function LocalImportPanel({
 
   const requireConsent = (): boolean => {
     if (!consented) {
-      setError(
-        lang === 'zh'
-          ? '请先勾选上方「同意在本浏览器内读取本地数据」确认隐私授权。'
-          : 'Please check the local consent box above before reading files or connecting to Magpie.'
-      );
+      setError('Please check the local consent box above before reading files or connecting to Magpie.');
       return false;
     }
     return true;
@@ -59,9 +53,7 @@ export function LocalImportPanel({
 
       if (candidates.length === 0) {
         throw new Error(
-          lang === 'zh'
-            ? '未找到 .json 或 .jsonl 文件。请选择 ccusage 导出文件或 ~/.claude/projects / ~/.codex/sessions 目录。'
-            : 'No .json or .jsonl files found. Select a ccusage JSON export or ~/.claude/projects / ~/.codex/sessions folder.'
+          'No .json or .jsonl files found. Select a ccusage JSON export or ~/.claude/projects / ~/.codex/sessions folder.'
         );
       }
 
@@ -126,9 +118,7 @@ export function LocalImportPanel({
         }
       }
       throw new Error(
-        lang === 'zh'
-          ? `无法从浏览器直连 ${base}（${lastErr || '可能受浏览器 HTTPS→HTTP 或 CORS 策略限制'}）。建议运行终端导出命令后，直接选择文件或粘贴 JSON 到下方。`
-          : `Could not fetch ${base} directly (${lastErr || 'blocked by browser CORS or mixed-content policy'}). Export JSON locally and drop or paste it below.`
+        `Could not fetch ${base} directly (${lastErr || 'blocked by browser CORS or mixed-content policy'}). Export JSON locally and drop or paste it below.`
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Magpie connection failed');
@@ -140,7 +130,7 @@ export function LocalImportPanel({
   const handleParsePasted = () => {
     if (!requireConsent()) return;
     if (!pastedText.trim()) {
-      setError(lang === 'zh' ? '请先粘贴 JSON 或 JSONL 内容。' : 'Paste JSON or JSONL content first.');
+      setError('Paste JSON or JSONL content first.');
       return;
     }
     setBusy(true);
@@ -209,7 +199,7 @@ export function LocalImportPanel({
       {/* Display Handle Input */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
         <label style={{ fontFamily: FONT_MONO, fontSize: 11, color: 'var(--muted)' }}>
-          {lang === 'zh' ? '卡片署名 @handle:' : 'Card handle @:'}
+          Card handle @:
         </label>
         <input
           type="text"

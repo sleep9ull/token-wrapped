@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { copy, type Lang } from '../i18n';
+import { copy } from '../i18n';
 import type { DataSourceId, YearWallReport } from '../shared/schema';
 import { FONT_MONO, WALL_THEMES } from '../theme/design';
 import { LocalImportPanel } from './LocalImportPanel';
@@ -7,7 +7,6 @@ import { FrameCrosshairs } from './PlusMarks';
 import { MONOGRAPH_W, MonographWall } from './cards/MonographWall';
 
 interface LandingGeneratorProps {
-  lang: Lang;
   demoReport: YearWallReport;
   onGenerateRemote: (source: 'tokens' | 'tokscale' | 'viberank', username: string, year: number) => Promise<void>;
   onReportReady: (report: YearWallReport) => void;
@@ -22,14 +21,13 @@ const REMOTE_SOURCES: Array<{ id: 'tokens' | 'tokscale' | 'viberank'; label: str
 ];
 
 export function LandingGenerator({
-  lang,
   demoReport,
   onGenerateRemote,
   onReportReady,
   loading,
   error,
 }: LandingGeneratorProps) {
-  const t = copy[lang];
+  const t = copy;
   const [source, setSource] = useState<DataSourceId>('tokens');
   const [username, setUsername] = useState('sleep9ull');
   const [year, setYear] = useState(2026);
@@ -40,7 +38,7 @@ export function LandingGenerator({
     if (source === 'local' || source === 'magpie') return;
     const clean = username.trim().replace(/^@/, '');
     if (!clean) {
-      setLocalError(lang === 'zh' ? '请输入用户名。' : 'Please enter a username.');
+      setLocalError('Please enter a username.');
       return;
     }
     setLocalError(null);
@@ -194,7 +192,6 @@ export function LandingGenerator({
         {/* Step 02: Remote Handle OR Local Importer */}
         {source === 'local' || source === 'magpie' ? (
           <LocalImportPanel
-            lang={lang}
             year={year}
             usernameHint={username}
             onReportReady={onReportReady}

@@ -12,57 +12,38 @@ import type {
   YearWallReport,
 } from './schema';
 
-export const PERSONA_CATALOG: Record<
-  string,
-  { title: string; zhTitle: string; summary: string; zhSummary: string }
-> = {
+export const PERSONA_CATALOG: Record<string, { title: string; summary: string }> = {
   cacheArchitect: {
     title: 'Cache Architect',
-    zhTitle: '缓存架构师',
     summary: 'Long-lived contexts and high prompt-cache hit rates kept your token bill lean all year.',
-    zhSummary: '长上下文与高命中率的 Prompt Caching，让你全年保持极高的上下文复用效率。',
   },
   marathonBuilder: {
     title: 'Marathon Builder',
-    zhTitle: '马拉松建造者',
     summary: 'Relentless consistency — you kept shipping day after day across multi-week streaks.',
-    zhSummary: '极强的连续输出耐力，跨越数周乃至数月的连续提交节奏。',
   },
   heavyweightShipper: {
     title: 'Heavyweight Shipper',
-    zhTitle: '重量级交付者',
     summary: 'You pushed massive token throughput and landed near the top of the leaderboard.',
-    zhSummary: '庞大的年度 Token 吞吐量，稳居开发者榜单前列。',
   },
   multiAgentOrchestrator: {
     title: 'Multi-Agent Orchestrator',
-    zhTitle: '多 Agent 编排者',
     summary: 'You split your year across multiple AI coding environments instead of locking into one tool.',
-    zhSummary: '熟练在多个 AI 编程工具与 Agent 环境之间协同切换，而不是绑定单一工具。',
   },
   modelExplorer: {
     title: 'Model Explorer',
-    zhTitle: '模型探索者',
     summary: 'You moved fast across new releases, testing models and switching leaders as the frontier shifted.',
-    zhSummary: '紧跟前沿发布节奏，全年测试并切换多种模型保持最优工作流。',
   },
   deepReasoner: {
     title: 'Deep Reasoner',
-    zhTitle: '深度推理者',
     summary: 'A standout share of your year went into extended reasoning chains on hard problems.',
-    zhSummary: '将大量算力投入到复杂工程问题的长程推理链条中。',
   },
   weekendWarrior: {
     title: 'Weekend Warrior',
-    zhTitle: '周末战士',
     summary: 'Over a third of your AI coding volume happened on Saturdays and Sundays.',
-    zhSummary: '超过三分之一的年度 AI 编程活动发生在周末时段。',
   },
   focusedCraftsman: {
     title: 'Focused Craftsman',
-    zhTitle: '专注工匠',
     summary: 'You stayed loyal to a tight, dependable stack and shipped with steady rhythm.',
-    zhSummary: '忠于精简稳定的一套主力模型与工具栈，以稳定节奏持续交付。',
   },
 };
 
@@ -114,9 +95,7 @@ export function derivePersona(params: {
   return {
     id,
     title: meta.title,
-    zhTitle: meta.zhTitle,
     summary: meta.summary,
-    zhSummary: meta.zhSummary,
     secondaryIds,
   };
 }
@@ -798,9 +777,7 @@ export function normalizeTokensWrappedPayload(raw: any): YearWallReport {
     persona: {
       id: raw.persona?.id ?? 'focusedCraftsman',
       title: personaMeta.title,
-      zhTitle: personaMeta.zhTitle,
       summary: personaMeta.summary,
-      zhSummary: personaMeta.zhSummary,
       secondaryIds: raw.persona?.secondaryIds ?? [],
     },
   };

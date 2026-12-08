@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import type { Lang } from '../i18n';
 import type { YearWallReport } from '../shared/schema';
 import {
   FONT_MONO,
@@ -20,7 +19,6 @@ import { ArchitecturalAvatar, FrameCrosshairs } from './PlusMarks';
 
 interface StoryPlayerProps {
   report: YearWallReport;
-  lang: Lang;
   onFinish: () => void;
 }
 
@@ -31,7 +29,7 @@ interface SlideSpec {
   accent: string;
   line: string;
   durationMs: number;
-  render: (report: YearWallReport, lang: Lang) => React.ReactNode;
+  render: (report: YearWallReport) => React.ReactNode;
 }
 
 const SLIDES: SlideSpec[] = [
@@ -42,7 +40,7 @@ const SLIDES: SlideSpec[] = [
     accent: '#1A6B78',
     line: 'rgba(30,30,30,0.16)',
     durationMs: 4200,
-    render: (report, lang) => (
+    render: (report) => (
       <div style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
         <div style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.12em', color: '#1A6B78' }}>
           / 01 · {report.sourceLabel.toUpperCase()} EDITION
@@ -55,9 +53,7 @@ const SLIDES: SlideSpec[] = [
             @{report.user.username}
           </div>
           <div style={{ fontSize: 16, color: 'rgba(30,30,30,0.68)', marginTop: 8 }}>
-            {lang === 'zh'
-              ? '你的年度 AI Token 消耗、模型演化与效率报告。'
-              : 'Your architectural year wall of AI tokens, streaks, and context efficiency.'}
+            Your architectural year wall of AI tokens, streaks, and context efficiency.
           </div>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid rgba(30,30,30,0.2)', paddingTop: 12, fontFamily: FONT_MONO, fontSize: 11 }}>
@@ -74,14 +70,14 @@ const SLIDES: SlideSpec[] = [
     accent: '#00A7C7',
     line: '#DCE4EC',
     durationMs: 5200,
-    render: (report, lang) => (
+    render: (report) => (
       <div style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
         <div style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.12em', color: '#5B6572' }}>
           / 02 · TOTAL VOLUME
         </div>
         <div>
           <div style={{ fontSize: 18, color: '#5B6572' }}>
-            {lang === 'zh' ? `在 ${report.year} 年，你一共吞吐了` : `In ${report.year}, you processed`}
+            In {report.year}, you processed
           </div>
           <div style={{ fontFamily: FONT_SANS, fontSize: 'clamp(4rem, 10vw, 6.2rem)', fontWeight: 600, letterSpacing: '-0.05em', lineHeight: 0.95, color: '#111827', marginTop: 8 }}>
             {formatTokens(report.totals.totalTokens)}
@@ -110,7 +106,7 @@ const SLIDES: SlideSpec[] = [
     accent: '#C4E817',
     line: 'rgba(234,234,234,0.16)',
     durationMs: 5200,
-    render: (report, lang) => (
+    render: (report) => (
       <div style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
         <div style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.12em', color: '#C4E817' }}>
           / 03 · CONSISTENCY
@@ -120,7 +116,7 @@ const SLIDES: SlideSpec[] = [
             {formatInt(report.longestStreak.days)}
           </div>
           <div style={{ fontSize: 28, fontWeight: 500, letterSpacing: '-0.025em', marginTop: 8 }}>
-            {lang === 'zh' ? '天连续输出未中断' : 'consecutive active days'}
+            consecutive active days
           </div>
           <div style={{ fontFamily: FONT_MONO, fontSize: 12, color: 'rgba(234,234,234,0.68)', marginTop: 10 }}>
             {formatDateShort(report.longestStreak.startDate)} → {formatDateShort(report.longestStreak.endDate)}
@@ -152,7 +148,7 @@ const SLIDES: SlideSpec[] = [
     accent: '#1A6B78',
     line: 'rgba(30,30,30,0.16)',
     durationMs: 5400,
-    render: (report, lang) => {
+    render: (report) => {
       const peakIdx = (report.peakMonth || 1) - 1;
       const maxMonth = Math.max(1, ...report.months.map((m) => m.tokens));
       const maxWk = Math.max(1, ...report.weekdays.map((w) => w.share));
@@ -163,9 +159,7 @@ const SLIDES: SlideSpec[] = [
           </div>
           <div>
             <div style={{ fontSize: 15, color: 'rgba(30,30,30,0.68)' }}>
-              {lang === 'zh'
-                ? `峰值月份 ${MONTH_NAMES[peakIdx]} · 最活跃周${WEEKDAY_NAMES[report.busiestWeekday].slice(0, 3)}`
-                : `Peak month ${MONTH_NAMES[peakIdx]} · Peak weekday ${WEEKDAY_NAMES[report.busiestWeekday]}s`}
+              Peak month {MONTH_NAMES[peakIdx]} · Peak weekday {WEEKDAY_NAMES[report.busiestWeekday]}s
             </div>
             <div style={{ display: 'flex', alignItems: 'flex-end', gap: 5, height: 100, marginTop: 16, padding: '10px', border: '1px solid rgba(30,30,30,0.16)', background: '#F4F4F4' }}>
               {report.months.map((m) => (
@@ -216,14 +210,14 @@ const SLIDES: SlideSpec[] = [
     accent: '#C4E817',
     line: 'rgba(244,244,244,0.22)',
     durationMs: 5200,
-    render: (report, lang) => (
+    render: (report) => (
       <div style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
         <div style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.12em', color: '#C4E817' }}>
           / 05 · PROMPT CACHE EFFICIENCY
         </div>
         <div>
           <div style={{ fontSize: 16, opacity: 0.84 }}>
-            {lang === 'zh' ? 'Prompt Caching 估算为你节省了' : 'Prompt caching saved approximately'}
+            Prompt caching saved approximately
           </div>
           <div style={{ fontFamily: FONT_SANS, fontSize: 'clamp(3.6rem, 9vw, 5.4rem)', fontWeight: 600, letterSpacing: '-0.045em', color: '#C4E817', marginTop: 8 }}>
             ~{formatCostFull(report.cache.estimatedSavingsUsd)}
@@ -245,7 +239,7 @@ const SLIDES: SlideSpec[] = [
     accent: '#1A6B78',
     line: 'rgba(30,30,30,0.16)',
     durationMs: 5600,
-    render: (report, lang) => {
+    render: (report) => {
       const top5 = report.models.slice(0, 5);
       const maxS = top5[0]?.share || 1;
       const avatarSrc = resolveSafeAvatarSrc(report.user.avatarUrl, report.source, report.user.username);
@@ -266,7 +260,7 @@ const SLIDES: SlideSpec[] = [
               />
               <div>
                 <div style={{ fontSize: 22, fontWeight: 600, letterSpacing: '-0.03em' }}>
-                  {lang === 'zh' ? `${report.persona.title} (${report.persona.zhTitle})` : report.persona.title}
+                  {report.persona.title}
                 </div>
                 <div style={{ fontFamily: FONT_MONO, fontSize: 11, color: 'rgba(30,30,30,0.65)' }}>
                   {report.modelShift
@@ -301,7 +295,7 @@ const SLIDES: SlideSpec[] = [
   },
 ];
 
-export function StoryPlayer({ report, lang, onFinish }: StoryPlayerProps) {
+export function StoryPlayer({ report, onFinish }: StoryPlayerProps) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -433,7 +427,7 @@ export function StoryPlayer({ report, lang, onFinish }: StoryPlayerProps) {
                 cursor: 'pointer',
               }}
             >
-              {lang === 'zh' ? '跳过看年度墙 →' : 'Skip to Year Wall →'}
+              Skip to Year Wall →
             </button>
           </div>
         </div>
@@ -457,7 +451,7 @@ export function StoryPlayer({ report, lang, onFinish }: StoryPlayerProps) {
             transition={{ duration: 0.22 }}
             style={{ flex: 1, minHeight: 0, position: 'relative', zIndex: 4 }}
           >
-            {current.render(report, lang)}
+            {current.render(report)}
           </motion.div>
         </AnimatePresence>
       </div>
