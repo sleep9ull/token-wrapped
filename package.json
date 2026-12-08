@@ -1,0 +1,31 @@
+{
+  "name": "token-wrapped",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "tsc --noEmit && cf build",
+    "deploy": "cf deploy",
+    "typecheck": "tsc --noEmit",
+    "sync:demo": "node scripts/sync-demo.mjs"
+  },
+  "dependencies": {
+    "framer-motion": "^11.15.0",
+    "hono": "^4.7.0",
+    "lucide-react": "^0.468.0",
+    "modern-screenshot": "^4.6.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0-rc.0",
+    "@cloudflare/workers-types": "^5.20261207.1",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^6.3.1",
+    "cf": "^1.0.0-rc.4",
+    "typescript": "^5.7.2",
+    "vite": "^8.4.2"
+  }
+}

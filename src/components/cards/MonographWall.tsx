@@ -1,0 +1,420 @@
+import type { CardRenderProps } from './cardRegistry';
+import {
+  FONT_MONO,
+  FONT_SANS,
+  formatCost,
+  formatInt,
+  formatShortModel,
+  formatTokens,
+  getStandingBadge,
+  MONTH_SHORT,
+  resolveSafeAvatarSrc,
+  typo,
+  WEEKDAY_SHORT,
+} from '../../theme/design';
+import { ArchitecturalAvatar, FrameCrosshairs } from '../PlusMarks';
+import { TokenWallSvg } from '../TokenWallSvg';
+
+export const MONOGRAPH_W = 960;
+export const MONOGRAPH_H = 600;
+
+export function MonographWall({ report, theme }: CardRenderProps) {
+  const avatarSrc = resolveSafeAvatarSrc(report.user.avatarUrl, report.source, report.user.username);
+  const badge = getStandingBadge(report);
+  const topModels = report.models.slice(0, 4);
+  const maxMonthTokens = Math.max(1, ...report.months.map((m) => m.tokens));
+  const peakMonthShort = MONTH_SHORT[(report.peakMonth || 1) - 1] ?? '—';
+  const peakDayShort = WEEKDAY_SHORT[report.busiestWeekday] ?? '—';
+  const peakDayShare = report.weekdays[report.busiestWeekday]?.share ?? 0;
+
+  return (
+    <div
+      style={{
+        width: MONOGRAPH_W,
+        height: MONOGRAPH_H,
+        backgroundColor: theme.bg,
+        backgroundImage: `linear-gradient(${
+          theme.isDark ? 'rgba(234,234,234,0.03)' : 'rgba(30,30,30,0.022)'
+        } 1px, transparent 1px)`,
+        backgroundSize: '100% 4px',
+        color: theme.ink,
+        padding: 24,
+        boxSizing: 'border-box',
+        position: 'relative',
+        fontFamily: FONT_SANS,
+      }}
+    >
+      {/* Inner Drafting Sheet Frame */}
+      <div
+        style={{
+          width: '100%',
+          height: '100%',
+          background: theme.surface,
+          border: `1px solid ${theme.line}`,
+          position: 'relative',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
+        <FrameCrosshairs color={theme.plus} />
+
+        {/* Row 1: Top Telemetry Header (48px) */}
+        <div
+          style={{
+            height: 46,
+            padding: '0 22px',
+            borderBottom: `1px solid ${theme.line}`,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexShrink: 0,
+          }}
+        >
+          <div style={{ ...typo.kicker, fontSize: 11, color: theme.muted }}>
+            / {report.year} AI TOKEN YEAR WALL · {report.sourceLabel.toUpperCase()}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span style={{ ...typo.mono, fontSize: 11, color: theme.muted }}>
+              {report.totals.distinctClients} CLIENTS · {report.totals.distinctModels} MODELS
+            </span>
+            <span
+              style={{
+                ...typo.mono,
+                fontSize: 11,
+                fontWeight: 600,
+                letterSpacing: '0.08em',
+                padding: '5px 12px',
+                background: theme.ink,
+                color: theme.bg,
+              }}
+            >
+              {badge}
+            </span>
+          </div>
+        </div>
+
+        {/* Row 2: Identity + 3 KPI Columns (116px) */}
+        <div
+          style={{
+            height: 116,
+            borderBottom: `1px solid ${theme.line}`,
+            display: 'grid',
+            gridTemplateColumns: '1.65fr 1fr 0.9fr 0.9fr',
+            flexShrink: 0,
+          }}
+        >
+          {/* Identity */}
+          <div
+            style={{
+              padding: '0 22px',
+              borderRight: `1px solid ${theme.line}`,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 14,
+              minWidth: 0,
+            }}
+          >
+            <ArchitecturalAvatar
+              src={avatarSrc}
+              initials={report.user.username.slice(0, 2).toUpperCase()}
+              size={60}
+              bg={theme.ink}
+              fg={theme.bg}
+              borderColor={theme.lineStrong}
+            />
+            <div style={{ width: 1, height: 52, background: theme.lineStrong, flexShrink: 0 }} />
+            <div style={{ minWidth: 0 }}>
+              <div
+                style={{
+                  fontSize: 30,
+                  fontWeight: 500,
+                  letterSpacing: '-0.035em',
+                  lineHeight: 1.05,
+                  color: theme.ink,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                @{report.user.username}
+              </div>
+              <div
+                style={{
+                  ...typo.mono,
+                  fontSize: 11,
+                  color: theme.accent,
+                  marginTop: 6,
+                  letterSpacing: '0.06em',
+                }}
+              >
+                {report.persona.title.toUpperCase()} · {report.firstActiveDate} → {report.lastActiveDate}
+              </div>
+            </div>
+          </div>
+
+          {/* KPI 1: Total Tokens */}
+          <div
+            style={{
+              padding: '16px 20px',
+              borderRight: `1px solid ${theme.line}`,
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted }}>Total Tokens</div>
+            <div
+              style={{
+                fontSize: 40,
+                fontWeight: 600,
+                letterSpacing: '-0.04em',
+                lineHeight: 1,
+                color: theme.ink,
+              }}
+            >
+              {formatTokens(report.totals.totalTokens)}
+            </div>
+          </div>
+
+          {/* KPI 2: Est Spend */}
+          <div
+            style={{
+              padding: '16px 20px',
+              borderRight: `1px solid ${theme.line}`,
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted }}>Est. Spend</div>
+            <div
+              style={{
+                fontSize: 38,
+                fontWeight: 600,
+                letterSpacing: '-0.04em',
+                lineHeight: 1,
+                color: theme.ink,
+              }}
+            >
+              {formatCost(report.totals.totalCost)}
+            </div>
+          </div>
+
+          {/* KPI 3: Longest Streak */}
+          <div
+            style={{
+              padding: '16px 20px',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted }}>Longest Streak</div>
+            <div
+              style={{
+                fontSize: 38,
+                fontWeight: 600,
+                letterSpacing: '-0.04em',
+                lineHeight: 1,
+                color: theme.accent,
+              }}
+            >
+              {formatInt(report.longestStreak.days)}d
+            </div>
+          </div>
+        </div>
+
+        {/* Row 3: 53-Week Year Wall Matrix */}
+        <div
+          style={{
+            padding: '16px 22px 14px',
+            borderBottom: `1px solid ${theme.line}`,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 10,
+            flexShrink: 0,
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ ...typo.kicker, fontSize: 10, color: theme.muted }}>
+              / 53-Week Activity Matrix ({formatInt(report.totals.activeDays)} Active Days)
+            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+              <span style={{ ...typo.mono, fontSize: 9.5, color: theme.muted }}>LESS</span>
+              {theme.levels.map((lv, i) => (
+                <span
+                  key={i}
+                  style={{
+                    width: 10,
+                    height: 10,
+                    background: lv,
+                    border: `1px solid ${theme.line}`,
+                    display: 'inline-block',
+                  }}
+                />
+              ))}
+              <span style={{ ...typo.mono, fontSize: 9.5, color: theme.muted }}>MORE</span>
+            </div>
+          </div>
+
+          <TokenWallSvg report={report} theme={theme} width={866} gap={2.6} />
+        </div>
+
+        {/* Row 4: Bottom 3-Column Ledger */}
+        <div
+          style={{
+            flex: 1,
+            display: 'grid',
+            gridTemplateColumns: '1.25fr 1fr 1fr',
+            minHeight: 0,
+            borderBottom: `1px solid ${theme.line}`,
+          }}
+        >
+          {/* Column 1: Top Models */}
+          <div
+            style={{
+              padding: '14px 22px',
+              borderRight: `1px solid ${theme.line}`,
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted }}>Top Models</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {topModels.map((m, idx) => (
+                <div
+                  key={m.model}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 10,
+                    fontFamily: FONT_MONO,
+                    fontSize: 11.5,
+                  }}
+                >
+                  <span
+                    style={{
+                      color: theme.ink,
+                      fontWeight: idx === 0 ? 600 : 400,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {idx + 1}. {formatShortModel(m.model)}
+                  </span>
+                  <span style={{ color: idx === 0 ? theme.accent : theme.muted, flexShrink: 0 }}>
+                    {formatTokens(m.tokens)} ({m.share.toFixed(0)}%)
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Column 2: 12-Month Elevation */}
+          <div
+            style={{
+              padding: '14px 20px',
+              borderRight: `1px solid ${theme.line}`,
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span style={{ ...typo.kicker, fontSize: 10, color: theme.muted }}>Monthly Rhythm</span>
+              <span style={{ ...typo.mono, fontSize: 10.5, color: theme.accent }}>
+                Peak: {peakMonthShort}
+              </span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4, height: 68 }}>
+              {report.months.map((m) => {
+                const h = m.tokens > 0 ? Math.max(4, (m.tokens / maxMonthTokens) * 64) : 3;
+                const isPeak = m.month === report.peakMonth;
+                return (
+                  <div
+                    key={m.month}
+                    style={{
+                      flex: 1,
+                      height: '100%',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'flex-end',
+                      alignItems: 'center',
+                      gap: 3,
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '100%',
+                        height: h,
+                        background: isPeak ? theme.accent : theme.ink,
+                        opacity: isPeak ? 1 : m.tokens > 0 ? 0.35 : 0.1,
+                      }}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Column 3: Cache & Cadence */}
+          <div
+            style={{
+              padding: '14px 20px',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted }}>Cache & Cadence</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, ...typo.mono, fontSize: 11.5 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: theme.muted }}>Cache hit</span>
+                <span style={{ color: theme.accent, fontWeight: 600 }}>
+                  {report.cache.cacheHitRate.toFixed(1)}% ({report.cache.reuseMultiplier.toFixed(1)}×)
+                </span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: theme.muted }}>Est. saved</span>
+                <span style={{ color: theme.ink }}>{formatCost(report.cache.estimatedSavingsUsd)}</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: theme.muted }}>Peak day</span>
+                <span style={{ color: theme.ink }}>
+                  {peakDayShort} ({peakDayShare.toFixed(0)}%)
+                </span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: theme.muted }}>Lead client</span>
+                <span style={{ color: theme.ink }}>{report.clients[0]?.client ?? '—'}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Row 5: Colophon Footer (34px) */}
+        <div
+          style={{
+            height: 34,
+            padding: '0 22px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            ...typo.mono,
+            fontSize: 10.5,
+            color: theme.muted,
+            flexShrink: 0,
+          }}
+        >
+          <span>
+            token-wrapped.com/u/{report.source}/{report.user.username}
+          </span>
+          <span>UPDATED {report.asOfDate}</span>
+        </div>
+      </div>
+    </div>
+  );
+}

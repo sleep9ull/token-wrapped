@@ -1,0 +1,2962 @@
+{
+  "year": 2026,
+  "refresh": {
+    "year": 2026,
+    "asOfDate": "2026-12-08",
+    "isLive": true,
+    "cacheBucket": "2026-12-08",
+    "nextRefreshAt": "2026-12-09T00:00:00.000Z",
+    "secondsUntilNextRefresh": 50846,
+    "daysElapsedInYear": 342,
+    "totalDaysInYear": 365
+  },
+  "user": {
+    "id": "1220a5ba-3f7f-4d52-8025-19b61a1a3f64",
+    "username": "sleep9ull",
+    "displayName": "sleep9ull",
+    "avatarUrl": "https://avatars.githubusercontent.com/u/106049890?v=4",
+    "createdAt": "2026-10-01T10:02:41.003Z",
+    "verified": false,
+    "isPrivate": false
+  },
+  "standing": {
+    "rank": 224,
+    "totalUsers": 814,
+    "topPercent": 28
+  },
+  "totals": {
+    "totalTokens": 35188646327,
+    "totalCost": 20360.9759,
+    "inputTokens": 1583077420,
+    "outputTokens": 87370354,
+    "cacheReadTokens": 33476455488,
+    "cacheWriteTokens": 392297,
+    "reasoningTokens": 41350768,
+    "totalMessages": 258299,
+    "activeDays": 260,
+    "activeTimeMs": 7083107176,
+    "trackedActiveTimeDays": 260,
+    "distinctClients": 8,
+    "distinctModels": 44
+  },
+  "firstActiveDate": "2026-03-12",
+  "lastActiveDate": "2026-12-08",
+  "firstDay": {
+    "date": "2026-03-12",
+    "topModel": "gpt-5.4",
+    "topClient": "codex"
+  },
+  "months": [
+    {
+      "month": 1,
+      "tokens": 0,
+      "cost": 0,
+      "activeDays": 0,
+      "messages": 0,
+      "topModel": null,
+      "topClient": null
+    },
+    {
+      "month": 2,
+      "tokens": 0,
+      "cost": 0,
+      "activeDays": 0,
+      "messages": 0,
+      "topModel": null,
+      "topClient": null
+    },
+    {
+      "month": 3,
+      "tokens": 225444016,
+      "cost": 137.1505,
+      "activeDays": 15,
+      "messages": 2558,
+      "topModel": "gpt-5.4",
+      "topClient": "codex"
+    },
+    {
+      "month": 4,
+      "tokens": 1082236768,
+      "cost": 668.4184,
+      "activeDays": 25,
+      "messages": 9660,
+      "topModel": "gpt-5.4",
+      "topClient": "codex"
+    },
+    {
+      "month": 5,
+      "tokens": 1291871317,
+      "cost": 1077.5571,
+      "activeDays": 29,
+      "messages": 11403,
+      "topModel": "gpt-5.5",
+      "topClient": "codex"
+    },
+    {
+      "month": 6,
+      "tokens": 2181484911,
+      "cost": 1947.5494,
+      "activeDays": 30,
+      "messages": 19581,
+      "topModel": "gpt-5.5",
+      "topClient": "codex"
+    },
+    {
+      "month": 7,
+      "tokens": 3696506662,
+      "cost": 2368.0680999999995,
+      "activeDays": 31,
+      "messages": 31446,
+      "topModel": "gpt-5.6-sol",
+      "topClient": "codex"
+    },
+    {
+      "month": 8,
+      "tokens": 5012130043,
+      "cost": 3398.5517000000004,
+      "activeDays": 31,
+      "messages": 39563,
+      "topModel": "gpt-5.6-sol",
+      "topClient": "codex"
+    },
+    {
+      "month": 9,
+      "tokens": 6759519388,
+      "cost": 5369.047800000001,
+      "activeDays": 30,
+      "messages": 53471,
+      "topModel": "gpt-6-astra",
+      "topClient": "codex"
+    },
+    {
+      "month": 10,
+      "tokens": 5388270666,
+      "cost": 2391.0663000000004,
+      "activeDays": 31,
+      "messages": 38076,
+      "topModel": "gpt-6.1-sol",
+      "topClient": "codex"
+    },
+    {
+      "month": 11,
+      "tokens": 7657593607,
+      "cost": 2210.0085000000004,
+      "activeDays": 30,
+      "messages": 44305,
+      "topModel": "gpt-6.1-sol",
+      "topClient": "claude"
+    },
+    {
+      "month": 12,
+      "tokens": 1893588949,
+      "cost": 793.5581000000001,
+      "activeDays": 8,
+      "messages": 8236,
+      "topModel": "gemini-4-hydrogen",
+      "topClient": "antigravity"
+    }
+  ],
+  "peakMonth": 11,
+  "weekdays": [
+    {
+      "weekday": 0,
+      "tokens": 2503716206,
+      "cost": 1377.0552,
+      "activeDays": 32,
+      "share": 7.115125096696079
+    },
+    {
+      "weekday": 1,
+      "tokens": 5699302263,
+      "cost": 3111.1862,
+      "activeDays": 39,
+      "share": 16.19642372723774
+    },
+    {
+      "weekday": 2,
+      "tokens": 7073513170,
+      "cost": 4250.2332,
+      "activeDays": 39,
+      "share": 20.10169162026714
+    },
+    {
+      "weekday": 3,
+      "tokens": 6684896219,
+      "cost": 3945.9717,
+      "activeDays": 38,
+      "share": 18.997309975719997
+    },
+    {
+      "weekday": 4,
+      "tokens": 5347097473,
+      "cost": 2929.0237,
+      "activeDays": 39,
+      "share": 15.195519098150728
+    },
+    {
+      "weekday": 5,
+      "tokens": 5029488628,
+      "cost": 3123.2335,
+      "activeDays": 39,
+      "share": 14.29293011519147
+    },
+    {
+      "weekday": 6,
+      "tokens": 2850632368,
+      "cost": 1624.2724,
+      "activeDays": 34,
+      "share": 8.10100036673684
+    }
+  ],
+  "dailyCalendar": [
+    {
+      "date": "2026-03-12",
+      "tokens": 6146932,
+      "cost": 3.1674,
+      "messages": 132,
+      "topModel": "gpt-5.4",
+      "level": 1
+    },
+    {
+      "date": "2026-03-13",
+      "tokens": 7271235,
+      "cost": 5.6276,
+      "messages": 170,
+      "topModel": "gpt-5.4",
+      "level": 1
+    },
+    {
+      "date": "2026-03-16",
+      "tokens": 1905905,
+      "cost": 1.4182,
+      "messages": 32,
+      "topModel": "gpt-5.4",
+      "level": 1
+    },
+    {
+      "date": "2026-03-17",
+      "tokens": 20244966,
+      "cost": 13.5427,
+      "messages": 200,
+      "topModel": "gpt-5.4",
+      "level": 1
+    },
+    {
+      "date": "2026-03-18",
+      "tokens": 30288580,
+      "cost": 20.1249,
+      "messages": 319,
+      "topModel": "gpt-5.4",
+      "level": 1
+    },
+    {
+      "date": "2026-03-19",
+      "tokens": 21232792,
+      "cost": 14.7181,
+      "messages": 229,
+      "topModel": "gpt-5.4",
+      "level": 1
+    },
+    {
+      "date": "2026-03-20",
+      "tokens": 9759229,
+      "cost": 6.5527,
+      "messages": 128,
+      "topModel": "gpt-5.4",
+      "level": 1
+    },
+    {
+      "date": "2026-03-22",
+      "tokens": 9082645,
+      "cost": 4.3769,
+      "messages": 76,
+      "topModel": "gpt-5.4",
+      "level": 1
+    },
+    {
+      "date": "2026-03-23",
+      "tokens": 18412764,
+      "cost": 11.7841,
+      "messages": 239,
+      "topModel": "gpt-5.4",
+      "level": 1
+    },
+    {
+      "date": "2026-03-24",
+      "tokens": 12497328,
+      "cost": 7.5055,
+      "messages": 221,
+      "topModel": "gpt-5.4",
+      "level": 1
+    },
+    {
+      "date": "2026-03-25",
+      "tokens": 20392231,
+      "cost": 12.7606,
+      "messages": 241,
+      "topModel": "gpt-5.4",
+      "level": 1
+    },
+    {
+      "date": "2026-03-26",
+      "tokens": 27219758,
+      "cost": 14.2238,
+      "messages": 233,
+      "topModel": "gpt-5.4",
+      "level": 1
+    },
+    {
+      "date": "2026-03-27",
+      "tokens": 11210225,
+      "cost": 5.9283,
+      "messages": 115,
+      "topModel": "gpt-5.4",
+      "level": 1
+    },
+    {
+      "date": "2026-03-30",
+      "tokens": 233387,
+      "cost": 0.1761,
+      "messages": 4,
+      "topModel": "gpt-5.4",
+      "level": 1
+    },
+    {
+      "date": "2026-03-31",
+      "tokens": 29546039,
+      "cost": 15.2436,
+      "messages": 219,
+      "topModel": "gpt-5.4",
+      "level": 1
+    },
+    {
+      "date": "2026-04-01",
+      "tokens": 6248406,
+      "cost": 4.9521,
+      "messages": 60,
+      "topModel": "gpt-5.4",
+      "level": 1
+    },
+    {
+      "date": "2026-04-02",
+      "tokens": 18568756,
+      "cost": 10.1696,
+      "messages": 151,
+      "topModel": "gpt-5.4",
+      "level": 1
+    },
+    {
+      "date": "2026-04-03",
+      "tokens": 5846127,
+      "cost": 2.8646,
+      "messages": 75,
+      "topModel": "gpt-5.3-codex",
+      "level": 1
+    },
+    {
+      "date": "2026-04-06",
+      "tokens": 54923,
+      "cost": 0.0882,
+      "messages": 1,
+      "topModel": "gpt-5.3-codex",
+      "level": 1
+    },
+    {
+      "date": "2026-04-07",
+      "tokens": 30049259,
+      "cost": 14.3926,
+      "messages": 244,
+      "topModel": "gpt-5.4",
+      "level": 1
+    },
+    {
+      "date": "2026-04-08",
+      "tokens": 91740481,
+      "cost": 35.0852,
+      "messages": 697,
+      "topModel": "gpt-5.3-codex",
+      "level": 2
+    },
+    {
+      "date": "2026-04-09",
+      "tokens": 13968798,
+      "cost": 7.9236,
+      "messages": 144,
+      "topModel": "gpt-5.4",
+      "level": 1
+    },
+    {
+      "date": "2026-04-10",
+      "tokens": 19449961,
+      "cost": 12.4167,
+      "messages": 156,
+      "topModel": "gpt-5.4",
+      "level": 1
+    },
+    {
+      "date": "2026-04-13",
+      "tokens": 89679258,
+      "cost": 33.0784,
+      "messages": 951,
+      "topModel": "gpt-5.4",
+      "level": 2
+    },
+    {
+      "date": "2026-04-14",
+      "tokens": 53912200,
+      "cost": 23.6349,
+      "messages": 460,
+      "topModel": "gpt-5.4",
+      "level": 2
+    },
+    {
+      "date": "2026-04-15",
+      "tokens": 44997853,
+      "cost": 20.8502,
+      "messages": 365,
+      "topModel": "gpt-5.4",
+      "level": 2
+    },
+    {
+      "date": "2026-04-16",
+      "tokens": 66506930,
+      "cost": 25.0498,
+      "messages": 460,
+      "topModel": "gpt-5.4",
+      "level": 2
+    },
+    {
+      "date": "2026-04-17",
+      "tokens": 28197880,
+      "cost": 13.6421,
+      "messages": 353,
+      "topModel": "gpt-5.4",
+      "level": 1
+    },
+    {
+      "date": "2026-04-18",
+      "tokens": 559146,
+      "cost": 0.3085,
+      "messages": 21,
+      "topModel": "gpt-5.3-codex",
+      "level": 1
+    },
+    {
+      "date": "2026-04-20",
+      "tokens": 50911876,
+      "cost": 27.4075,
+      "messages": 422,
+      "topModel": "gpt-5.4",
+      "level": 2
+    },
+    {
+      "date": "2026-04-21",
+      "tokens": 65511495,
+      "cost": 29.7706,
+      "messages": 699,
+      "topModel": "gpt-5.4",
+      "level": 2
+    },
+    {
+      "date": "2026-04-22",
+      "tokens": 9092820,
+      "cost": 5.4007,
+      "messages": 195,
+      "topModel": "gpt-5.4",
+      "level": 1
+    },
+    {
+      "date": "2026-04-23",
+      "tokens": 12327638,
+      "cost": 5.5091,
+      "messages": 133,
+      "topModel": "gpt-5.4",
+      "level": 1
+    },
+    {
+      "date": "2026-04-24",
+      "tokens": 48171326,
+      "cost": 44.2352,
+      "messages": 431,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-04-25",
+      "tokens": 539135,
+      "cost": 0.7001,
+      "messages": 17,
+      "topModel": "gpt-5.5",
+      "level": 1
+    },
+    {
+      "date": "2026-04-26",
+      "tokens": 60714387,
+      "cost": 56.5388,
+      "messages": 571,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-04-27",
+      "tokens": 148298606,
+      "cost": 119.1963,
+      "messages": 1092,
+      "topModel": "gpt-5.5",
+      "level": 3
+    },
+    {
+      "date": "2026-04-28",
+      "tokens": 75883645,
+      "cost": 61.3752,
+      "messages": 644,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-04-29",
+      "tokens": 111308541,
+      "cost": 85.0931,
+      "messages": 1004,
+      "topModel": "gpt-5.5",
+      "level": 3
+    },
+    {
+      "date": "2026-04-30",
+      "tokens": 29697321,
+      "cost": 28.7353,
+      "messages": 314,
+      "topModel": "gpt-5.5",
+      "level": 1
+    },
+    {
+      "date": "2026-05-01",
+      "tokens": 560903,
+      "cost": 1.2674,
+      "messages": 18,
+      "topModel": "gpt-5.5",
+      "level": 1
+    },
+    {
+      "date": "2026-05-02",
+      "tokens": 2020219,
+      "cost": 2.6787,
+      "messages": 40,
+      "topModel": "gpt-5.5",
+      "level": 1
+    },
+    {
+      "date": "2026-05-03",
+      "tokens": 22011694,
+      "cost": 18.5611,
+      "messages": 253,
+      "topModel": "gpt-5.5",
+      "level": 1
+    },
+    {
+      "date": "2026-05-04",
+      "tokens": 128232,
+      "cost": 0.2486,
+      "messages": 4,
+      "topModel": "gpt-5.5",
+      "level": 1
+    },
+    {
+      "date": "2026-05-05",
+      "tokens": 56145786,
+      "cost": 51.0641,
+      "messages": 395,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-05-06",
+      "tokens": 54515861,
+      "cost": 54.536,
+      "messages": 417,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-05-07",
+      "tokens": 25765169,
+      "cost": 26.4477,
+      "messages": 236,
+      "topModel": "gpt-5.5",
+      "level": 1
+    },
+    {
+      "date": "2026-05-08",
+      "tokens": 19427854,
+      "cost": 17.2871,
+      "messages": 295,
+      "topModel": "gpt-5.5",
+      "level": 1
+    },
+    {
+      "date": "2026-05-09",
+      "tokens": 36584658,
+      "cost": 29.1971,
+      "messages": 295,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-05-11",
+      "tokens": 80861229,
+      "cost": 63.8748,
+      "messages": 598,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-05-12",
+      "tokens": 12446550,
+      "cost": 13.3579,
+      "messages": 154,
+      "topModel": "gpt-5.5",
+      "level": 1
+    },
+    {
+      "date": "2026-05-13",
+      "tokens": 74444898,
+      "cost": 58.1652,
+      "messages": 613,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-05-14",
+      "tokens": 68693477,
+      "cost": 62.6845,
+      "messages": 585,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-05-15",
+      "tokens": 70794671,
+      "cost": 58.581,
+      "messages": 605,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-05-16",
+      "tokens": 2916918,
+      "cost": 3.3851,
+      "messages": 23,
+      "topModel": "gpt-5.5",
+      "level": 1
+    },
+    {
+      "date": "2026-05-17",
+      "tokens": 44851,
+      "cost": 0.2392,
+      "messages": 1,
+      "topModel": "gpt-5.5",
+      "level": 1
+    },
+    {
+      "date": "2026-05-18",
+      "tokens": 53813171,
+      "cost": 41.2614,
+      "messages": 410,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-05-19",
+      "tokens": 61193002,
+      "cost": 52.1807,
+      "messages": 573,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-05-20",
+      "tokens": 112558502,
+      "cost": 83.431,
+      "messages": 1020,
+      "topModel": "gpt-5.5",
+      "level": 3
+    },
+    {
+      "date": "2026-05-21",
+      "tokens": 83267931,
+      "cost": 61.5928,
+      "messages": 585,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-05-22",
+      "tokens": 76077149,
+      "cost": 60.9763,
+      "messages": 678,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-05-23",
+      "tokens": 1513176,
+      "cost": 1.6391,
+      "messages": 35,
+      "topModel": "gpt-5.5",
+      "level": 1
+    },
+    {
+      "date": "2026-05-25",
+      "tokens": 35842692,
+      "cost": 35.6808,
+      "messages": 369,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-05-26",
+      "tokens": 97763299,
+      "cost": 78.0755,
+      "messages": 802,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-05-27",
+      "tokens": 74323962,
+      "cost": 61.664,
+      "messages": 675,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-05-28",
+      "tokens": 83692538,
+      "cost": 67.5063,
+      "messages": 800,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-05-29",
+      "tokens": 24987069,
+      "cost": 22.3987,
+      "messages": 368,
+      "topModel": "gpt-5.5",
+      "level": 1
+    },
+    {
+      "date": "2026-05-30",
+      "tokens": 2410719,
+      "cost": 3.4071,
+      "messages": 54,
+      "topModel": "gpt-5.4",
+      "level": 1
+    },
+    {
+      "date": "2026-05-31",
+      "tokens": 57065137,
+      "cost": 46.1679,
+      "messages": 502,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-06-01",
+      "tokens": 150745261,
+      "cost": 112.5567,
+      "messages": 1165,
+      "topModel": "gpt-5.5",
+      "level": 3
+    },
+    {
+      "date": "2026-06-02",
+      "tokens": 138837920,
+      "cost": 127.2331,
+      "messages": 1067,
+      "topModel": "gpt-5.5",
+      "level": 3
+    },
+    {
+      "date": "2026-06-03",
+      "tokens": 164597161,
+      "cost": 125.1468,
+      "messages": 1388,
+      "topModel": "gpt-5.5",
+      "level": 3
+    },
+    {
+      "date": "2026-06-04",
+      "tokens": 44001409,
+      "cost": 42.3139,
+      "messages": 429,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-06-05",
+      "tokens": 23576713,
+      "cost": 25.2533,
+      "messages": 347,
+      "topModel": "gpt-5.5",
+      "level": 1
+    },
+    {
+      "date": "2026-06-06",
+      "tokens": 6033553,
+      "cost": 7.2191,
+      "messages": 136,
+      "topModel": "gpt-5.5",
+      "level": 1
+    },
+    {
+      "date": "2026-06-07",
+      "tokens": 18527413,
+      "cost": 15.8836,
+      "messages": 295,
+      "topModel": "gpt-5.5",
+      "level": 1
+    },
+    {
+      "date": "2026-06-08",
+      "tokens": 33871560,
+      "cost": 33.5937,
+      "messages": 406,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-06-09",
+      "tokens": 85257934,
+      "cost": 78.5799,
+      "messages": 783,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-06-10",
+      "tokens": 96544345,
+      "cost": 88.4162,
+      "messages": 930,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-06-11",
+      "tokens": 49506432,
+      "cost": 46.7761,
+      "messages": 726,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-06-12",
+      "tokens": 127171159,
+      "cost": 115.4757,
+      "messages": 948,
+      "topModel": "gpt-5.5",
+      "level": 3
+    },
+    {
+      "date": "2026-06-13",
+      "tokens": 1727199,
+      "cost": 1.7378,
+      "messages": 47,
+      "topModel": "gpt-5.5",
+      "level": 1
+    },
+    {
+      "date": "2026-06-14",
+      "tokens": 2322456,
+      "cost": 2.8443,
+      "messages": 52,
+      "topModel": "gpt-5.5",
+      "level": 1
+    },
+    {
+      "date": "2026-06-15",
+      "tokens": 131590076,
+      "cost": 111.2963,
+      "messages": 1110,
+      "topModel": "gpt-5.5",
+      "level": 3
+    },
+    {
+      "date": "2026-06-16",
+      "tokens": 79878383,
+      "cost": 83.8612,
+      "messages": 790,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-06-17",
+      "tokens": 186760140,
+      "cost": 156.762,
+      "messages": 1445,
+      "topModel": "gpt-5.5",
+      "level": 3
+    },
+    {
+      "date": "2026-06-18",
+      "tokens": 63847754,
+      "cost": 61.0765,
+      "messages": 717,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-06-19",
+      "tokens": 9250071,
+      "cost": 8.5872,
+      "messages": 100,
+      "topModel": "gpt-5.5",
+      "level": 1
+    },
+    {
+      "date": "2026-06-20",
+      "tokens": 1182174,
+      "cost": 1.2862,
+      "messages": 21,
+      "topModel": "gpt-5.5",
+      "level": 1
+    },
+    {
+      "date": "2026-06-21",
+      "tokens": 59317520,
+      "cost": 50.2197,
+      "messages": 445,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-06-22",
+      "tokens": 131233001,
+      "cost": 114.9617,
+      "messages": 1106,
+      "topModel": "gpt-5.5",
+      "level": 3
+    },
+    {
+      "date": "2026-06-23",
+      "tokens": 187196126,
+      "cost": 164.8664,
+      "messages": 1546,
+      "topModel": "gpt-5.5",
+      "level": 3
+    },
+    {
+      "date": "2026-06-24",
+      "tokens": 130660743,
+      "cost": 116.4309,
+      "messages": 1131,
+      "topModel": "gpt-5.5",
+      "level": 3
+    },
+    {
+      "date": "2026-06-25",
+      "tokens": 77602226,
+      "cost": 80.0793,
+      "messages": 692,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-06-26",
+      "tokens": 99597515,
+      "cost": 96.031,
+      "messages": 756,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-06-27",
+      "tokens": 646524,
+      "cost": 0.24,
+      "messages": 26,
+      "topModel": "gpt-5.4-mini",
+      "level": 1
+    },
+    {
+      "date": "2026-06-28",
+      "tokens": 443869,
+      "cost": 0.1594,
+      "messages": 19,
+      "topModel": "gpt-5.4-mini",
+      "level": 1
+    },
+    {
+      "date": "2026-06-29",
+      "tokens": 47302842,
+      "cost": 46.2425,
+      "messages": 646,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-06-30",
+      "tokens": 32255432,
+      "cost": 32.4189,
+      "messages": 312,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-07-01",
+      "tokens": 72519374,
+      "cost": 68.4275,
+      "messages": 672,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-07-02",
+      "tokens": 191033309,
+      "cost": 150.9388,
+      "messages": 1521,
+      "topModel": "gpt-5.5",
+      "level": 3
+    },
+    {
+      "date": "2026-07-03",
+      "tokens": 114851651,
+      "cost": 105.8735,
+      "messages": 888,
+      "topModel": "gpt-5.5",
+      "level": 3
+    },
+    {
+      "date": "2026-07-04",
+      "tokens": 25936367,
+      "cost": 29.9984,
+      "messages": 286,
+      "topModel": "gpt-5.5",
+      "level": 1
+    },
+    {
+      "date": "2026-07-05",
+      "tokens": 9389990,
+      "cost": 11.9616,
+      "messages": 146,
+      "topModel": "gpt-5.5",
+      "level": 1
+    },
+    {
+      "date": "2026-07-06",
+      "tokens": 33778034,
+      "cost": 37.3197,
+      "messages": 359,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-07-07",
+      "tokens": 97021028,
+      "cost": 95.4685,
+      "messages": 805,
+      "topModel": "gpt-5.5",
+      "level": 2
+    },
+    {
+      "date": "2026-07-08",
+      "tokens": 128395343,
+      "cost": 116.26,
+      "messages": 1035,
+      "topModel": "gpt-5.5",
+      "level": 3
+    },
+    {
+      "date": "2026-07-09",
+      "tokens": 27851670,
+      "cost": 23.3808,
+      "messages": 252,
+      "topModel": "gpt-5.5",
+      "level": 1
+    },
+    {
+      "date": "2026-07-10",
+      "tokens": 105625364,
+      "cost": 77.335,
+      "messages": 995,
+      "topModel": "gpt-5.6-sol",
+      "level": 2
+    },
+    {
+      "date": "2026-07-11",
+      "tokens": 180991144,
+      "cost": 147.0993,
+      "messages": 1323,
+      "topModel": "gpt-5.6-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-07-12",
+      "tokens": 138021416,
+      "cost": 105.472,
+      "messages": 1122,
+      "topModel": "gpt-5.6-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-07-13",
+      "tokens": 381280753,
+      "cost": 284.1283,
+      "messages": 3280,
+      "topModel": "gpt-5.6-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-07-14",
+      "tokens": 411264695,
+      "cost": 103.9188,
+      "messages": 3218,
+      "topModel": "gpt-5.6-luna",
+      "level": 4
+    },
+    {
+      "date": "2026-07-15",
+      "tokens": 209804962,
+      "cost": 18.1695,
+      "messages": 1955,
+      "topModel": "gpt-5.6-luna",
+      "level": 4
+    },
+    {
+      "date": "2026-07-16",
+      "tokens": 197572507,
+      "cost": 116.8631,
+      "messages": 1709,
+      "topModel": "gpt-5.6-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-07-17",
+      "tokens": 47799810,
+      "cost": 6.875,
+      "messages": 408,
+      "topModel": "gpt-5.6-luna",
+      "level": 2
+    },
+    {
+      "date": "2026-07-18",
+      "tokens": 118288333,
+      "cost": 20.2518,
+      "messages": 988,
+      "topModel": "gpt-5.6-luna",
+      "level": 3
+    },
+    {
+      "date": "2026-07-19",
+      "tokens": 224458,
+      "cost": 0.0866,
+      "messages": 10,
+      "topModel": "gpt-5.6-terra",
+      "level": 1
+    },
+    {
+      "date": "2026-07-20",
+      "tokens": 195700,
+      "cost": 0.0834,
+      "messages": 8,
+      "topModel": "gpt-5.6-terra",
+      "level": 1
+    },
+    {
+      "date": "2026-07-21",
+      "tokens": 169491,
+      "cost": 0.0951,
+      "messages": 7,
+      "topModel": "gpt-5.6-terra",
+      "level": 1
+    },
+    {
+      "date": "2026-07-22",
+      "tokens": 70403899,
+      "cost": 51.1102,
+      "messages": 598,
+      "topModel": "gpt-5.6-sol",
+      "level": 2
+    },
+    {
+      "date": "2026-07-23",
+      "tokens": 111577546,
+      "cost": 86.1434,
+      "messages": 1039,
+      "topModel": "gpt-5.6-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-07-24",
+      "tokens": 201595672,
+      "cost": 139.0292,
+      "messages": 1730,
+      "topModel": "gpt-5.6-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-07-25",
+      "tokens": 169557,
+      "cost": 0.0737,
+      "messages": 7,
+      "topModel": "gpt-5.6-terra",
+      "level": 1
+    },
+    {
+      "date": "2026-07-26",
+      "tokens": 171196,
+      "cost": 0.0797,
+      "messages": 7,
+      "topModel": "gpt-5.6-terra",
+      "level": 1
+    },
+    {
+      "date": "2026-07-27",
+      "tokens": 29216488,
+      "cost": 23.7209,
+      "messages": 343,
+      "topModel": "gpt-5.6-sol",
+      "level": 1
+    },
+    {
+      "date": "2026-07-28",
+      "tokens": 222521825,
+      "cost": 165.3164,
+      "messages": 1839,
+      "topModel": "gpt-5.6-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-07-29",
+      "tokens": 192362115,
+      "cost": 142.9791,
+      "messages": 1689,
+      "topModel": "gpt-5.6-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-07-30",
+      "tokens": 244169067,
+      "cost": 171.8916,
+      "messages": 1866,
+      "topModel": "gpt-5.6-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-07-31",
+      "tokens": 132303898,
+      "cost": 67.7172,
+      "messages": 1341,
+      "topModel": "gpt-5.6-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-08-01",
+      "tokens": 186272928,
+      "cost": 108.5409,
+      "messages": 1500,
+      "topModel": "gpt-5.6-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-08-02",
+      "tokens": 179236727,
+      "cost": 128.1273,
+      "messages": 1330,
+      "topModel": "gpt-5.6-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-08-03",
+      "tokens": 169306243,
+      "cost": 136.5938,
+      "messages": 1485,
+      "topModel": "gpt-5.6-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-08-04",
+      "tokens": 211555435,
+      "cost": 164.8532,
+      "messages": 1936,
+      "topModel": "gpt-5.6-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-08-05",
+      "tokens": 153128143,
+      "cost": 118.2648,
+      "messages": 1314,
+      "topModel": "gpt-5.6-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-08-06",
+      "tokens": 186598832,
+      "cost": 140.62,
+      "messages": 1638,
+      "topModel": "gpt-5.6-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-08-07",
+      "tokens": 270384404,
+      "cost": 189.7754,
+      "messages": 2221,
+      "topModel": "gpt-5.6-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-08-08",
+      "tokens": 2033781,
+      "cost": 1.5939,
+      "messages": 18,
+      "topModel": "gpt-5.6-sol",
+      "level": 1
+    },
+    {
+      "date": "2026-08-09",
+      "tokens": 6439251,
+      "cost": 6.6589,
+      "messages": 85,
+      "topModel": "gpt-5.6-sol",
+      "level": 1
+    },
+    {
+      "date": "2026-08-10",
+      "tokens": 173226808,
+      "cost": 118.1195,
+      "messages": 1360,
+      "topModel": "gpt-5.6-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-08-11",
+      "tokens": 112688189,
+      "cost": 84.4654,
+      "messages": 1201,
+      "topModel": "gpt-5.6-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-08-12",
+      "tokens": 668501811,
+      "cost": 436.9376,
+      "messages": 5622,
+      "topModel": "gpt-5.6-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-08-13",
+      "tokens": 418951921,
+      "cost": 57.3028,
+      "messages": 3381,
+      "topModel": "gpt-5.6-luna",
+      "level": 4
+    },
+    {
+      "date": "2026-08-14",
+      "tokens": 199347265,
+      "cost": 62.6856,
+      "messages": 1346,
+      "topModel": "gpt-5.6-terra",
+      "level": 4
+    },
+    {
+      "date": "2026-08-15",
+      "tokens": 52667735,
+      "cost": 33.1761,
+      "messages": 334,
+      "topModel": "gpt-5.6-sol",
+      "level": 2
+    },
+    {
+      "date": "2026-08-16",
+      "tokens": 62738023,
+      "cost": 47.8525,
+      "messages": 614,
+      "topModel": "gpt-5.6-sol",
+      "level": 2
+    },
+    {
+      "date": "2026-08-17",
+      "tokens": 202134979,
+      "cost": 70.2136,
+      "messages": 1437,
+      "topModel": "gpt-5.6-terra",
+      "level": 4
+    },
+    {
+      "date": "2026-08-18",
+      "tokens": 296070332,
+      "cost": 270.8816,
+      "messages": 1372,
+      "topModel": "grok-4.6",
+      "level": 4
+    },
+    {
+      "date": "2026-08-19",
+      "tokens": 88499282,
+      "cost": 103.3695,
+      "messages": 418,
+      "topModel": "grok-4.6",
+      "level": 2
+    },
+    {
+      "date": "2026-08-20",
+      "tokens": 137385120,
+      "cost": 193.4386,
+      "messages": 283,
+      "topModel": "grok-4.6",
+      "level": 3
+    },
+    {
+      "date": "2026-08-21",
+      "tokens": 126093019,
+      "cost": 90.0956,
+      "messages": 1181,
+      "topModel": "gpt-5.6-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-08-22",
+      "tokens": 32007800,
+      "cost": 36.4124,
+      "messages": 40,
+      "topModel": "grok-4.6",
+      "level": 2
+    },
+    {
+      "date": "2026-08-23",
+      "tokens": 43562779,
+      "cost": 51.1078,
+      "messages": 118,
+      "topModel": "grok-4.6",
+      "level": 2
+    },
+    {
+      "date": "2026-08-24",
+      "tokens": 135386938,
+      "cost": 107.5363,
+      "messages": 1088,
+      "topModel": "gpt-5.6-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-08-25",
+      "tokens": 163628082,
+      "cost": 126.0242,
+      "messages": 1564,
+      "topModel": "gpt-5.6-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-08-26",
+      "tokens": 121986590,
+      "cost": 85.693,
+      "messages": 987,
+      "topModel": "gpt-5.6-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-08-27",
+      "tokens": 149486988,
+      "cost": 107.985,
+      "messages": 1252,
+      "topModel": "gpt-5.6-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-08-28",
+      "tokens": 173898088,
+      "cost": 124.0286,
+      "messages": 1627,
+      "topModel": "gpt-5.6-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-08-29",
+      "tokens": 131938974,
+      "cost": 79.5202,
+      "messages": 1218,
+      "topModel": "gpt-5.6-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-08-30",
+      "tokens": 106379707,
+      "cost": 78.2615,
+      "messages": 1013,
+      "topModel": "gpt-5.6-sol",
+      "level": 2
+    },
+    {
+      "date": "2026-08-31",
+      "tokens": 50593869,
+      "cost": 38.4161,
+      "messages": 580,
+      "topModel": "gpt-5.6-sol",
+      "level": 2
+    },
+    {
+      "date": "2026-09-01",
+      "tokens": 198396135,
+      "cost": 138.5795,
+      "messages": 1617,
+      "topModel": "gpt-5.6-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-09-02",
+      "tokens": 175730491,
+      "cost": 119.6037,
+      "messages": 1427,
+      "topModel": "gpt-5.6-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-09-03",
+      "tokens": 186874112,
+      "cost": 130.0478,
+      "messages": 1499,
+      "topModel": "gpt-5.6-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-09-04",
+      "tokens": 126699346,
+      "cost": 89.8196,
+      "messages": 1221,
+      "topModel": "gpt-5.6-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-09-05",
+      "tokens": 108725103,
+      "cost": 143.6673,
+      "messages": 1128,
+      "topModel": "gpt-6-astra",
+      "level": 3
+    },
+    {
+      "date": "2026-09-06",
+      "tokens": 64710970,
+      "cost": 83.4183,
+      "messages": 671,
+      "topModel": "gpt-6-astra",
+      "level": 2
+    },
+    {
+      "date": "2026-09-07",
+      "tokens": 109442263,
+      "cost": 143.0557,
+      "messages": 1036,
+      "topModel": "gpt-6-astra",
+      "level": 3
+    },
+    {
+      "date": "2026-09-08",
+      "tokens": 161391343,
+      "cost": 222.09,
+      "messages": 1418,
+      "topModel": "gpt-6-astra",
+      "level": 3
+    },
+    {
+      "date": "2026-09-09",
+      "tokens": 123668119,
+      "cost": 175.0827,
+      "messages": 942,
+      "topModel": "gpt-6-astra",
+      "level": 3
+    },
+    {
+      "date": "2026-09-10",
+      "tokens": 321588922,
+      "cost": 164.1961,
+      "messages": 2546,
+      "topModel": "gpt-5.6-luna",
+      "level": 4
+    },
+    {
+      "date": "2026-09-11",
+      "tokens": 156880912,
+      "cost": 190.2152,
+      "messages": 1479,
+      "topModel": "gpt-6-astra",
+      "level": 3
+    },
+    {
+      "date": "2026-09-12",
+      "tokens": 41265775,
+      "cost": 41.2125,
+      "messages": 354,
+      "topModel": "gpt-6-astra",
+      "level": 2
+    },
+    {
+      "date": "2026-09-13",
+      "tokens": 69293536,
+      "cost": 82.5677,
+      "messages": 578,
+      "topModel": "gpt-6-astra",
+      "level": 2
+    },
+    {
+      "date": "2026-09-14",
+      "tokens": 221858151,
+      "cost": 257.2797,
+      "messages": 1668,
+      "topModel": "gpt-6-astra",
+      "level": 4
+    },
+    {
+      "date": "2026-09-15",
+      "tokens": 277533220,
+      "cost": 358.9446,
+      "messages": 2157,
+      "topModel": "gpt-6-astra",
+      "level": 4
+    },
+    {
+      "date": "2026-09-16",
+      "tokens": 200857871,
+      "cost": 258.6039,
+      "messages": 1605,
+      "topModel": "gpt-6-astra",
+      "level": 4
+    },
+    {
+      "date": "2026-09-17",
+      "tokens": 156138334,
+      "cost": 175.5176,
+      "messages": 1330,
+      "topModel": "gpt-6-astra",
+      "level": 3
+    },
+    {
+      "date": "2026-09-18",
+      "tokens": 269155490,
+      "cost": 151.4871,
+      "messages": 2243,
+      "topModel": "gpt-5.6-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-09-19",
+      "tokens": 93168438,
+      "cost": 70.355,
+      "messages": 687,
+      "topModel": "gpt-5.6-luna",
+      "level": 2
+    },
+    {
+      "date": "2026-09-20",
+      "tokens": 269678020,
+      "cost": 300.7971,
+      "messages": 2250,
+      "topModel": "gpt-6-astra",
+      "level": 4
+    },
+    {
+      "date": "2026-09-21",
+      "tokens": 191807374,
+      "cost": 120.1982,
+      "messages": 1496,
+      "topModel": "gpt-5.6-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-09-22",
+      "tokens": 502865121,
+      "cost": 414.221,
+      "messages": 3682,
+      "topModel": "gpt-5.6-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-09-23",
+      "tokens": 604514724,
+      "cost": 275.3852,
+      "messages": 4519,
+      "topModel": "gpt-5.6-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-09-24",
+      "tokens": 575081824,
+      "cost": 198.2354,
+      "messages": 4380,
+      "topModel": "gpt-6-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-09-25",
+      "tokens": 289342230,
+      "cost": 253.5447,
+      "messages": 2193,
+      "topModel": "gpt-6-astra",
+      "level": 4
+    },
+    {
+      "date": "2026-09-26",
+      "tokens": 53762433,
+      "cost": 75.2906,
+      "messages": 519,
+      "topModel": "gpt-6-astra",
+      "level": 2
+    },
+    {
+      "date": "2026-09-27",
+      "tokens": 25242232,
+      "cost": 12.6584,
+      "messages": 198,
+      "topModel": "gpt-5.6-luna",
+      "level": 1
+    },
+    {
+      "date": "2026-09-28",
+      "tokens": 219230940,
+      "cost": 254.6301,
+      "messages": 1601,
+      "topModel": "gpt-6-astra",
+      "level": 4
+    },
+    {
+      "date": "2026-09-29",
+      "tokens": 501923772,
+      "cost": 362.4734,
+      "messages": 3673,
+      "topModel": "gpt-6-astra",
+      "level": 4
+    },
+    {
+      "date": "2026-09-30",
+      "tokens": 462692187,
+      "cost": 105.8697,
+      "messages": 3354,
+      "topModel": "gpt-6-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-10-01",
+      "tokens": 87324501,
+      "cost": 17.4129,
+      "messages": 654,
+      "topModel": "gpt-6.1-sol",
+      "level": 2
+    },
+    {
+      "date": "2026-10-02",
+      "tokens": 84948862,
+      "cost": 69.2886,
+      "messages": 615,
+      "topModel": "gpt-6-astra",
+      "level": 2
+    },
+    {
+      "date": "2026-10-03",
+      "tokens": 156167048,
+      "cost": 170.8733,
+      "messages": 1263,
+      "topModel": "gpt-6-astra",
+      "level": 3
+    },
+    {
+      "date": "2026-10-04",
+      "tokens": 226014281,
+      "cost": 44.0431,
+      "messages": 1767,
+      "topModel": "gpt-6.1-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-10-05",
+      "tokens": 36051124,
+      "cost": 2.7768,
+      "messages": 284,
+      "topModel": "gpt-6-luna",
+      "level": 2
+    },
+    {
+      "date": "2026-10-06",
+      "tokens": 31666280,
+      "cost": 4.3642,
+      "messages": 241,
+      "topModel": "gpt-5.6-luna",
+      "level": 2
+    },
+    {
+      "date": "2026-10-07",
+      "tokens": 32098230,
+      "cost": 17.1331,
+      "messages": 288,
+      "topModel": "gpt-5.6-luna",
+      "level": 2
+    },
+    {
+      "date": "2026-10-08",
+      "tokens": 169263367,
+      "cost": 101.9191,
+      "messages": 1541,
+      "topModel": "gpt-6.1-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-10-09",
+      "tokens": 123267239,
+      "cost": 27.5879,
+      "messages": 1073,
+      "topModel": "gpt-6.1-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-10-10",
+      "tokens": 341611036,
+      "cost": 149.8569,
+      "messages": 2548,
+      "topModel": "gpt-6.1-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-10-11",
+      "tokens": 206688426,
+      "cost": 50.7477,
+      "messages": 1508,
+      "topModel": "gpt-6.1-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-10-12",
+      "tokens": 141397394,
+      "cost": 150.1131,
+      "messages": 1190,
+      "topModel": "gpt-6-astra",
+      "level": 3
+    },
+    {
+      "date": "2026-10-13",
+      "tokens": 172500289,
+      "cost": 137.6136,
+      "messages": 1302,
+      "topModel": "gpt-6-astra",
+      "level": 3
+    },
+    {
+      "date": "2026-10-14",
+      "tokens": 261177419,
+      "cost": 205.3886,
+      "messages": 1867,
+      "topModel": "gpt-6-astra",
+      "level": 4
+    },
+    {
+      "date": "2026-10-15",
+      "tokens": 394513923,
+      "cost": 154.8105,
+      "messages": 2077,
+      "topModel": "gpt-6.1-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-10-16",
+      "tokens": 249435673,
+      "cost": 284.6507,
+      "messages": 1918,
+      "topModel": "gpt-6-astra",
+      "level": 4
+    },
+    {
+      "date": "2026-10-17",
+      "tokens": 101305243,
+      "cost": 106.6296,
+      "messages": 799,
+      "topModel": "gpt-6-astra",
+      "level": 2
+    },
+    {
+      "date": "2026-10-18",
+      "tokens": 16561551,
+      "cost": 10.1654,
+      "messages": 162,
+      "topModel": "gpt-6-luna",
+      "level": 1
+    },
+    {
+      "date": "2026-10-19",
+      "tokens": 182029339,
+      "cost": 59.1159,
+      "messages": 1300,
+      "topModel": "gpt-6.1-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-10-20",
+      "tokens": 124903943,
+      "cost": 24.713,
+      "messages": 821,
+      "topModel": "gpt-6.1-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-10-21",
+      "tokens": 295180562,
+      "cost": 64.6247,
+      "messages": 1853,
+      "topModel": "gpt-6.1-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-10-22",
+      "tokens": 152867030,
+      "cost": 52.2832,
+      "messages": 1126,
+      "topModel": "gpt-6.1-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-10-23",
+      "tokens": 210812921,
+      "cost": 130.5695,
+      "messages": 1492,
+      "topModel": "gpt-6.1-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-10-24",
+      "tokens": 272591977,
+      "cost": 23.6608,
+      "messages": 1377,
+      "topModel": "deepseek-v4.1-flash",
+      "level": 4
+    },
+    {
+      "date": "2026-10-25",
+      "tokens": 138152260,
+      "cost": 11.4283,
+      "messages": 899,
+      "topModel": "deepseek-v4.1-flash",
+      "level": 3
+    },
+    {
+      "date": "2026-10-26",
+      "tokens": 294119008,
+      "cost": 107.7316,
+      "messages": 2179,
+      "topModel": "gpt-6.1-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-10-27",
+      "tokens": 226080547,
+      "cost": 46.6886,
+      "messages": 1454,
+      "topModel": "gpt-6.1-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-10-28",
+      "tokens": 210411272,
+      "cost": 74.6959,
+      "messages": 1389,
+      "topModel": "gpt-6.1-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-10-29",
+      "tokens": 201205196,
+      "cost": 41.6689,
+      "messages": 1345,
+      "topModel": "gpt-6.1-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-10-30",
+      "tokens": 246121116,
+      "cost": 48.0401,
+      "messages": 1719,
+      "topModel": "gpt-6.1-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-10-31",
+      "tokens": 1803609,
+      "cost": 0.4707,
+      "messages": 25,
+      "topModel": "gpt-6.1-sol",
+      "level": 1
+    },
+    {
+      "date": "2026-11-01",
+      "tokens": 2077798,
+      "cost": 0.4843,
+      "messages": 28,
+      "topModel": "gpt-6.1-sol",
+      "level": 1
+    },
+    {
+      "date": "2026-11-02",
+      "tokens": 304110609,
+      "cost": 56.3764,
+      "messages": 2019,
+      "topModel": "gpt-6.1-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-11-03",
+      "tokens": 569476661,
+      "cost": 107.49,
+      "messages": 3774,
+      "topModel": "gpt-6.1-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-11-04",
+      "tokens": 566087199,
+      "cost": 237.6533,
+      "messages": 3674,
+      "topModel": "gpt-6.1-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-11-05",
+      "tokens": 266031515,
+      "cost": 71.6904,
+      "messages": 1747,
+      "topModel": "gpt-6.1-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-11-06",
+      "tokens": 378051585,
+      "cost": 94.4018,
+      "messages": 2500,
+      "topModel": "gpt-6.1-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-11-07",
+      "tokens": 257999926,
+      "cost": 55.8771,
+      "messages": 1761,
+      "topModel": "gpt-6.1-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-11-08",
+      "tokens": 198026213,
+      "cost": 34.0974,
+      "messages": 1470,
+      "topModel": "gpt-6.1-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-11-09",
+      "tokens": 794131362,
+      "cost": 32.8341,
+      "messages": 3640,
+      "topModel": "opencode-go/deepseek-v4.1-flash",
+      "level": 4
+    },
+    {
+      "date": "2026-11-10",
+      "tokens": 386091802,
+      "cost": 27.029,
+      "messages": 1803,
+      "topModel": "opencode-go/deepseek-v4.1-flash",
+      "level": 4
+    },
+    {
+      "date": "2026-11-11",
+      "tokens": 257686837,
+      "cost": 43.5936,
+      "messages": 1681,
+      "topModel": "gpt-6.1-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-11-12",
+      "tokens": 141108876,
+      "cost": 34.6576,
+      "messages": 1168,
+      "topModel": "gpt-6.1-sol",
+      "level": 3
+    },
+    {
+      "date": "2026-11-13",
+      "tokens": 258279187,
+      "cost": 61.8008,
+      "messages": 2047,
+      "topModel": "gpt-6.1-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-11-14",
+      "tokens": 26296049,
+      "cost": 5.6448,
+      "messages": 208,
+      "topModel": "gpt-6.1-sol",
+      "level": 1
+    },
+    {
+      "date": "2026-11-15",
+      "tokens": 235205846,
+      "cost": 23.4088,
+      "messages": 1327,
+      "topModel": "gpt-6.1-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-11-16",
+      "tokens": 274385341,
+      "cost": 17.9555,
+      "messages": 914,
+      "topModel": "opencode-go/deepseek-v4.1-flash",
+      "level": 4
+    },
+    {
+      "date": "2026-11-17",
+      "tokens": 306897673,
+      "cost": 60.8046,
+      "messages": 1419,
+      "topModel": "gpt-6.1-sol",
+      "level": 4
+    },
+    {
+      "date": "2026-11-18",
+      "tokens": 183609378,
+      "cost": 95.3116,
+      "messages": 1143,
+      "topModel": "gpt-6.2-astra",
+      "level": 3
+    },
+    {
+      "date": "2026-11-19",
+      "tokens": 125831613,
+      "cost": 72.1075,
+      "messages": 832,
+      "topModel": "gpt-6.2-astra",
+      "level": 3
+    },
+    {
+      "date": "2026-11-20",
+      "tokens": 160037579,
+      "cost": 94.7891,
+      "messages": 1023,
+      "topModel": "gemini-4-neon",
+      "level": 3
+    },
+    {
+      "date": "2026-11-21",
+      "tokens": 38717315,
+      "cost": 20.4042,
+      "messages": 209,
+      "topModel": "gemini-4-neon",
+      "level": 2
+    },
+    {
+      "date": "2026-11-22",
+      "tokens": 60429716,
+      "cost": 25.6373,
+      "messages": 336,
+      "topModel": "gemini-4-neon",
+      "level": 2
+    },
+    {
+      "date": "2026-11-23",
+      "tokens": 212627440,
+      "cost": 104.5651,
+      "messages": 1187,
+      "topModel": "gemini-4-neon",
+      "level": 4
+    },
+    {
+      "date": "2026-11-24",
+      "tokens": 455564736,
+      "cost": 225.2756,
+      "messages": 2367,
+      "topModel": "gemini-4-neon",
+      "level": 4
+    },
+    {
+      "date": "2026-11-25",
+      "tokens": 130482875,
+      "cost": 93.8161,
+      "messages": 810,
+      "topModel": "gpt-6.2-astra",
+      "level": 3
+    },
+    {
+      "date": "2026-11-26",
+      "tokens": 182347978,
+      "cost": 89.7817,
+      "messages": 934,
+      "topModel": "gemini-4-hydrogen",
+      "level": 3
+    },
+    {
+      "date": "2026-11-27",
+      "tokens": 294694573,
+      "cost": 178.2025,
+      "messages": 1711,
+      "topModel": "gpt-6.2-astra",
+      "level": 4
+    },
+    {
+      "date": "2026-11-28",
+      "tokens": 233490340,
+      "cost": 86.0402,
+      "messages": 860,
+      "topModel": "gemini-4-hydrogen",
+      "level": 4
+    },
+    {
+      "date": "2026-11-29",
+      "tokens": 100883240,
+      "cost": 34.7426,
+      "messages": 500,
+      "topModel": "gemini-4-hydrogen",
+      "level": 2
+    },
+    {
+      "date": "2026-11-30",
+      "tokens": 256932345,
+      "cost": 123.5355,
+      "messages": 1213,
+      "topModel": "gemini-4-hydrogen",
+      "level": 4
+    },
+    {
+      "date": "2026-12-01",
+      "tokens": 426973535,
+      "cost": 167.3355,
+      "messages": 1842,
+      "topModel": "gemini-4-hydrogen",
+      "level": 4
+    },
+    {
+      "date": "2026-12-02",
+      "tokens": 266623012,
+      "cost": 109.1795,
+      "messages": 1151,
+      "topModel": "gemini-4-hydrogen",
+      "level": 4
+    },
+    {
+      "date": "2026-12-03",
+      "tokens": 30247461,
+      "cost": 18.1571,
+      "messages": 203,
+      "topModel": "gemini-4-neon",
+      "level": 1
+    },
+    {
+      "date": "2026-12-04",
+      "tokens": 228513657,
+      "cost": 88.2959,
+      "messages": 1036,
+      "topModel": "gemini-4-hydrogen",
+      "level": 4
+    },
+    {
+      "date": "2026-12-05",
+      "tokens": 337288036,
+      "cost": 165.8239,
+      "messages": 1301,
+      "topModel": "gemini-4-hydrogen",
+      "level": 4
+    },
+    {
+      "date": "2026-12-06",
+      "tokens": 115058598,
+      "cost": 38.26,
+      "messages": 547,
+      "topModel": "gemini-4-hydrogen",
+      "level": 3
+    },
+    {
+      "date": "2026-12-07",
+      "tokens": 311174978,
+      "cost": 112.0216,
+      "messages": 1304,
+      "topModel": "gemini-4-hydrogen",
+      "level": 4
+    },
+    {
+      "date": "2026-12-08",
+      "tokens": 177709672,
+      "cost": 94.4846,
+      "messages": 852,
+      "topModel": "gemini-4-hydrogen",
+      "level": 3
+    }
+  ],
+  "quarters": [
+    {
+      "quarter": 1,
+      "tokens": 225444016,
+      "cost": 137.1505,
+      "activeDays": 15,
+      "topModel": {
+        "model": "gpt-5.4",
+        "tokens": 225444016,
+        "share": 100
+      },
+      "topClient": {
+        "client": "codex",
+        "tokens": 225444016,
+        "share": 100
+      },
+      "distinctModels": 1,
+      "distinctClients": 1
+    },
+    {
+      "quarter": 2,
+      "tokens": 4555592996,
+      "cost": 3693.5248999999994,
+      "activeDays": 84,
+      "topModel": {
+        "model": "gpt-5.5",
+        "tokens": 3845969289,
+        "share": 84.42302225806654
+      },
+      "topClient": {
+        "client": "codex",
+        "tokens": 4554461346,
+        "share": 99.97515910659725
+      },
+      "distinctModels": 10,
+      "distinctClients": 3
+    },
+    {
+      "quarter": 3,
+      "tokens": 15468156093,
+      "cost": 11135.667599999997,
+      "activeDays": 92,
+      "topModel": {
+        "model": "gpt-5.6-sol",
+        "tokens": 7732264906,
+        "share": 49.98827823763157
+      },
+      "topClient": {
+        "client": "codex",
+        "tokens": 14996047358,
+        "share": 96.9478667517866
+      },
+      "distinctModels": 17,
+      "distinctClients": 3
+    },
+    {
+      "quarter": 4,
+      "tokens": 14939453222,
+      "cost": 5394.632900000001,
+      "activeDays": 69,
+      "topModel": {
+        "model": "gpt-6.1-sol",
+        "tokens": 6634009061,
+        "share": 44.40596963234697
+      },
+      "topClient": {
+        "client": "codex",
+        "tokens": 5512252754,
+        "share": 36.89728581152218
+      },
+      "distinctModels": 27,
+      "distinctClients": 7
+    }
+  ],
+  "modelShift": {
+    "fromQuarter": 1,
+    "fromModel": "gpt-5.4",
+    "toQuarter": 4,
+    "toModel": "gpt-6.1-sol"
+  },
+  "busiestDay": {
+    "date": "2026-11-09",
+    "tokens": 794131362,
+    "cost": 32.8341,
+    "messages": 3640,
+    "topModel": "opencode-go/deepseek-v4.1-flash",
+    "topClient": "dsh"
+  },
+  "topDays": [
+    {
+      "date": "2026-11-09",
+      "tokens": 794131362,
+      "cost": 32.8341,
+      "messages": 3640,
+      "topModel": "opencode-go/deepseek-v4.1-flash",
+      "topClient": "dsh"
+    },
+    {
+      "date": "2026-08-12",
+      "tokens": 668501811,
+      "cost": 436.9376,
+      "messages": 5622,
+      "topModel": "gpt-5.6-sol",
+      "topClient": "codex"
+    },
+    {
+      "date": "2026-09-23",
+      "tokens": 604514724,
+      "cost": 275.3852,
+      "messages": 4519,
+      "topModel": "gpt-5.6-sol",
+      "topClient": "codex"
+    },
+    {
+      "date": "2026-09-24",
+      "tokens": 575081824,
+      "cost": 198.2354,
+      "messages": 4380,
+      "topModel": "gpt-6-sol",
+      "topClient": "codex"
+    },
+    {
+      "date": "2026-11-03",
+      "tokens": 569476661,
+      "cost": 107.49,
+      "messages": 3774,
+      "topModel": "gpt-6.1-sol",
+      "topClient": "claude"
+    }
+  ],
+  "busiestWeek": {
+    "startDate": "2026-11-02",
+    "endDate": "2026-11-08",
+    "tokens": 2539783708,
+    "cost": 657.5864,
+    "activeDays": 7
+  },
+  "longestActiveDay": {
+    "date": "2026-09-22",
+    "activeTimeMs": 180515538
+  },
+  "milestones": [
+    {
+      "threshold": 10000000,
+      "date": "2026-03-13",
+      "cumulativeTokens": 13418167
+    },
+    {
+      "threshold": 100000000,
+      "date": "2026-03-22",
+      "cumulativeTokens": 105932284
+    },
+    {
+      "threshold": 500000000,
+      "date": "2026-04-13",
+      "cumulativeTokens": 501049985
+    },
+    {
+      "threshold": 1000000000,
+      "date": "2026-04-27",
+      "cumulativeTokens": 1090791277
+    },
+    {
+      "threshold": 5000000000,
+      "date": "2026-07-02",
+      "cumulativeTokens": 5044589695
+    },
+    {
+      "threshold": 10000000000,
+      "date": "2026-08-10",
+      "cumulativeTokens": 10015726226
+    }
+  ],
+  "longestStreak": {
+    "days": 198,
+    "startDate": "2026-05-25",
+    "endDate": "2026-12-08"
+  },
+  "streaksOverWeek": 3,
+  "cache": {
+    "cacheReadTokens": 33476455488,
+    "cacheWriteTokens": 392297,
+    "cacheHitRate": 95.48353367059043,
+    "estimatedSavingsUsd": 35732.34,
+    "reuseMultiplier": 21.1
+  },
+  "averages": {
+    "tokensPerActiveDay": 135340947,
+    "costPerActiveDay": 78.31,
+    "tokensPerMessage": 136232,
+    "activeTimePerTrackedDayMs": 27242720
+  },
+  "scale": {
+    "estimatedOutputWords": 96540842,
+    "equivalentNovels": 1206.8,
+    "equivalentBooksRead": 262949.4
+  },
+  "ecosystem": {
+    "machineCount": 1,
+    "cloudSessionCount": 0,
+    "mcpServers": []
+  },
+  "busiestWeekday": 2,
+  "weekendShare": 15.21612546343292,
+  "clients": [
+    {
+      "client": "codex",
+      "tokens": 25288205474,
+      "cost": 17308.06379990999,
+      "messages": 204887,
+      "activeDays": 256,
+      "share": 71.86467259638954
+    },
+    {
+      "client": "claude",
+      "tokens": 4507657464,
+      "cost": 1024.7423166960002,
+      "messages": 31489,
+      "activeDays": 28,
+      "share": 12.80997689456814
+    },
+    {
+      "client": "antigravity",
+      "tokens": 3163124828,
+      "cost": 1411.792166325,
+      "messages": 14171,
+      "activeDays": 25,
+      "share": 8.98904947523644
+    },
+    {
+      "client": "dsh",
+      "tokens": 1749336770,
+      "cost": 20.975839630600007,
+      "messages": 7302,
+      "activeDays": 22,
+      "share": 4.971310216777923
+    },
+    {
+      "client": "grok",
+      "tokens": 472592924,
+      "cost": 594.9627387999999,
+      "messages": 343,
+      "activeDays": 11,
+      "share": 1.343026724041336
+    },
+    {
+      "client": "pi",
+      "tokens": 7076425,
+      "cost": 0.29420704500000006,
+      "messages": 94,
+      "activeDays": 4,
+      "share": 0.02010996653363818
+    },
+    {
+      "client": "workbuddy",
+      "tokens": 627923,
+      "cost": 0.07128029999999999,
+      "messages": 12,
+      "activeDays": 2,
+      "share": 0.001784447728295246
+    },
+    {
+      "client": "antigravity-cli",
+      "tokens": 24519,
+      "cost": 0.073977,
+      "messages": 1,
+      "activeDays": 1,
+      "share": 0.00006967872470043481
+    }
+  ],
+  "models": [
+    {
+      "model": "gpt-5.6-sol",
+      "tokens": 7732264906,
+      "cost": 5545.603205000002,
+      "cacheRead": 7494804992,
+      "messages": 65278,
+      "share": 21.97374924328103
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "tokens": 6787710797,
+      "cost": 1347.802475600001,
+      "cacheRead": 6547464576,
+      "messages": 45064,
+      "share": 19.28949108733358
+    },
+    {
+      "model": "gpt-5.5",
+      "tokens": 4551197152,
+      "cost": 4041.9988500000013,
+      "cacheRead": 4244282880,
+      "messages": 38623,
+      "share": 12.93370909953958
+    },
+    {
+      "model": "gpt-6-astra",
+      "tokens": 4116327900,
+      "cost": 5792.479168000001,
+      "cacheRead": 3982838528,
+      "messages": 34258,
+      "share": 11.69788647664338
+    },
+    {
+      "model": "gpt-5.6-luna",
+      "tokens": 2144729289,
+      "cost": 65.27000096000005,
+      "cacheRead": 2056054144,
+      "messages": 16464,
+      "share": 6.094946844699633
+    },
+    {
+      "model": "gemini-4-hydrogen",
+      "tokens": 1694532757,
+      "cost": 540.245056725,
+      "cacheRead": 1444081463,
+      "messages": 6606,
+      "share": 4.815566763361956
+    },
+    {
+      "model": "gemini-4-neon",
+      "tokens": 1413762993,
+      "cost": 826.66195425,
+      "cacheRead": 1241100935,
+      "messages": 7019,
+      "share": 4.017668028096976
+    },
+    {
+      "model": "gpt-6-sol",
+      "tokens": 1315845801,
+      "cost": 355.24762439999995,
+      "cacheRead": 1284953472,
+      "messages": 9933,
+      "share": 3.739404433953348
+    },
+    {
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "tokens": 1074571579,
+      "cost": 8.338914167999997,
+      "cacheRead": 1048649856,
+      "messages": 4040,
+      "share": 3.053745145562729
+    },
+    {
+      "model": "gpt-5.4",
+      "tokens": 783380252,
+      "cost": 415.02734250000003,
+      "cacheRead": 710275200,
+      "messages": 8606,
+      "share": 2.2262301445762573
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "tokens": 736556273,
+      "cost": 563.22596,
+      "cacheRead": 716039680,
+      "messages": 4873,
+      "share": 2.0931645569862276
+    },
+    {
+      "model": "gpt-6-luna",
+      "tokens": 689308716,
+      "cost": 9.186430640000001,
+      "cacheRead": 667336704,
+      "messages": 4716,
+      "share": 1.958895234543587
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "tokens": 570261098,
+      "cost": 11.959446283600009,
+      "cacheRead": 556382080,
+      "messages": 3290,
+      "share": 1.6205826524291236
+    },
+    {
+      "model": "grok-4.6",
+      "tokens": 465337117,
+      "cost": 586.4533859999999,
+      "cacheRead": 428885120,
+      "messages": 331,
+      "share": 1.322406985127331
+    },
+    {
+      "model": "gpt-5.6-terra",
+      "tokens": 328182712,
+      "cost": 103.48018440000003,
+      "cacheRead": 315369856,
+      "messages": 2987,
+      "share": 0.9326380701044125
+    },
+    {
+      "model": "deepseek-flash",
+      "tokens": 310238141,
+      "cost": 5.184978432000003,
+      "cacheRead": 303151872,
+      "messages": 1428,
+      "share": 0.8816427267961042
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "tokens": 143105819,
+      "cost": 30.80520760000001,
+      "cacheRead": 137413376,
+      "messages": 763,
+      "share": 0.40668179636735813
+    },
+    {
+      "model": "gpt-5.4-mini",
+      "tokens": 68886744,
+      "cost": 13.450994999999995,
+      "cacheRead": 60396160,
+      "messages": 1023,
+      "share": 0.19576412050594763
+    },
+    {
+      "model": "gpt-5.3-codex",
+      "tokens": 63213843,
+      "cost": 22.73713715000001,
+      "cacheRead": 57522688,
+      "messages": 514,
+      "share": 0.17964272456680572
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "tokens": 44627795,
+      "cost": 9.711781999999998,
+      "cacheRead": 43140480,
+      "messages": 404,
+      "share": 0.12682441542446438
+    },
+    {
+      "model": "gemini-4-carbon",
+      "tokens": 24070188,
+      "cost": 27.961035800000012,
+      "cacheRead": 18972999,
+      "messages": 145,
+      "share": 0.06840327921773766
+    },
+    {
+      "model": "gemini-4-hydrogen-tiered-high",
+      "tokens": 21854492,
+      "cost": 7.237616474999999,
+      "cacheRead": 18953413,
+      "messages": 317,
+      "share": 0.06210665734882561
+    },
+    {
+      "model": "codex-auto-review",
+      "tokens": 16676722,
+      "cost": 0.9650469299999994,
+      "cacheRead": 14854656,
+      "messages": 294,
+      "share": 0.04739233741766324
+    },
+    {
+      "model": "gpt-5.3-codex-spark",
+      "tokens": 16098971,
+      "cost": 0,
+      "cacheRead": 14866048,
+      "messages": 232,
+      "share": 0.04575046976912941
+    },
+    {
+      "model": "deepseek/deepseek-flash",
+      "tokens": 14467211,
+      "cost": 0.4320364200000002,
+      "cacheRead": 13643520,
+      "messages": 110,
+      "share": 0.04111329224079703
+    },
+    {
+      "model": "gpt-5.2",
+      "tokens": 14337922,
+      "cost": 4.28395275,
+      "cacheRead": 13765120,
+      "messages": 430,
+      "share": 0.040745875435960185
+    },
+    {
+      "model": "deepseek-v4-flash",
+      "tokens": 10626179,
+      "cost": 0.30568508399999994,
+      "cacheRead": 10014464,
+      "messages": 141,
+      "share": 0.030197748731944283
+    },
+    {
+      "model": "grok-4.5",
+      "tokens": 6738012,
+      "cost": 7.8931168,
+      "cacheRead": 5613056,
+      "messages": 7,
+      "share": 0.019148255768025868
+    },
+    {
+      "model": "claude-opus-5-5",
+      "tokens": 6671741,
+      "cost": 2.9755612000000005,
+      "cacheRead": 6439641,
+      "messages": 51,
+      "share": 0.018959925136082374
+    },
+    {
+      "model": "gemini-pro-orchestrator-neon",
+      "tokens": 6626302,
+      "cost": 5.8883438,
+      "cacheRead": 5055201,
+      "messages": 29,
+      "share": 0.01883079541742896
+    },
+    {
+      "model": "xai/grok-4.6",
+      "tokens": 4954925,
+      "cost": 2.874042,
+      "cacheRead": 4740864,
+      "messages": 64,
+      "share": 0.014081033279754558
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "tokens": 3076720,
+      "cost": 0.08872778,
+      "cacheRead": 2628138,
+      "messages": 53,
+      "share": 0.008743502013145799
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro",
+      "tokens": 1989153,
+      "cost": 0.24822978399999995,
+      "cacheRead": 1907456,
+      "messages": 38,
+      "share": 0.005652826146011013
+    },
+    {
+      "model": "deepseek/deepseek-v4-flash",
+      "tokens": 1906143,
+      "cost": 0.09113005199999999,
+      "cacheRead": 1739392,
+      "messages": 47,
+      "share": 0.005416926193427992
+    },
+    {
+      "model": "claude-opus-5-5-medium",
+      "tokens": 1654471,
+      "cost": 2.8354756,
+      "cacheRead": 1203198,
+      "messages": 36,
+      "share": 0.004701718232140507
+    },
+    {
+      "model": "codex/gpt-6.1-sol",
+      "tokens": 538549,
+      "cost": 0.128194,
+      "cacheRead": 502400,
+      "messages": 18,
+      "share": 0.0015304623968634315
+    },
+    {
+      "model": "grok-4.7",
+      "tokens": 517795,
+      "cost": 0.616236,
+      "cacheRead": 417920,
+      "messages": 5,
+      "share": 0.0014714831459791038
+    },
+    {
+      "model": "gemini-4-argon-trial",
+      "tokens": 407775,
+      "cost": 0.7549916,
+      "cacheRead": 274458,
+      "messages": 13,
+      "share": 0.001158825480840157
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "tokens": 379634,
+      "cost": 0.1214716,
+      "cacheRead": 282112,
+      "messages": 12,
+      "share": 0.0010788536634008267
+    },
+    {
+      "model": "deepseek-v4-pro",
+      "tokens": 370715,
+      "cost": 0.12366384800000002,
+      "cacheRead": 303232,
+      "messages": 24,
+      "share": 0.0010535074198507971
+    },
+    {
+      "model": "auto",
+      "tokens": 285845,
+      "cost": 0,
+      "cacheRead": 0,
+      "messages": 3,
+      "share": 0.0008123216714383047
+    },
+    {
+      "model": "gemini-4-hydrogen-tiered-xhigh",
+      "tokens": 198205,
+      "cost": 0.21314017500000002,
+      "cacheRead": 125789,
+      "messages": 5,
+      "share": 0.0005632640657959006
+    },
+    {
+      "model": "auto-pro",
+      "tokens": 114809,
+      "cost": 0,
+      "cacheRead": 0,
+      "messages": 3,
+      "share": 0.0003262671684869783
+    },
+    {
+      "model": "claude-sonnet-5-5-medium",
+      "tokens": 42164,
+      "cost": 0.06852889999999999,
+      "cacheRead": 8349,
+      "messages": 2,
+      "share": 0.0001198227394375437
+    }
+  ],
+  "providers": [
+    {
+      "provider": "openai",
+      "tokens": 29508742002,
+      "cost": 18311.8132,
+      "share": 83.85870183178416
+    },
+    {
+      "provider": "google",
+      "tokens": 3161452712,
+      "cost": 1408.9621,
+      "share": 8.984297612989561
+    },
+    {
+      "provider": "deepseek",
+      "tokens": 1984430219,
+      "cost": 26.6841,
+      "share": 5.639404825519987
+    },
+    {
+      "provider": "xai",
+      "tokens": 477547849,
+      "cost": 597.8368,
+      "share": 1.3571077573210906
+    },
+    {
+      "provider": "anthropic",
+      "tokens": 56072891,
+      "cost": 15.6801,
+      "share": 0.1593493835452706
+    },
+    {
+      "provider": "other",
+      "tokens": 400654,
+      "cost": 0,
+      "share": 0.001138588839925283
+    }
+  ],
+  "persona": {
+    "id": "cacheArchitect",
+    "secondaryIds": [
+      "marathonBuilder",
+      "heavyweightShipper"
+    ]
+  }
+}
