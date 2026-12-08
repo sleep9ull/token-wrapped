@@ -8,7 +8,6 @@ import {
   formatInt,
   formatShortModel,
   formatTokens,
-  getStandingBadge,
   MONTH_NAMES,
   resolveSafeAvatarSrc,
   typo,
@@ -75,7 +74,6 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
   const accent = theme.accent;
   const gridLine = theme.isDark ? 'rgba(234,234,234,0.035)' : 'rgba(30,30,30,0.045)';
   const avatarSrc = resolveSafeAvatarSrc(report.user.avatarUrl, report.source, report.user.username);
-  const badge = getStandingBadge(report);
 
   const bestMonth = MONTH_NAMES[(report.peakMonth || 1) - 1] ?? '—';
   const bestDay = WEEKDAY_NAMES[report.busiestWeekday] ?? '—';
@@ -183,7 +181,7 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
             </div>
           )}
           <span style={{ ...typo.mono, fontSize: 10.5, color: accent, whiteSpace: 'nowrap', flexShrink: 0 }}>
-            // {report.year} · {badge}
+            // {report.year} WRAPPED
           </span>
         </div>
 

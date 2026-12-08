@@ -126,11 +126,7 @@ export function renderYearWallSvg(report: YearWallReport, themeId: SvgThemeId = 
     rects.push(`<rect x="${x}" y="${y}" width="${cell.toFixed(2)}" height="${cell.toFixed(2)}" fill="${fill}"/>`);
   }
 
-  const rankBadge = report.user.topPercent
-    ? `TOP ${report.user.topPercent}%`
-    : report.user.rank
-    ? `RANK #${report.user.rank}`
-    : report.sourceLabel.toUpperCase();
+  const sourceBadge = report.sourceLabel.toUpperCase();
 
   const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
   const peakMonthLabel = monthNames[(report.peakMonth || 1) - 1] ?? '—';
@@ -166,9 +162,9 @@ export function renderYearWallSvg(report: YearWallReport, themeId: SvgThemeId = 
   ${plusMark(1172, 552, t.plus)}
 
   <!-- Top Bar -->
-  <text x="64" y="64" fill="${t.muted}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="13" font-weight="500" letter-spacing="1.6">/ ${year} AI TOKEN YEAR WALL · ${escXml(report.sourceLabel.toUpperCase())}</text>
+  <text x="64" y="64" fill="${t.muted}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="13" font-weight="500" letter-spacing="1.6">/ ${year} AI TOKEN YEAR WALL</text>
   <rect x="980" y="43" width="156" height="30" fill="${t.ink}"/>
-  <text x="1058" y="63" text-anchor="middle" fill="${t.bg}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="13" font-weight="600" letter-spacing="1.2">${escXml(rankBadge)}</text>
+  <text x="1058" y="63" text-anchor="middle" fill="${t.bg}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="13" font-weight="600" letter-spacing="1.2">${escXml(sourceBadge)}</text>
 
   <!-- Hero Identity & Headline Numbers -->
   <text x="64" y="142" fill="${t.ink}" font-family="'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="40" font-weight="500" letter-spacing="-1.2">@${escXml(report.user.username)}</text>

@@ -160,12 +160,6 @@ export function formatDurationHours(ms: number): string {
   return `${hours.toFixed(1)}h`;
 }
 
-export function getStandingBadge(report: YearWallReport): string {
-  if (report.user.topPercent) return `TOP ${report.user.topPercent}%`;
-  if (report.user.rank) return `RANK #${report.user.rank}`;
-  return report.sourceLabel.toUpperCase();
-}
-
 export function resolveSafeAvatarSrc(avatarUrl: string | null, source: string, username: string): string | null {
   if (source === 'tokens' && username.toLowerCase() === 'sleep9ull') {
     return '/demo-avatar.png';

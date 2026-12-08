@@ -9,7 +9,6 @@ import {
   formatInt,
   formatShortModel,
   formatTokens,
-  getStandingBadge,
   MONTH_SHORT,
   resolveSafeAvatarSrc,
   typo,
@@ -23,7 +22,6 @@ export const MONOGRAPH_H = 600;
 
 export function MonographWall({ report, theme }: CardRenderProps) {
   const avatarSrc = resolveSafeAvatarSrc(report.user.avatarUrl, report.source, report.user.username);
-  const badge = getStandingBadge(report);
   const topModels = report.models.slice(0, 4);
   const maxMonthTokens = Math.max(1, ...report.months.map((m) => m.tokens));
   const peakMonthShort = MONTH_SHORT[(report.peakMonth || 1) - 1] ?? '—';
@@ -126,7 +124,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
           }}
         >
           <div style={{ ...typo.kicker, fontSize: 11, color: theme.muted, whiteSpace: 'nowrap' }}>
-            / {report.year} AI TOKEN YEAR WALL · {report.sourceLabel.toUpperCase()}
+            / {report.year} AI TOKEN YEAR WALL
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
             <span style={{ ...typo.mono, fontSize: 11, color: theme.muted, whiteSpace: 'nowrap' }}>
@@ -145,7 +143,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
                 flexShrink: 0,
               }}
             >
-              {badge}
+              {report.isDemo ? `${report.year} EDITION` : report.sourceLabel.toUpperCase()}
             </span>
           </div>
         </div>
