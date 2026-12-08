@@ -218,8 +218,8 @@ export function LandingGenerator({
               {t.handleLabel}
             </div>
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-              <div style={{ display: 'flex', flex: '1 1 260px', minWidth: 0 }}>
+            <div className="tw-handle-row">
+              <div className="tw-handle-input-group">
                 <span
                   style={{
                     height: 44,
@@ -254,8 +254,7 @@ export function LandingGenerator({
                   value={year}
                   onChange={(e) => setYear(Number(e.target.value))}
                   aria-label="Year"
-                  className="tw-input tw-select"
-                  style={{ width: 108 }}
+                  className="tw-input tw-select tw-year-select"
                 >
                   <option value={2026}>2026</option>
                   <option value={2025}>2025</option>

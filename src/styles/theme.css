@@ -502,9 +502,27 @@ select:focus-visible {
   white-space: nowrap;
 }
 
+.tw-handle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tw-handle-input-group {
+  display: flex;
+  flex: 1 1 260px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.tw-year-select {
+  width: 108px;
+  box-sizing: border-box;
+}
+
 .tw-form-actions {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   align-items: stretch;
   flex-shrink: 0;
 }
@@ -542,12 +560,29 @@ select:focus-visible {
     font-size: 12.5px;
   }
 
+  .tw-handle-row {
+    flex-direction: column;
+  }
+
+  .tw-handle-input-group {
+    flex: none;
+    width: 100%;
+  }
+
   .tw-form-actions {
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .tw-year-select {
     width: 100%;
   }
 
   .tw-form-actions .tw-btn-primary {
-    flex: 1 1 auto;
+    flex: none;
+    width: 100%;
+    box-sizing: border-box;
     justify-content: center;
   }
 }
