@@ -3,7 +3,6 @@ import { domToBlob } from 'modern-screenshot';
 import {
   BarChart3,
   Check,
-  Code2,
   Copy,
   Download,
   Layers,
@@ -446,48 +445,26 @@ export function ReportWorkspace({
             }}
           >
             <FrameCrosshairs />
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.1em', color: 'var(--muted)' }}>
-              <Code2 size={14} />
-              <span>{t.embedKicker}</span>
-            </div>
 
             {isRemote ? (
-              <>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                  <button
-                    type="button"
-                    className="essay-control essay-control-btn"
-                    onClick={() => handleCopy('md', mdSnippet)}
-                  >
-                    {copiedFlag === 'md' ? <Check size={12} /> : <Copy size={12} />}
-                    <span style={{ marginLeft: 5 }}>{copiedFlag === 'md' ? t.copied : t.copyMd}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="essay-control essay-control-btn"
-                    onClick={() => handleCopy('html', htmlSnippet)}
-                  >
-                    {copiedFlag === 'html' ? <Check size={12} /> : <Copy size={12} />}
-                    <span style={{ marginLeft: 5 }}>{copiedFlag === 'html' ? t.copied : t.copyHtml}</span>
-                  </button>
-                </div>
-
-                <pre
-                  style={{
-                    margin: 0,
-                    padding: 10,
-                    border: '1px solid var(--line)',
-                    background: 'var(--page)',
-                    fontFamily: FONT_MONO,
-                    fontSize: 11,
-                    overflowX: 'auto',
-                    maxWidth: '100%',
-                    color: 'var(--ink)',
-                  }}
+              <div className="tw-embed-actions">
+                <button
+                  type="button"
+                  className="essay-control essay-control-btn"
+                  onClick={() => handleCopy('md', mdSnippet, 'Markdown embed copied')}
                 >
-                  {mdSnippet}
-                </pre>
-              </>
+                  {copiedFlag === 'md' ? <Check size={12} /> : <Copy size={12} />}
+                  <span style={{ marginLeft: 5 }}>{copiedFlag === 'md' ? t.copied : t.copyMd}</span>
+                </button>
+                <button
+                  type="button"
+                  className="essay-control essay-control-btn"
+                  onClick={() => handleCopy('html', htmlSnippet, 'HTML embed copied')}
+                >
+                  {copiedFlag === 'html' ? <Check size={12} /> : <Copy size={12} />}
+                  <span style={{ marginLeft: 5 }}>{copiedFlag === 'html' ? t.copied : t.copyHtml}</span>
+                </button>
+              </div>
             ) : (
               <div style={{ fontSize: 13.5, color: 'var(--muted)' }}>
                 {report.isDemo
