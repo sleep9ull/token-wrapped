@@ -18,6 +18,7 @@ import { renderYearWallSvg, type SvgThemeId } from './cardSvg';
 interface Env {
   ASSETS: Fetcher;
   WALL_DIRECTORY?: DurableObjectNamespace<WallDirectory>;
+  ADMIN_RESET_TOKEN?: string;
 }
 
 const app = new Hono<{ Bindings: Env }>();
@@ -190,6 +191,11 @@ export class WallDirectory extends DurableObject<Env> {
       bySource,
       recent,
     };
+  }
+
+  async resetAll(): Promise<void> {
+    this.ctx.storage.sql.exec(`DELETE FROM wrapped_users`);
+    this.ctx.storage.sql.exec(`UPDATE global_stats SET total_requests = 0 WHERE id = 1`);
   }
 }
 
@@ -399,6 +405,21 @@ app.get('/api/health', (c) => {
   return c.json({ ok: true, service: 'token-wrapped', year: 2026 });
 });
 
+async function tokensMatch(expected: string, provided: string): Promise<boolean> {
+  const enc = new TextEncoder();
+  const [a, b] = await Promise.all([
+    crypto.subtle.digest('SHA-256', enc.encode(expected)),
+    crypto.subtle.digest('SHA-256', enc.encode(provided)),
+  ]);
+  const ua = new Uint8Array(a);
+  const ub = new Uint8Array(b);
+  let diff = 0;
+  for (let i = 0; i < ua.length; i++) {
+    diff |= ua[i] ^ ub[i];
+  }
+  return diff === 0;
+}
+
 const EMPTY_COMMUNITY_STATS: CommunityWallStats = {
   totalUsers: 0,
   totalRequests: 0,
@@ -455,6 +476,45 @@ app.get('/api/community', async (c) => {
       })
     );
     return c.json(EMPTY_COMMUNITY_STATS, 200, { 'Cache-Control': 'no-store' });
+  }
+});
+
+app.post('/api/admin/reset', async (c) => {
+  if (!c.env?.ADMIN_RESET_TOKEN) {
+    return c.json({ error: 'Not found' }, 404, { 'Cache-Control': 'no-store' });
+  }
+
+  const authHeader = c.req.header('Authorization') || '';
+  const match = /^Bearer\s+(.+)$/i.exec(authHeader.trim());
+  const provided = match ? match[1].trim() : '';
+  if (!provided || !(await tokensMatch(c.env.ADMIN_RESET_TOKEN, provided))) {
+    return c.json({ error: 'Unauthorized' }, 401, { 'Cache-Control': 'no-store' });
+  }
+
+  if (!c.env?.WALL_DIRECTORY) {
+    return c.json({ error: 'WALL_DIRECTORY binding unavailable' }, 500, { 'Cache-Control': 'no-store' });
+  }
+
+  try {
+    const stub = c.env.WALL_DIRECTORY.getByName('global');
+    await stub.resetAll();
+    const summary = await stub.getSummary(30);
+
+    const edgeCache =
+      typeof caches !== 'undefined' && 'default' in caches
+        ? (caches as unknown as { default: Cache }).default
+        : null;
+    if (edgeCache) {
+      await edgeCache.delete(new Request('https://cache.token-wrapped.internal/v1/community?limit=30'));
+    }
+
+    return c.json({ ok: true, summary }, 200, { 'Cache-Control': 'no-store' });
+  } catch (err) {
+    return c.json(
+      { error: err instanceof Error ? err.message : 'Failed to reset wall directory' },
+      500,
+      { 'Cache-Control': 'no-store' }
+    );
   }
 });
 
