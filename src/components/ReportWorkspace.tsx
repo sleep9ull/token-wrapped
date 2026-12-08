@@ -12,9 +12,6 @@ import { copy } from '../i18n';
 import type { YearWallReport } from '../shared/schema';
 import {
   FONT_MONO,
-  formatCost,
-  formatShortModel,
-  formatTokens,
   WALL_THEME_LIST,
   type WallThemeId,
 } from '../theme/design';
@@ -51,59 +48,34 @@ function buildShareCopy(
   shareUrl: string,
   isRemote: boolean
 ): string {
-  const tokens = formatTokens(report.totals.totalTokens);
-  const cost = formatCost(report.totals.totalCost);
-  const streak = `${report.longestStreak.days}d streak`;
-  const topModel = report.models[0]?.model ? formatShortModel(report.models[0].model) : null;
-  const cachePct = `${report.cache.cacheHitRate.toFixed(1)}% cache hit`;
-  const modelLine = topModel ? `Top model: ${topModel} · ${cachePct}` : cachePct;
   const targetUrl = isRemote ? shareUrl : 'https://token-wrapped.com';
 
   switch (dest) {
     case 'x':
       return [
-        `My ${report.year} in AI Tokens`,
+        `Just unwrapped my ${report.year} in AI tokens.`,
+        'Every late-night prompt, streak, and favorite model — mapped into one wall.',
         '',
-        `${tokens} tokens · ${cost} est. spend · ${streak}`,
-        modelLine,
-        '',
-        targetUrl,
-      ].join('\n');
-    case 'bluesky':
-      return `${report.year} in AI Tokens: ${tokens} tokens, ${cost} est. spend, ${streak}${
-        topModel ? `, top model ${topModel}` : ''
-      }.\n\n${targetUrl}`;
-    case 'threads':
-      return [
-        `My ${report.year} AI Token Year Wall (${report.sourceLabel})`,
-        `${tokens} tokens · ${cost} est. spend · ${streak}`,
-        modelLine,
-        '',
+        'Get yours ↓',
         targetUrl,
       ].join('\n');
     case 'linkedin':
       return [
-        `Wrapped my ${report.year} AI coding usage (${report.sourceLabel}):`,
-        `• ${tokens} total tokens (${cost} est. spend)`,
-        `• ${streak} (${report.totals.activeDays} active days)`,
-        `• ${modelLine}`,
+        `Wrapped up my ${report.year} AI coding year.`,
+        'It’s wild seeing a whole year of prompts, models, and building cadence distilled into a single architectural wall.',
         '',
-        `See the full Year Wall: ${targetUrl}`,
-      ].join('\n');
-    case 'reddit':
-      return report.isDemo
-        ? `My ${report.year} AI Token Year Wall: ${tokens} tokens · ${cost} est. spend · ${streak} · ${modelLine}\n\n${targetUrl}`
-        : `My ${report.year} AI Token Year Wall (@${report.user.username}): ${tokens} tokens · ${cost} est. spend · ${streak} · ${modelLine}\n\n${targetUrl}`;
-    case 'general':
-    default:
-      return [
-        report.isDemo
-          ? `${report.year} AI Token Year Wall (${report.sourceLabel})`
-          : `@${report.user.username} — ${report.year} AI Token Year Wall (${report.sourceLabel})`,
-        `${tokens} tokens · ${cost} est. spend · ${streak}`,
-        modelLine,
+        'Generate your own Year Wall:',
         targetUrl,
       ].join('\n');
+    case 'threads':
+      return `Unwrapped my ${report.year} in AI tokens — here’s what a full year of building with AI actually looks like.\n\nTry yours: ${targetUrl}`;
+    case 'bluesky':
+      return `My ${report.year} AI coding year, unwrapped. Every prompt, model shift, and streak in one wall.\n\nWrap yours: ${targetUrl}`;
+    case 'reddit':
+      return `Unwrapped my ${report.year} AI coding year into a Year Wall — models, cadence, and daily activity in one snapshot.\n\nGenerate yours here: ${targetUrl}`;
+    case 'general':
+    default:
+      return `My ${report.year} AI year, unwrapped — see the full Year Wall and wrap yours:\n${targetUrl}`;
   }
 }
 

@@ -658,23 +658,6 @@ function parseCardTheme(raw: string | undefined): SvgThemeId {
   return raw === 'carbon' ? 'carbon' : 'sheet';
 }
 
-function formatOgTokens(n: number): string {
-  if (!Number.isFinite(n) || n <= 0) return '0';
-  if (n >= 1e12) return `${(n / 1e12).toFixed(1)}T`;
-  if (n >= 1e9) return `${(n / 1e9).toFixed(1)}B`;
-  if (n >= 1e6) return `${(n / 1e6).toFixed(n >= 1e8 ? 0 : 1)}M`;
-  if (n >= 1e3) return `${(n / 1e3).toFixed(n >= 1e5 ? 0 : 1)}K`;
-  return Math.round(n).toLocaleString('en-US');
-}
-
-function formatOgCost(usd: number): string {
-  if (!Number.isFinite(usd) || usd <= 0) return '$0';
-  if (usd >= 1e6) return `$${(usd / 1e6).toFixed(1)}M`;
-  if (usd >= 1e4) return `$${(usd / 1e3).toFixed(1)}K`;
-  if (usd >= 1e3) return `$${(usd / 1e3).toFixed(2).replace(/\.00$/, '')}K`;
-  return `$${Math.round(usd).toLocaleString('en-US')}`;
-}
-
 app.get('/api/card.svg', async (c) => {
   const source = parseSource(c.req.query('source'));
   const rawUser = (c.req.query('username') || 'sleep9ull').trim().replace(/^@/, '');
@@ -814,23 +797,8 @@ async function serveDynamicOgSpa(
   const themeSuffix = theme !== 'sheet' ? `&theme=${theme}` : '';
   const pageThemeQuery = theme !== 'sheet' ? `?theme=${theme}` : '';
 
-  let title = `@${username} — 2026 AI Token Year Wall | token-wrapped.com`;
-  let desc = `Explore @${username}'s 2026 AI Token Year Wall from ${source} on token-wrapped.com.`;
-
-  try {
-    const report = await getWrappedReport(source, username, 2026, false);
-    const tok = formatOgTokens(report.totals.totalTokens);
-    const cost = formatOgCost(report.totals.totalCost);
-    const topModel = report.models[0]?.model
-      ? report.models[0].model.replace(/^[^/]+\//, '')
-      : null;
-    title = `@${report.user.username}'s 2026 in Token — ${tok} tokens, ${report.longestStreak.days}d streak`;
-    desc = `${tok} AI tokens (${cost} est. spend), ${report.longestStreak.days}-day streak, ${report.cache.cacheHitRate.toFixed(1)}% cache hit${
-      topModel ? `, top model ${topModel}` : ''
-    }. Draft your own 2026 Year Wall on token-wrapped.com.`;
-  } catch {
-    // Keep clean default OG copy if upstream lookup fails
-  }
+  const title = `@${username}'s 2026 AI Token Year Wall`;
+  const desc = `Every prompt, model, and coding streak from 2026 — drafted into one architectural Year Wall.`;
 
   const ogImg = `${origin}/api/card.png?source=${source}&username=${encodeURIComponent(
     username
