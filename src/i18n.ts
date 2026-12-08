@@ -3,7 +3,7 @@ export const copy = {
   heroKicker: '/ 2026 Year Wall Generator',
   heroTitle: 'Your AI year, unwrapped.',
   heroSub:
-    'Pull your public profile from tokens.ci, tokscale.ai, or viberank.app — or connect your local Magpie gateway / export with zero server upload.',
+    'Turn a full year of AI coding tokens, streaks, and favorite models into one architectural Year Wall — ready to download, share, or embed.',
   sourceLabel: '/ 01 Choose Data Source',
   handleLabel: '/ 02 Enter Handle & Year',
   usernamePlaceholder: 'username (e.g. sleep9ull)',
@@ -45,5 +45,5 @@ export const copy = {
   magpieNoEmbed:
     'Magpie reports stay private in your browser and have no remote server SVG URL. Use Download PNG above to save and share.',
   footerNote:
-    'Architectural drafting-sheet aesthetic · Supports tokens.ci, tokscale.ai, viberank.app & Magpie.',
+    'Turn your yearly AI coding token usage into a shareable Year Wall.',
 } as const;
