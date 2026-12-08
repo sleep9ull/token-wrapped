@@ -1,5 +1,6 @@
 import type { CardRenderProps } from './cardRegistry';
 import {
+  buildYearWallGrid,
   FONT_MONO,
   FONT_SANS,
   formatCost,
@@ -26,6 +27,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
   const peakMonthShort = MONTH_SHORT[(report.peakMonth || 1) - 1] ?? '—';
   const peakDayShort = WEEKDAY_SHORT[report.busiestWeekday] ?? '—';
   const peakDayShare = report.weekdays[report.busiestWeekday]?.share ?? 0;
+  const weekCols = Math.max(1, Math.ceil(buildYearWallGrid(report).length / 7));
 
   return (
     <div
@@ -245,10 +247,10 @@ export function MonographWall({ report, theme }: CardRenderProps) {
           </div>
         </div>
 
-        {/* Row 3: 53-Week Year Wall Matrix */}
+        {/* Row 3: Year Wall Matrix */}
         <div
           style={{
-            padding: '22px 22px 20px',
+            padding: '18px 22px 18px',
             borderBottom: `1px solid ${theme.line}`,
             display: 'flex',
             flexDirection: 'column',
@@ -258,7 +260,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
             <span style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap' }}>
-              / 53-Week Activity Matrix ({formatInt(report.totals.activeDays)} Active Days)
+              / {weekCols}-Week Activity Matrix ({formatInt(report.totals.activeDays)} Active Days)
             </span>
             <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 }}>
               <span style={{ ...typo.mono, fontSize: 9.5, color: theme.muted, whiteSpace: 'nowrap' }}>LESS</span>

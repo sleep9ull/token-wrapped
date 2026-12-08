@@ -29,20 +29,29 @@ export function TokenWallSvg({
   const cells = useMemo(() => buildYearWallGrid(report), [report]);
   const [hovered, setHovered] = useState<WallCell | null>(null);
 
-  const cellSize = (width - 52 * gap) / 53;
+  const cols = Math.max(1, Math.ceil(cells.length / 7));
+  const maxCellSize = ((width - 52 * gap) / 53) * 1.2;
+  const cellSize = Math.min((width - (cols - 1) * gap) / cols, maxCellSize);
+  const svgWidth = cols * cellSize + (cols - 1) * gap;
   const height = 7 * cellSize + 6 * gap;
 
   return (
-    <div style={{ width: fluid ? '100%' : width, position: 'relative' }}>
+    <div style={{ width: fluid ? '100%' : svgWidth, position: 'relative' }}>
       <svg
-        width={fluid ? '100%' : width}
+        width={fluid ? '100%' : svgWidth}
         height={fluid ? undefined : height}
-        viewBox={`0 0 ${width} ${height}`}
-        style={{ display: 'block', width: fluid ? '100%' : width, height: 'auto' }}
+        viewBox={`0 0 ${svgWidth} ${height}`}
+        style={{
+          display: 'block',
+          width: fluid ? '100%' : svgWidth,
+          maxWidth: fluid && cols < 36 ? svgWidth : undefined,
+          height: 'auto',
+        }}
         role="img"
         aria-label={`${report.year} token activity matrix`}
       >
         {cells.map((cell, idx) => {
+          if (!cell.date) return null;
           const x = Math.floor(idx / 7) * (cellSize + gap);
           const y = (idx % 7) * (cellSize + gap);
           const isHot = interactive && hovered?.date && hovered.date === cell.date;
@@ -58,10 +67,8 @@ export function TokenWallSvg({
               fill={fill}
               stroke={isHot ? theme.highlight : 'none'}
               strokeWidth={isHot ? 1.5 : 0}
-              style={interactive && cell.date ? { cursor: 'crosshair' } : undefined}
-              onMouseEnter={
-                interactive && cell.date ? () => setHovered(cell) : undefined
-              }
+              style={{ cursor: interactive ? 'crosshair' : undefined }}
+              onMouseEnter={interactive ? () => setHovered(cell) : undefined}
               onMouseLeave={interactive ? () => setHovered(null) : undefined}
             />
           );

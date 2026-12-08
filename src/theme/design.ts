@@ -240,9 +240,25 @@ export function buildYearWallGrid(report: YearWallReport): WallCell[] {
   const jan1 = new Date(Date.UTC(year, 0, 1));
   const startOffset = jan1.getUTCDay();
   const isLeap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
-  const totalDays = isLeap ? 366 : 365;
+  const yearDays = isLeap ? 366 : 365;
 
-  const cells: WallCell[] = Array.from({ length: 371 }, () => ({
+  const endCandidates = [report.asOfDate, report.lastActiveDate]
+    .filter(
+      (d): d is string =>
+        typeof d === 'string' && d.startsWith(`${year}-`) && /^\d{4}-\d{2}-\d{2}$/.test(d)
+    )
+    .sort();
+  const endIso = endCandidates[endCandidates.length - 1] ?? `${year}-12-31`;
+  const endMs = Date.parse(`${endIso}T00:00:00Z`);
+  const totalDays = Number.isFinite(endMs)
+    ? Math.max(1, Math.min(yearDays, Math.floor((endMs - jan1.getTime()) / 86400000) + 1))
+    : yearDays;
+
+  const lastSlot = startOffset + totalDays - 1;
+  const weekCols = Math.max(1, Math.floor(lastSlot / 7) + 1);
+  const totalSlots = weekCols * 7;
+
+  const cells: WallCell[] = Array.from({ length: totalSlots }, () => ({
     date: '',
     tokens: 0,
     cost: 0,
@@ -253,7 +269,7 @@ export function buildYearWallGrid(report: YearWallReport): WallCell[] {
 
   for (let i = 0; i < totalDays; i++) {
     const slot = startOffset + i;
-    if (slot >= 371) break;
+    if (slot >= totalSlots) break;
     const d = new Date(Date.UTC(year, 0, 1 + i));
     const iso = d.toISOString().slice(0, 10);
     const hit = byDate.get(iso);
