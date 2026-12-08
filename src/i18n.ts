@@ -7,7 +7,7 @@ export const copy = {
   sourceLabel: '/ 01 Choose Data Source',
   handleLabel: '/ 02 Enter Handle & Year',
   usernamePlaceholder: 'username (e.g. sleep9ull)',
-  generateBtn: 'Generate Year Wall →',
+  generateBtn: 'Start Wrapping →',
   loadingBtn: 'Fetching public telemetry...',
   demoKicker: '/ Live Specimen',
   demoTitle: 'Preview: @sleep9ull’s 2026 Year Wall',
