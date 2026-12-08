@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { domToBlob } from 'modern-screenshot';
 import {
   BarChart3,
@@ -6,12 +6,9 @@ import {
   Code2,
   Copy,
   Download,
-  ExternalLink,
-  Image as ImageIcon,
   Layers,
   Play,
   RefreshCw,
-  Share2,
 } from 'lucide-react';
 import { copy } from '../i18n';
 import type { YearWallReport } from '../shared/schema';
@@ -35,11 +32,11 @@ type ShareDestinationId = 'x' | 'threads' | 'bluesky' | 'linkedin' | 'reddit' | 
 
 const SHARE_DESTINATIONS: Array<{ id: ShareDestinationId; label: string }> = [
   { id: 'x', label: 'X' },
+  { id: 'linkedin', label: 'LinkedIn' },
   { id: 'threads', label: 'Threads' },
   { id: 'bluesky', label: 'Bluesky' },
-  { id: 'linkedin', label: 'LinkedIn' },
   { id: 'reddit', label: 'Reddit' },
-  { id: 'general', label: 'Plain Text' },
+  { id: 'general', label: 'Text' },
 ];
 
 function resolveInitialTheme(): WallThemeId {
@@ -113,29 +110,6 @@ function buildShareCopy(
   }
 }
 
-function buildIntentUrl(dest: ShareDestinationId, text: string, url: string, report: YearWallReport): string | null {
-  switch (dest) {
-    case 'x':
-      return `https://x.com/intent/post?text=${encodeURIComponent(text)}`;
-    case 'threads':
-      return `https://www.threads.net/intent/post?text=${encodeURIComponent(text)}`;
-    case 'bluesky':
-      return `https://bsky.app/intent/compose?text=${encodeURIComponent(text)}`;
-    case 'linkedin':
-      return `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
-    case 'reddit': {
-      const redditTitle = `My ${report.year} in AI Tokens: ${formatTokens(
-        report.totals.totalTokens
-      )} tokens, ${report.longestStreak.days}d streak`;
-      return `https://www.reddit.com/submit?url=${encodeURIComponent(url)}&title=${encodeURIComponent(
-        redditTitle
-      )}`;
-    }
-    default:
-      return null;
-  }
-}
-
 interface ReportWorkspaceProps {
   report: YearWallReport;
   onBackHome: () => void;
@@ -158,11 +132,8 @@ export function ReportWorkspace({
   );
   const [themeId, setThemeId] = useState<WallThemeId>(resolveInitialTheme);
   const [exportBusy, setExportBusy] = useState(false);
-  const [copyPngBusy, setCopyPngBusy] = useState(false);
-  const [shareOpen, setShareOpen] = useState(false);
-  const [shareDest, setShareDest] = useState<ShareDestinationId>('x');
   const [toast, setToast] = useState<string | null>(null);
-  const [copiedFlag, setCopiedFlag] = useState<'url' | 'post' | 'png' | 'md' | 'html' | null>(null);
+  const [copiedFlag, setCopiedFlag] = useState<ShareDestinationId | 'md' | 'html' | null>(null);
 
   const exportCardRef = useRef<HTMLDivElement>(null);
 
@@ -183,14 +154,6 @@ export function ReportWorkspace({
   )}&year=${report.year}&theme=${activeTheme.id}`;
   const mdSnippet = `[![@${report.user.username} ${report.year} Token Year Wall](${svgUrl})](${shareUrl})`;
   const htmlSnippet = `<a href="${shareUrl}"><img alt="@${report.user.username} ${report.year} Token Year Wall" src="${svgUrl}" /></a>`;
-
-  const [shareText, setShareText] = useState(() =>
-    buildShareCopy('x', report, shareUrl, isRemote)
-  );
-
-  useEffect(() => {
-    setShareText(buildShareCopy(shareDest, report, shareUrl, isRemote));
-  }, [shareDest, report, shareUrl, isRemote]);
 
   const flashToast = (msg: string) => {
     setToast(msg);
@@ -251,28 +214,8 @@ export function ReportWorkspace({
     }
   };
 
-  const handleCopyPng = async () => {
-    if (copyPngBusy || !exportCardRef.current) return;
-    if (typeof ClipboardItem === 'undefined' || !navigator.clipboard?.write) {
-      flashToast('Browser blocked image clipboard — use Download PNG');
-      return;
-    }
-    setCopyPngBusy(true);
-    try {
-      const { blob } = await renderExportPngBlob();
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-      setCopiedFlag('png');
-      setTimeout(() => setCopiedFlag(null), 1800);
-      flashToast('Card PNG copied to clipboard');
-    } catch {
-      flashToast('Clipboard image blocked — use Download PNG');
-    } finally {
-      setCopyPngBusy(false);
-    }
-  };
-
   const handleCopy = async (
-    kind: 'url' | 'post' | 'md' | 'html',
+    kind: ShareDestinationId | 'md' | 'html',
     value: string,
     customToast?: string
   ) => {
@@ -431,8 +374,8 @@ export function ReportWorkspace({
             <CardComp report={report} theme={activeTheme} />
           </ResponsiveCardFrame>
 
-          {/* Action Buttons Bar */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          {/* Action & Direct Share Bar */}
+          <div className="tw-ws-action-bar">
             <div className="tw-ws-actions">
               <button
                 type="button"
@@ -444,32 +387,40 @@ export function ReportWorkspace({
                 {exportBusy ? 'Rendering PNG...' : t.exportPng}
               </button>
 
-              <button
-                type="button"
-                className="tw-btn-ghost"
-                aria-expanded={shareOpen}
-                style={{
-                  height: 44,
-                  ...(shareOpen
-                    ? { background: 'var(--ink)', borderColor: 'var(--ink)', color: '#F4F4F4' }
-                    : {}),
-                }}
-                onClick={() => setShareOpen((prev) => !prev)}
-              >
-                <Share2 size={15} />
-                {t.shareBtn}
-              </button>
-
-              <button
-                type="button"
-                className="tw-btn-ghost"
-                style={{ height: 44 }}
-                disabled={copyPngBusy}
-                onClick={handleCopyPng}
-              >
-                {copiedFlag === 'png' ? <Check size={14} /> : <ImageIcon size={14} />}
-                {copyPngBusy ? 'Copying PNG...' : copiedFlag === 'png' ? t.copied : t.copyImage}
-              </button>
+              <div className="tw-share-strip" role="group" aria-label="Copy share post">
+                <span className="tw-share-label">Share:</span>
+                <div className="tw-share-buttons">
+                  {SHARE_DESTINATIONS.map((dest) => {
+                    const active = copiedFlag === dest.id;
+                    return (
+                      <button
+                        key={dest.id}
+                        type="button"
+                        className="tw-btn-ghost tw-share-btn"
+                        style={
+                          active
+                            ? {
+                                background: 'var(--ink)',
+                                borderColor: 'var(--ink)',
+                                color: '#C4E817',
+                              }
+                            : undefined
+                        }
+                        onClick={() =>
+                          handleCopy(
+                            dest.id,
+                            buildShareCopy(dest.id, report, shareUrl, isRemote),
+                            `Copied for ${dest.label}`
+                          )
+                        }
+                      >
+                        {active ? <Check size={13} /> : <Copy size={13} />}
+                        <span>{active ? t.copied : dest.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
 
             {toast && (
@@ -478,182 +429,6 @@ export function ReportWorkspace({
               </span>
             )}
           </div>
-
-          {/* Interactive Share Panel */}
-          {shareOpen && (
-            <section
-              aria-label="Share Year Wall"
-              style={{
-                position: 'relative',
-                border: '1px solid var(--line-strong)',
-                background: 'var(--surface)',
-                padding: 18,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 14,
-                minWidth: 0,
-                maxWidth: '100%',
-              }}
-            >
-              <FrameCrosshairs />
-
-              <div
-                style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 10,
-                }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    fontFamily: FONT_MONO,
-                    fontSize: 11,
-                    letterSpacing: '0.1em',
-                    color: 'var(--muted)',
-                  }}
-                >
-                  <Share2 size={14} />
-                  <span>{t.shareKicker}</span>
-                </div>
-
-                {/* Destination chips */}
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                  {SHARE_DESTINATIONS.map((dest) => {
-                    const active = dest.id === shareDest;
-                    return (
-                      <button
-                        key={dest.id}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => setShareDest(dest.id)}
-                        style={{
-                          height: 28,
-                          padding: '0 10px',
-                          border: `1px solid ${active ? 'var(--ink)' : 'var(--line-strong)'}`,
-                          background: active ? 'var(--ink)' : 'var(--page)',
-                          color: active ? '#C4E817' : 'var(--ink)',
-                          fontFamily: FONT_MONO,
-                          fontSize: 11,
-                          fontWeight: active ? 600 : 500,
-                          cursor: 'pointer',
-                        }}
-                      >
-                        {dest.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <textarea
-                value={shareText}
-                onChange={(e) => setShareText(e.target.value)}
-                rows={6}
-                aria-label="Editable share post copy"
-                style={{
-                  width: '100%',
-                  padding: 12,
-                  border: '1px solid var(--line-strong)',
-                  background: 'var(--page)',
-                  color: 'var(--ink)',
-                  fontFamily: FONT_MONO,
-                  fontSize: 12,
-                  lineHeight: 1.55,
-                  resize: 'vertical',
-                }}
-              />
-
-              <div className="tw-share-actions">
-                {(() => {
-                  const activeDest =
-                    SHARE_DESTINATIONS.find((d) => d.id === shareDest) ?? SHARE_DESTINATIONS[0];
-                  const intentHref = buildIntentUrl(shareDest, shareText, shareUrl, report);
-                  return (
-                    <>
-                      <button
-                        type="button"
-                        className="tw-btn-primary"
-                        onClick={() =>
-                          handleCopy(
-                            'post',
-                            shareText,
-                            `Copied for ${activeDest.label} — paste to post with your Year Wall card image & link`
-                          )
-                        }
-                      >
-                        {copiedFlag === 'post' ? <Check size={14} /> : <Copy size={14} />}
-                        {copiedFlag === 'post'
-                          ? t.copied
-                          : `Copy Post for ${activeDest.label}`}
-                      </button>
-
-                      {intentHref && (
-                        <button
-                          type="button"
-                          className="tw-btn-ghost"
-                          style={{ height: 44 }}
-                          onClick={async () => {
-                            await handleCopy(
-                              'post',
-                              shareText,
-                              `Copied & opening ${activeDest.label}`
-                            );
-                            window.open(intentHref, '_blank', 'noopener,noreferrer');
-                          }}
-                        >
-                          <ExternalLink size={14} />
-                          Copy &amp; Open {activeDest.label}
-                        </button>
-                      )}
-                    </>
-                  );
-                })()}
-
-                {isRemote && (
-                  <button
-                    type="button"
-                    className="tw-btn-ghost"
-                    style={{ height: 44 }}
-                    onClick={() => handleCopy('url', shareUrl, 'Share URL copied')}
-                  >
-                    {copiedFlag === 'url' ? <Check size={14} /> : <Copy size={14} />}
-                    {copiedFlag === 'url' ? t.copied : t.copyLinkOnly}
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  className="tw-btn-ghost"
-                  style={{ height: 44 }}
-                  disabled={copyPngBusy}
-                  onClick={handleCopyPng}
-                >
-                  {copiedFlag === 'png' ? <Check size={14} /> : <ImageIcon size={14} />}
-                  {copiedFlag === 'png' ? t.copied : t.copyImage}
-                </button>
-              </div>
-
-              <div
-                style={{
-                  fontFamily: FONT_MONO,
-                  fontSize: 11,
-                  lineHeight: 1.5,
-                  color: 'var(--muted)',
-                }}
-              >
-                {isRemote
-                  ? 'Link embeds a live 1200×630 PNG Year Wall card (twitter:card = summary_large_image) — pasting on X attaches the image & link automatically.'
-                  : report.isDemo
-                  ? 'Preview demo shows sample telemetry data only — wrap your own handle to generate a shareable card image link.'
-                  : 'Magpie reports stay private in your browser — click Copy PNG or Download PNG to attach the image with your post.'}
-              </div>
-            </section>
-          )}
 
           {/* Embeddable Live SVG Badge Panel (for README & sleep9ull.com) */}
           <section

@@ -616,17 +616,48 @@ select:focus-visible {
   flex-shrink: 0;
 }
 
-.tw-ws-actions {
+.tw-ws-action-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.tw-share-actions {
+.tw-ws-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+}
+
+.tw-share-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tw-share-label {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.tw-share-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tw-share-btn {
+  height: 44px;
+  padding: 0 12px;
+  font-size: 0.74rem;
+  gap: 6px;
+  white-space: nowrap;
 }
 
 .tw-story-card {
@@ -802,31 +833,38 @@ select:focus-visible {
   }
 
   .tw-ws-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-    gap: 8px;
-  }
-
-  .tw-ws-actions .tw-btn-primary {
-    grid-column: 1 / -1;
-    width: 100%;
-  }
-
-  .tw-ws-actions .tw-btn-ghost {
-    width: 100%;
-    padding: 0 10px;
-  }
-
-  .tw-share-actions {
+    display: flex;
     flex-direction: column;
     align-items: stretch;
     width: 100%;
+    gap: 10px;
   }
 
-  .tw-share-actions .tw-btn-primary,
-  .tw-share-actions .tw-btn-ghost {
+  .tw-ws-actions .tw-btn-primary {
     width: 100%;
+  }
+
+  .tw-share-strip {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 6px;
+  }
+
+  .tw-share-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 6px;
+  }
+
+  .tw-share-btn {
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+    padding: 0 6px;
+    font-size: 0.7rem;
+    gap: 4px;
   }
 
   .tw-story-card {
