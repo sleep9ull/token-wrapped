@@ -41,19 +41,20 @@ export function TelemetryView({ report }: TelemetryViewProps) {
   const maxModel = top10Models[0]?.tokens || 1;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18, minWidth: 0 }}>
       {/* Top 4 KPI Strip */}
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(210px, 100%), 1fr))',
           border: '1px solid var(--line-strong)',
           background: 'var(--surface)',
           position: 'relative',
+          minWidth: 0,
         }}
       >
         <FrameCrosshairs />
-        <div style={{ padding: 18, borderRight: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}>
+        <div className="tw-kpi-cell" style={{ padding: 18, borderRight: '1px solid var(--line)', borderBottom: '1px solid var(--line)', minWidth: 0 }}>
           <div style={{ fontFamily: FONT_MONO, fontSize: 10.5, letterSpacing: '0.1em', color: 'var(--muted)' }}>
             TOTAL TOKENS
           </div>
@@ -65,7 +66,7 @@ export function TelemetryView({ report }: TelemetryViewProps) {
           </div>
         </div>
 
-        <div style={{ padding: 18, borderRight: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}>
+        <div className="tw-kpi-cell" style={{ padding: 18, borderRight: '1px solid var(--line)', borderBottom: '1px solid var(--line)', minWidth: 0 }}>
           <div style={{ fontFamily: FONT_MONO, fontSize: 10.5, letterSpacing: '0.1em', color: 'var(--muted)' }}>
             ESTIMATED SPEND
           </div>
@@ -77,7 +78,7 @@ export function TelemetryView({ report }: TelemetryViewProps) {
           </div>
         </div>
 
-        <div style={{ padding: 18, borderRight: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}>
+        <div className="tw-kpi-cell" style={{ padding: 18, borderRight: '1px solid var(--line)', borderBottom: '1px solid var(--line)', minWidth: 0 }}>
           <div style={{ fontFamily: FONT_MONO, fontSize: 10.5, letterSpacing: '0.1em', color: 'var(--muted)' }}>
             LONGEST STREAK
           </div>
@@ -104,7 +105,7 @@ export function TelemetryView({ report }: TelemetryViewProps) {
       </div>
 
       {/* Interactive Year Wall Matrix */}
-      <section style={{ position: 'relative', border: '1px solid var(--line-strong)', background: 'var(--surface)', padding: 20 }}>
+      <section style={{ position: 'relative', border: '1px solid var(--line-strong)', background: 'var(--surface)', padding: 20, minWidth: 0 }}>
         <FrameCrosshairs />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
           <span style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.1em', color: 'var(--muted)', textTransform: 'uppercase' }}>
@@ -114,14 +115,14 @@ export function TelemetryView({ report }: TelemetryViewProps) {
             {report.firstActiveDate} → {report.lastActiveDate}
           </span>
         </div>
-        <div style={{ overflowX: 'auto' }}>
+        <div style={{ overflowX: 'auto', maxWidth: '100%' }}>
           <TokenWallSvg report={report} theme={theme} width={1040} gap={3.2} interactive fluid />
         </div>
       </section>
 
       {/* Composition + Persona */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
-        <section style={{ border: '1px solid var(--line)', background: 'var(--surface)', padding: 18 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: 16 }}>
+        <section style={{ border: '1px solid var(--line)', background: 'var(--surface)', padding: 18, minWidth: 0 }}>
           <div style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.1em', color: 'var(--muted)', textTransform: 'uppercase' }}>
             / 2026 Persona
           </div>
@@ -149,7 +150,7 @@ export function TelemetryView({ report }: TelemetryViewProps) {
           </div>
         </section>
 
-        <section style={{ border: '1px solid var(--line)', background: 'var(--surface)', padding: 18 }}>
+        <section style={{ border: '1px solid var(--line)', background: 'var(--surface)', padding: 18, minWidth: 0 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.1em', color: 'var(--muted)', textTransform: 'uppercase' }}>
               / Token Composition
@@ -173,7 +174,7 @@ export function TelemetryView({ report }: TelemetryViewProps) {
             })}
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(125px, 1fr))', gap: 10, marginTop: 14 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(125px, 100%), 1fr))', gap: 10, marginTop: 14 }}>
             {composition.map((c) => {
               const pct = (c.value / totalTok) * 100;
               return (
@@ -193,8 +194,8 @@ export function TelemetryView({ report }: TelemetryViewProps) {
       </div>
 
       {/* Monthly Rhythm + Weekly Cadence */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 }}>
-        <section style={{ border: '1px solid var(--line)', background: 'var(--surface)', padding: 18 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: 16 }}>
+        <section style={{ border: '1px solid var(--line)', background: 'var(--surface)', padding: 18, minWidth: 0 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.1em', color: 'var(--muted)', textTransform: 'uppercase' }}>
               / Monthly Rhythm
@@ -204,7 +205,7 @@ export function TelemetryView({ report }: TelemetryViewProps) {
             </span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 140, marginTop: 16 }}>
+          <div className="tw-month-bars">
             {report.months.map((m) => {
               const h = m.tokens > 0 ? Math.max(6, (m.tokens / maxMonth) * 116) : 4;
               const isSelected = m.month === selectedMonth;
@@ -234,7 +235,7 @@ export function TelemetryView({ report }: TelemetryViewProps) {
                       background: isSelected ? 'var(--teal)' : m.month === report.peakMonth ? 'var(--ink)' : 'rgba(30,30,30,0.28)',
                     }}
                   />
-                  <span style={{ fontFamily: FONT_MONO, fontSize: 9.5, color: isSelected ? 'var(--teal)' : 'var(--muted)' }}>
+                  <span className="tw-month-label" style={{ color: isSelected ? 'var(--teal)' : 'var(--muted)' }}>
                     {MONTH_SHORT[m.month - 1]}
                   </span>
                 </button>
@@ -254,7 +255,7 @@ export function TelemetryView({ report }: TelemetryViewProps) {
           )}
         </section>
 
-        <section style={{ border: '1px solid var(--line)', background: 'var(--surface)', padding: 18 }}>
+        <section style={{ border: '1px solid var(--line)', background: 'var(--surface)', padding: 18, minWidth: 0 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.1em', color: 'var(--muted)', textTransform: 'uppercase' }}>
               / Weekly Cadence
@@ -290,7 +291,7 @@ export function TelemetryView({ report }: TelemetryViewProps) {
       </div>
 
       {/* Q1 -> Q4 Evolution */}
-      <section style={{ border: '1px solid var(--line)', background: 'var(--surface)', padding: 18 }}>
+      <section style={{ border: '1px solid var(--line)', background: 'var(--surface)', padding: 18, minWidth: 0 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
           <span style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.1em', color: 'var(--muted)', textTransform: 'uppercase' }}>
             / Quarterly Evolution (Q1 → Q4)
@@ -303,7 +304,7 @@ export function TelemetryView({ report }: TelemetryViewProps) {
           )}
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 10 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(210px, 100%), 1fr))', gap: 10 }}>
           {report.quarters.map((q) => (
             <div key={q.quarter} style={{ padding: 14, border: '1px solid var(--line)', background: 'var(--page)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: FONT_MONO, fontSize: 11 }}>
@@ -326,8 +327,8 @@ export function TelemetryView({ report }: TelemetryViewProps) {
       </section>
 
       {/* Top 10 Models + Clients & Top Days */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 }}>
-        <section style={{ border: '1px solid var(--line)', background: 'var(--surface)', padding: 18 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: 16 }}>
+        <section style={{ border: '1px solid var(--line)', background: 'var(--surface)', padding: 18, minWidth: 0 }}>
           <div style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.1em', color: 'var(--muted)', textTransform: 'uppercase', marginBottom: 12 }}>
             / Top Models ({report.totals.distinctModels})
           </div>
@@ -335,7 +336,7 @@ export function TelemetryView({ report }: TelemetryViewProps) {
             {top10Models.map((m, idx) => (
               <div key={m.model} style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: FONT_MONO, fontSize: 11.5, gap: 8 }}>
-                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {idx + 1}. {m.model}
                   </span>
                   <span style={{ color: 'var(--muted)', flexShrink: 0 }}>
@@ -350,8 +351,8 @@ export function TelemetryView({ report }: TelemetryViewProps) {
           </div>
         </section>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <section style={{ border: '1px solid var(--line)', background: 'var(--surface)', padding: 18 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
+          <section style={{ border: '1px solid var(--line)', background: 'var(--surface)', padding: 18, minWidth: 0 }}>
             <div style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.1em', color: 'var(--muted)', textTransform: 'uppercase', marginBottom: 10 }}>
               / Clients ({report.totals.distinctClients})
             </div>
@@ -367,7 +368,7 @@ export function TelemetryView({ report }: TelemetryViewProps) {
             </div>
           </section>
 
-          <section style={{ border: '1px solid var(--line)', background: 'var(--surface)', padding: 18 }}>
+          <section style={{ border: '1px solid var(--line)', background: 'var(--surface)', padding: 18, minWidth: 0 }}>
             <div style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.1em', color: 'var(--muted)', textTransform: 'uppercase', marginBottom: 10 }}>
               / Top 5 Record Days
             </div>
@@ -391,11 +392,11 @@ export function TelemetryView({ report }: TelemetryViewProps) {
 
       {/* Milestones */}
       {report.milestones.length > 0 && (
-        <section style={{ border: '1px solid var(--line)', background: 'var(--surface)', padding: 18 }}>
+        <section style={{ border: '1px solid var(--line)', background: 'var(--surface)', padding: 18, minWidth: 0 }}>
           <div style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.1em', color: 'var(--muted)', textTransform: 'uppercase', marginBottom: 12 }}>
             / {report.year} Token Milestones
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))', gap: 10 }}>
             {report.milestones.map((m) => (
               <div key={m.threshold} style={{ padding: 12, border: '1px solid var(--line)', background: 'var(--page)' }}>
                 <div style={{ fontFamily: FONT_MONO, fontSize: 11, color: 'var(--teal)' }}>{m.date}</div>

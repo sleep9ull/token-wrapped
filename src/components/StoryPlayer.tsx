@@ -56,7 +56,7 @@ const SLIDES: SlideSpec[] = [
             Your architectural year wall of AI tokens, streaks, and context efficiency.
           </div>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid rgba(30,30,30,0.2)', paddingTop: 12, fontFamily: FONT_MONO, fontSize: 11 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'space-between', borderTop: '1px solid rgba(30,30,30,0.2)', paddingTop: 12, fontFamily: FONT_MONO, fontSize: 11 }}>
           <span>{report.firstActiveDate} → {report.lastActiveDate}</span>
           <span>{formatInt(report.totals.activeDays)} ACTIVE DAYS</span>
         </div>
@@ -258,7 +258,7 @@ const SLIDES: SlideSpec[] = [
                 fg="#EAEAEA"
                 borderColor="rgba(30,30,30,0.28)"
               />
-              <div>
+              <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: 22, fontWeight: 600, letterSpacing: '-0.03em' }}>
                   {report.persona.title}
                 </div>
@@ -273,9 +273,11 @@ const SLIDES: SlideSpec[] = [
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 20 }}>
               {top5.map((m, idx) => (
                 <div key={m.model} style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: FONT_MONO, fontSize: 11 }}>
-                    <span>{idx + 1}. {formatShortModel(m.model)}</span>
-                    <span>{formatTokens(m.tokens)} ({m.share.toFixed(1)}%)</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontFamily: FONT_MONO, fontSize: 11 }}>
+                    <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {idx + 1}. {formatShortModel(m.model)}
+                    </span>
+                    <span style={{ flexShrink: 0 }}>{formatTokens(m.tokens)} ({m.share.toFixed(1)}%)</span>
                   </div>
                   <div style={{ height: 7, background: 'rgba(30,30,30,0.1)' }}>
                     <div style={{ width: `${(m.share / maxS) * 100}%`, height: '100%', background: idx === 0 ? '#1A6B78' : '#1E1E1E' }} />
@@ -364,20 +366,11 @@ export function StoryPlayer({ report, onFinish }: StoryPlayerProps) {
         onPointerDown={() => setPaused(true)}
         onPointerUp={() => setPaused(false)}
         onPointerCancel={() => setPaused(false)}
+        className="tw-story-card"
         style={{
-          position: 'relative',
-          width: '100%',
-          maxWidth: 520,
-          height: 640,
           background: current.bg,
           color: current.fg,
           border: `1px solid ${current.line}`,
-          padding: '22px 24px 24px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 18,
-          transition: 'background-color 0.32s ease',
-          userSelect: 'none',
         }}
       >
         <FrameCrosshairs color={current.accent} />

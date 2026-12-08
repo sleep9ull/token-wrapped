@@ -283,18 +283,8 @@ export function ReportWorkspace({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {/* Workspace Action & Mode Strip */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 12,
-          paddingBottom: 14,
-          borderBottom: '1px solid var(--line)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+      <div className="tw-ws-topbar">
+        <div className="tw-ws-meta">
           <button
             type="button"
             className="essay-control essay-control-btn"
@@ -303,7 +293,7 @@ export function ReportWorkspace({
             {t.newHandle}
           </button>
 
-          <span style={{ fontFamily: FONT_MONO, fontSize: 12, color: 'var(--ink)' }}>
+          <span className="tw-ws-user-tag">
             @{report.user.username}
             <span style={{ color: 'var(--muted)' }}> · {report.sourceLabel} · {report.year}</span>
           </span>
@@ -311,7 +301,7 @@ export function ReportWorkspace({
           {isRemote && onRefreshRemote && (
             <button
               type="button"
-              className="essay-control essay-control-btn"
+              className="essay-control essay-control-btn tw-ws-refresh-btn"
               onClick={onRefreshRemote}
               disabled={refreshing}
               title="Refresh live data"
@@ -323,7 +313,7 @@ export function ReportWorkspace({
         </div>
 
         {/* Mode Segmented Control */}
-        <div className="essay-seg-group" role="tablist" aria-label="View mode">
+        <div className="tw-ws-modes" role="tablist" aria-label="View mode">
           <button
             type="button"
             role="tab"
@@ -331,7 +321,7 @@ export function ReportWorkspace({
             className="essay-seg"
             onClick={() => setMode('wall')}
           >
-            <Layers size={12} />
+            <Layers size={12} className="tw-seg-icon" />
             {t.modeWall}
           </button>
           <button
@@ -341,7 +331,7 @@ export function ReportWorkspace({
             className="essay-seg"
             onClick={() => setMode('story')}
           >
-            <Play size={12} />
+            <Play size={12} className="tw-seg-icon" />
             {t.modeStory}
           </button>
           <button
@@ -351,7 +341,7 @@ export function ReportWorkspace({
             className="essay-seg"
             onClick={() => setMode('telemetry')}
           >
-            <BarChart3 size={12} />
+            <BarChart3 size={12} className="tw-seg-icon" />
             {t.modeTelemetry}
           </button>
         </div>
@@ -363,26 +353,15 @@ export function ReportWorkspace({
       ) : mode === 'telemetry' ? (
         <TelemetryView report={report} />
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20, minWidth: 0 }}>
           {/* Layout & Theme Toolbar */}
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: 14,
-              padding: '12px 14px',
-              border: '1px solid var(--line)',
-              background: 'var(--surface)',
-            }}
-          >
+          <div className="tw-ws-toolbar">
             {/* Layout selector */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <div className="tw-ws-toolbar-group">
               <span style={{ fontFamily: FONT_MONO, fontSize: 10.5, letterSpacing: '0.08em', color: 'var(--muted)', textTransform: 'uppercase' }}>
                 {t.layoutLabel}:
               </span>
-              <div className="essay-seg-group">
+              <div className="tw-layout-seg-group">
                 {CARD_LAYOUTS.map((l) => (
                   <button
                     key={l.id}
@@ -398,11 +377,11 @@ export function ReportWorkspace({
             </div>
 
             {/* Theme swatches */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <div className="tw-ws-toolbar-group">
               <span style={{ fontFamily: FONT_MONO, fontSize: 10.5, letterSpacing: '0.08em', color: 'var(--muted)', textTransform: 'uppercase' }}>
                 {t.themeLabel}:
               </span>
-              <div style={{ display: 'flex', gap: 8 }}>
+              <div className="tw-theme-grid">
                 {WALL_THEME_LIST.map((th) => {
                   const active = th.id === themeId;
                   return (
@@ -412,30 +391,15 @@ export function ReportWorkspace({
                       aria-pressed={active}
                       title={th.name}
                       onClick={() => setThemeId(th.id)}
+                      className="tw-theme-btn"
                       style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        height: 28,
-                        padding: '0 9px',
                         border: `1px solid ${active ? 'var(--ink)' : 'var(--line-strong)'}`,
                         background: active ? 'var(--ink)' : 'var(--page)',
                         color: active ? '#F4F4F4' : 'var(--ink)',
-                        fontFamily: FONT_MONO,
-                        fontSize: 10.5,
-                        cursor: 'pointer',
                       }}
                     >
-                      <span
-                        style={{
-                          width: 10,
-                          height: 10,
-                          background: th.swatch,
-                          border: '1px solid rgba(0,0,0,0.28)',
-                          display: 'inline-block',
-                        }}
-                      />
-                      <span>{th.name}</span>
+                      <span className="tw-theme-swatch" style={{ background: th.swatch }} />
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{th.name}</span>
                     </button>
                   );
                 })}
@@ -454,7 +418,7 @@ export function ReportWorkspace({
 
           {/* Action Buttons Bar */}
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            <div className="tw-ws-actions">
               <button
                 type="button"
                 className="tw-btn-primary"
@@ -512,6 +476,8 @@ export function ReportWorkspace({
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 14,
+                minWidth: 0,
+                maxWidth: '100%',
               }}
             >
               <FrameCrosshairs />
@@ -587,7 +553,7 @@ export function ReportWorkspace({
                 }}
               />
 
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+              <div className="tw-share-actions">
                 {(() => {
                   const activeDest =
                     SHARE_DESTINATIONS.find((d) => d.id === shareDest) ?? SHARE_DESTINATIONS[0];
@@ -682,6 +648,8 @@ export function ReportWorkspace({
               display: 'flex',
               flexDirection: 'column',
               gap: 12,
+              minWidth: 0,
+              maxWidth: '100%',
             }}
           >
             <FrameCrosshairs />
@@ -720,6 +688,7 @@ export function ReportWorkspace({
                     fontFamily: FONT_MONO,
                     fontSize: 11,
                     overflowX: 'auto',
+                    maxWidth: '100%',
                     color: 'var(--ink)',
                   }}
                 >
