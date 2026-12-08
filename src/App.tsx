@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import demoRaw from './data/demo-sleep9ull.json';
 import { copy } from './i18n';
 import { normalizeTokensWrappedPayload } from './shared/normalize';
-import type { DataSourceId, YearWallReport } from './shared/schema';
+import type { CommunityWallStats, DataSourceId, YearWallReport } from './shared/schema';
+import { CommunityWall } from './components/CommunityWall';
 import { LandingGenerator } from './components/LandingGenerator';
 import { ReportWorkspace } from './components/ReportWorkspace';
 
@@ -28,8 +29,29 @@ export function App() {
   const [activeReport, setActiveReport] = useState<YearWallReport | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [communityStats, setCommunityStats] = useState<CommunityWallStats | null>(null);
+  const [communityLoading, setCommunityLoading] = useState(true);
 
   const t = copy;
+
+  const fetchCommunityStats = useCallback(async (fresh = false) => {
+    try {
+      const res = await fetch(`/api/community${fresh ? '?fresh=1' : ''}`);
+      if (!res.ok) return;
+      const data = (await res.json()) as CommunityWallStats;
+      if (data && typeof data.totalUsers === 'number') {
+        setCommunityStats(data);
+      }
+    } catch {
+      // Non-fatal UI enrichment
+    } finally {
+      setCommunityLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchCommunityStats(false);
+  }, [fetchCommunityStats]);
 
   const loadRemoteUser = useCallback(
     async (
@@ -55,13 +77,14 @@ export function App() {
         if (pushUrl) {
           window.history.pushState(null, '', `/u/${source}/${encodeURIComponent(username)}`);
         }
+        void fetchCommunityStats(true);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Unable to load user data');
       } finally {
         setLoading(false);
       }
     },
-    []
+    [fetchCommunityStats]
   );
 
   // Sync with initial URL (/u/:source/:username) and popstate
@@ -164,6 +187,14 @@ export function App() {
           />
         )}
       </main>
+
+      {!activeReport && (
+        <CommunityWall
+          stats={communityStats}
+          loading={communityLoading}
+          onSelectUser={(src, user, yr) => loadRemoteUser(src, user, yr, true)}
+        />
+      )}
 
       <footer className="site-footer">
         <span className="plus top-edge left" aria-hidden="true" />

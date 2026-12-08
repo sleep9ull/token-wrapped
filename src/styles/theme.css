@@ -338,3 +338,86 @@ select:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
+
+/* Community Wall Marquee */
+@keyframes tw-scroll-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes tw-scroll-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.tw-marquee-viewport {
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+.tw-marquee-track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  will-change: transform;
+}
+
+.tw-marquee-track-left {
+  animation: tw-scroll-left 42s linear infinite;
+}
+
+.tw-marquee-track-right {
+  animation: tw-scroll-right 46s linear infinite;
+}
+
+.tw-marquee-viewport:hover .tw-marquee-track {
+  animation-play-state: paused;
+}
+
+.tw-avatar-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  background: #1f2225;
+  color: #f4f4f4;
+  text-decoration: none;
+  transition: border-color 140ms ease, transform 160ms ease;
+}
+
+.tw-avatar-chip:hover {
+  border-color: #c4e817;
+  transform: scale(1.1);
+  z-index: 2;
+}
+
+.tw-avatar-chip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tw-marquee-track-left,
+  .tw-marquee-track-right {
+    animation: none;
+  }
+}

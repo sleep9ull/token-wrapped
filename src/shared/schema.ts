@@ -176,3 +176,23 @@ export interface YearWallReport {
   providers: ProviderStat[];
   persona: PersonaInfo;
 }
+
+export interface CommunityWallUser {
+  source: 'tokens' | 'tokscale' | 'viberank';
+  username: string;
+  displayName: string;
+  avatarUrl: string | null;
+  totalTokens: number;
+  year: number;
+  requestCount: number;
+  lastWrappedAt: number;
+}
+
+export interface CommunityWallStats {
+  totalUsers: number;
+  totalRequests: number;
+  totalTokens: number;
+  totalCost: number;
+  bySource: Record<string, number>;
+  recent: CommunityWallUser[];
+}

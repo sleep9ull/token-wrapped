@@ -1,5 +1,11 @@
+import { DurableObject } from 'cloudflare:workers';
 import { Hono } from 'hono';
-import type { DataSourceId, YearWallReport } from '../src/shared/schema';
+import type {
+  CommunityWallStats,
+  CommunityWallUser,
+  DataSourceId,
+  YearWallReport,
+} from '../src/shared/schema';
 import {
   normalizeTokensWrappedPayload,
   normalizeTokscaleLikePayload,
@@ -9,6 +15,7 @@ import { renderYearWallSvg, type SvgThemeId } from './cardSvg';
 
 interface Env {
   ASSETS: Fetcher;
+  WALL_DIRECTORY?: DurableObjectNamespace<WallDirectory>;
 }
 
 const app = new Hono<{ Bindings: Env }>();
@@ -16,11 +23,173 @@ const app = new Hono<{ Bindings: Env }>();
 const VALID_USERNAME = /^[a-zA-Z0-9._-]{1,64}$/;
 const ALLOWED_AVATAR_HOSTS = new Set([
   'avatars.githubusercontent.com',
+  'github.com',
   'tokens.ci',
   'tokscale.ai',
   'viberank.app',
   'www.viberank.app',
 ]);
+
+type AggRow = {
+  totalUsers: number;
+  totalTokens: number;
+  totalCost: number;
+};
+
+type ReqCountRow = {
+  totalRequests: number;
+};
+
+type SourceCountRow = {
+  source: string;
+  cnt: number;
+};
+
+type RecentUserRow = {
+  source: string;
+  username: string;
+  displayName: string;
+  avatarUrl: string | null;
+  totalTokens: number;
+  year: number;
+  requestCount: number;
+  lastWrappedAt: number;
+};
+
+export class WallDirectory extends DurableObject<Env> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    ctx.blockConcurrencyWhile(async () => {
+      this.ctx.storage.sql.exec(`
+        CREATE TABLE IF NOT EXISTS wrapped_users (
+          key TEXT PRIMARY KEY,
+          source TEXT NOT NULL,
+          username TEXT NOT NULL,
+          display_name TEXT NOT NULL,
+          avatar_url TEXT,
+          total_tokens REAL NOT NULL DEFAULT 0,
+          total_cost REAL NOT NULL DEFAULT 0,
+          year INTEGER NOT NULL DEFAULT 2026,
+          request_count INTEGER NOT NULL DEFAULT 1,
+          first_wrapped_at INTEGER NOT NULL,
+          last_wrapped_at INTEGER NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_wrapped_users_recent
+          ON wrapped_users (last_wrapped_at DESC);
+        CREATE TABLE IF NOT EXISTS global_stats (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          total_requests INTEGER NOT NULL DEFAULT 0
+        );
+        INSERT OR IGNORE INTO global_stats (id, total_requests) VALUES (1, 0);
+      `);
+    });
+  }
+
+  async recordWrap(entry: {
+    source: 'tokens' | 'tokscale' | 'viberank';
+    username: string;
+    displayName: string;
+    avatarUrl: string | null;
+    totalTokens: number;
+    totalCost: number;
+    year: number;
+  }): Promise<void> {
+    const now = Date.now();
+    const key = `${entry.source}:${entry.username.toLowerCase()}`;
+
+    this.ctx.storage.sql.exec(
+      `INSERT INTO global_stats (id, total_requests) VALUES (1, 1)
+       ON CONFLICT(id) DO UPDATE SET total_requests = total_requests + 1`
+    );
+
+    this.ctx.storage.sql.exec(
+      `INSERT INTO wrapped_users (
+        key, source, username, display_name, avatar_url,
+        total_tokens, total_cost, year, request_count, first_wrapped_at, last_wrapped_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+      ON CONFLICT(key) DO UPDATE SET
+        username = excluded.username,
+        display_name = excluded.display_name,
+        avatar_url = COALESCE(excluded.avatar_url, wrapped_users.avatar_url),
+        total_tokens = excluded.total_tokens,
+        total_cost = excluded.total_cost,
+        year = excluded.year,
+        request_count = wrapped_users.request_count + 1,
+        last_wrapped_at = excluded.last_wrapped_at`,
+      key,
+      entry.source,
+      entry.username,
+      entry.displayName,
+      entry.avatarUrl,
+      entry.totalTokens,
+      entry.totalCost,
+      entry.year,
+      now,
+      now
+    );
+  }
+
+  async getSummary(limit = 30): Promise<CommunityWallStats> {
+    const safeLimit = Math.min(60, Math.max(1, Math.floor(limit)));
+    const aggRows = this.ctx.storage.sql
+      .exec<AggRow>(
+        `SELECT COUNT(*) AS totalUsers,
+                COALESCE(SUM(total_tokens), 0) AS totalTokens,
+                COALESCE(SUM(total_cost), 0) AS totalCost
+         FROM wrapped_users`
+      )
+      .toArray();
+    const agg = aggRows[0] ?? { totalUsers: 0, totalTokens: 0, totalCost: 0 };
+
+    const reqRows = this.ctx.storage.sql
+      .exec<ReqCountRow>(`SELECT total_requests AS totalRequests FROM global_stats WHERE id = 1`)
+      .toArray();
+    const totalRequests = Number(reqRows[0]?.totalRequests ?? 0);
+
+    const srcRows = this.ctx.storage.sql
+      .exec<SourceCountRow>(`SELECT source, COUNT(*) AS cnt FROM wrapped_users GROUP BY source`)
+      .toArray();
+    const bySource: Record<string, number> = {};
+    for (const r of srcRows) {
+      bySource[r.source] = Number(r.cnt);
+    }
+
+    const recentRows = this.ctx.storage.sql
+      .exec<RecentUserRow>(
+        `SELECT source, username, display_name AS displayName, avatar_url AS avatarUrl,
+                total_tokens AS totalTokens, year, request_count AS requestCount,
+                last_wrapped_at AS lastWrappedAt
+         FROM wrapped_users
+         ORDER BY last_wrapped_at DESC
+         LIMIT ?`,
+        safeLimit
+      )
+      .toArray();
+
+    const recent: CommunityWallUser[] = recentRows.map((r) => ({
+      source:
+        r.source === 'tokscale' || r.source === 'viberank' || r.source === 'tokens'
+          ? r.source
+          : 'tokens',
+      username: r.username,
+      displayName: r.displayName,
+      avatarUrl: r.avatarUrl ?? null,
+      totalTokens: Number(r.totalTokens ?? 0),
+      year: Number(r.year ?? 2026),
+      requestCount: Number(r.requestCount ?? 1),
+      lastWrappedAt: Number(r.lastWrappedAt ?? 0),
+    }));
+
+    return {
+      totalUsers: Number(agg.totalUsers ?? 0),
+      totalRequests,
+      totalTokens: Number(agg.totalTokens ?? 0),
+      totalCost: Number(agg.totalCost ?? 0),
+      bySource,
+      recent,
+    };
+  }
+}
 
 function extractNextRscText(html: string): string {
   const regex = /self\.__next_f\.push\(\[1,"((?:\\.|[^"\\])*)"\]\)/g;
@@ -228,6 +397,65 @@ app.get('/api/health', (c) => {
   return c.json({ ok: true, service: 'token-wrapped', year: 2026 });
 });
 
+const EMPTY_COMMUNITY_STATS: CommunityWallStats = {
+  totalUsers: 0,
+  totalRequests: 0,
+  totalTokens: 0,
+  totalCost: 0,
+  bySource: {},
+  recent: [],
+};
+
+app.get('/api/community', async (c) => {
+  const fresh = c.req.query('fresh') === '1';
+  const cacheUrl = 'https://cache.token-wrapped.internal/v1/community?limit=30';
+  const cacheReq = new Request(cacheUrl);
+  const edgeCache =
+    typeof caches !== 'undefined' && 'default' in caches
+      ? (caches as unknown as { default: Cache }).default
+      : null;
+
+  if (!fresh && edgeCache) {
+    const hit = await edgeCache.match(cacheReq);
+    if (hit) {
+      return c.json((await hit.json()) as CommunityWallStats, 200, {
+        'Cache-Control': 'public, max-age=15',
+      });
+    }
+  }
+
+  if (!c.env?.WALL_DIRECTORY) {
+    return c.json(EMPTY_COMMUNITY_STATS, 200, { 'Cache-Control': 'no-store' });
+  }
+
+  try {
+    const stub = c.env.WALL_DIRECTORY.getByName('global');
+    const summary = await stub.getSummary(30);
+    if (edgeCache) {
+      await edgeCache.put(
+        cacheReq,
+        new Response(JSON.stringify(summary), {
+          headers: {
+            'Content-Type': 'application/json',
+            'Cache-Control': 'public, max-age=15',
+          },
+        })
+      );
+    }
+    return c.json(summary, 200, {
+      'Cache-Control': fresh ? 'no-store' : 'public, max-age=15',
+    });
+  } catch (err) {
+    console.log(
+      JSON.stringify({
+        event: 'community_fetch_error',
+        error: err instanceof Error ? err.message : 'Unable to read community stats',
+      })
+    );
+    return c.json(EMPTY_COMMUNITY_STATS, 200, { 'Cache-Control': 'no-store' });
+  }
+});
+
 app.get('/api/wrapped', async (c) => {
   const startedAt = Date.now();
   const source = parseSource(c.req.query('source'));
@@ -241,6 +469,38 @@ app.get('/api/wrapped', async (c) => {
 
   try {
     const report = await getWrappedReport(source, rawUser, year, refresh);
+    if (
+      report.totals.totalTokens > 0 &&
+      (source === 'tokens' || source === 'tokscale' || source === 'viberank') &&
+      c.env?.WALL_DIRECTORY
+    ) {
+      const recordPromise = c.env.WALL_DIRECTORY.getByName('global')
+        .recordWrap({
+          source,
+          username: report.user.username || rawUser,
+          displayName: report.user.displayName || report.user.username || rawUser,
+          avatarUrl: report.user.avatarUrl ?? null,
+          totalTokens: report.totals.totalTokens,
+          totalCost: report.totals.totalCost,
+          year: report.year || year,
+        })
+        .catch((recordErr) => {
+          console.log(
+            JSON.stringify({
+              event: 'community_record_error',
+              source,
+              username: rawUser,
+              error: recordErr instanceof Error ? recordErr.message : 'Failed to record wrap',
+            })
+          );
+        });
+      try {
+        c.executionCtx.waitUntil(recordPromise);
+      } catch {
+        await recordPromise;
+      }
+    }
+
     console.log(
       JSON.stringify({
         event: 'wrapped_fetch',
