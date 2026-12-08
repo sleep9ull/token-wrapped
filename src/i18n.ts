@@ -39,7 +39,7 @@ export const copy = {
   copyLinkOnly: 'Copy Link',
   copyLink: 'Copy Share URL',
   copied: 'Copied',
-  embedKicker: '/ Embeddable SVG Badge (GitHub README & Personal Site)',
+  embedKicker: 'Embed in GitHub README & sites',
   copyMd: 'Copy Markdown',
   copyHtml: 'Copy <img> HTML',
   magpieNoEmbed:

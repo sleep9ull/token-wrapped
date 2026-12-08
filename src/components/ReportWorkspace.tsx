@@ -431,6 +431,20 @@ export function ReportWorkspace({
             }}
           >
             <FrameCrosshairs />
+            <div
+              style={{
+                fontFamily: FONT_MONO,
+                fontSize: 10.5,
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+                color: 'var(--muted)',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {t.embedKicker}
+            </div>
 
             {isRemote ? (
               <div className="tw-embed-actions">
