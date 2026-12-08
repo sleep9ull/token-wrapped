@@ -55,7 +55,7 @@ export function LandingGenerator({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2.25rem' }}>
       {/* Editorial Hero matching sleep9ull.com / stripe.dev */}
-      <section style={{ maxWidth: '48rem' }}>
+      <section style={{ maxWidth: '60rem' }}>
         <p
           style={{
             fontFamily: FONT_MONO,
@@ -70,19 +70,19 @@ export function LandingGenerator({
           {t.heroKicker}
         </p>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', marginBottom: '1rem' }}>
-          <img src="/favicon.svg" width={54} height={54} alt="" style={{ flexShrink: 0 }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1.15rem', marginBottom: '1.2rem' }}>
+          <img src="/favicon.svg" width={76} height={76} alt="" style={{ flexShrink: 0 }} />
           <span
             aria-hidden="true"
-            style={{ width: 1, height: 48, background: 'var(--line-strong)', flexShrink: 0 }}
+            style={{ width: 1, height: 68, background: 'var(--line-strong)', flexShrink: 0 }}
           />
           <h1
             style={{
               margin: 0,
-              fontSize: 'clamp(1.75rem, 3.6vw, 2.75rem)',
-              fontWeight: 400,
-              letterSpacing: '-0.035em',
-              lineHeight: 1.08,
+              fontSize: 'clamp(2.5rem, 5.8vw, 4.35rem)',
+              fontWeight: 600,
+              letterSpacing: '-0.045em',
+              lineHeight: 1.02,
               color: 'var(--ink)',
             }}
           >
