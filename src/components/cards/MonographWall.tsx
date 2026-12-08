@@ -4,6 +4,8 @@ import {
   FONT_MONO,
   FONT_SANS,
   formatCost,
+  formatDateShort,
+  formatDurationHours,
   formatInt,
   formatShortModel,
   formatTokens,
@@ -28,6 +30,56 @@ export function MonographWall({ report, theme }: CardRenderProps) {
   const peakDayShort = WEEKDAY_SHORT[report.busiestWeekday] ?? '—';
   const peakDayShare = report.weekdays[report.busiestWeekday]?.share ?? 0;
   const weekCols = Math.max(1, Math.ceil(buildYearWallGrid(report).length / 7));
+
+  const activityTile =
+    report.totals.activeTimeMs > 0
+      ? {
+          label: 'Active Time',
+          value: formatDurationHours(report.totals.activeTimeMs),
+          sub:
+            report.totals.totalMessages > 0
+              ? `${formatTokens(report.totals.totalMessages)} msgs`
+              : `${formatInt(report.totals.activeDays)} days`,
+        }
+      : report.totals.totalMessages > 0
+      ? {
+          label: 'Messages',
+          value: formatTokens(report.totals.totalMessages),
+          sub: `${formatTokens(report.averages.tokensPerMessage)}/msg`,
+        }
+      : {
+          label: 'Peak Week',
+          value: formatTokens(report.busiestWeek.tokens),
+          sub: formatDateShort(report.busiestWeek.startDate),
+        };
+
+  const statTiles = [
+    {
+      label: 'Daily Pace',
+      value: `${formatTokens(report.averages.tokensPerActiveDay)}/d`,
+      sub: `${formatCost(report.averages.costPerActiveDay)}/d`,
+      accentValue: false,
+    },
+    {
+      label: 'Record Day',
+      value: formatTokens(report.busiestDay.tokens),
+      sub: formatDateShort(report.busiestDay.date),
+      accentValue: true,
+    },
+    {
+      ...activityTile,
+      accentValue: false,
+    },
+    {
+      label: 'Weekend Share',
+      value: `${report.weekendShare.toFixed(1)}%`,
+      sub:
+        report.streaksOverWeek > 0
+          ? `${report.streaksOverWeek}× 7d+ streaks`
+          : `~${formatTokens(report.scale.equivalentNovels)} novels`,
+      accentValue: false,
+    },
+  ];
 
   return (
     <div
@@ -60,10 +112,10 @@ export function MonographWall({ report, theme }: CardRenderProps) {
       >
         <FrameCrosshairs color={theme.plus} />
 
-        {/* Row 1: Top Telemetry Header (50px) */}
+        {/* Row 1: Top Telemetry Header (42px) */}
         <div
           style={{
-            height: 50,
+            height: 42,
             padding: '0 22px',
             borderBottom: `1px solid ${theme.line}`,
             display: 'flex',
@@ -98,10 +150,10 @@ export function MonographWall({ report, theme }: CardRenderProps) {
           </div>
         </div>
 
-        {/* Row 2: Identity + 3 KPI Columns (128px) */}
+        {/* Row 2: Identity + 3 KPI Columns (106px) */}
         <div
           style={{
-            height: 128,
+            height: 106,
             borderBottom: `1px solid ${theme.line}`,
             display: 'grid',
             gridTemplateColumns: '1.65fr 1fr 0.9fr 0.9fr',
@@ -167,12 +219,12 @@ export function MonographWall({ report, theme }: CardRenderProps) {
                 <ArchitecturalAvatar
                   src={avatarSrc}
                   initials={report.user.username.slice(0, 2).toUpperCase()}
-                  size={64}
+                  size={58}
                   bg={theme.ink}
                   fg={theme.bg}
                   borderColor={theme.lineStrong}
                 />
-                <div style={{ width: 1, height: 56, background: theme.lineStrong, flexShrink: 0 }} />
+                <div style={{ width: 1, height: 50, background: theme.lineStrong, flexShrink: 0 }} />
                 <div style={{ minWidth: 0 }}>
                   <div
                     style={{
@@ -222,7 +274,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
           {/* KPI 1: Total Tokens */}
           <div
             style={{
-              padding: '20px 20px',
+              padding: '16px 20px',
               borderRight: `1px solid ${theme.line}`,
               display: 'flex',
               flexDirection: 'column',
@@ -232,7 +284,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
             <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap' }}>Total Tokens</div>
             <div
               style={{
-                fontSize: 40,
+                fontSize: 36,
                 fontWeight: 600,
                 letterSpacing: '-0.04em',
                 lineHeight: 1,
@@ -247,7 +299,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
           {/* KPI 2: Est Spend */}
           <div
             style={{
-              padding: '20px 20px',
+              padding: '16px 20px',
               borderRight: `1px solid ${theme.line}`,
               display: 'flex',
               flexDirection: 'column',
@@ -257,7 +309,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
             <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap' }}>Est. Spend</div>
             <div
               style={{
-                fontSize: 38,
+                fontSize: 36,
                 fontWeight: 600,
                 letterSpacing: '-0.04em',
                 lineHeight: 1,
@@ -272,7 +324,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
           {/* KPI 3: Longest Streak */}
           <div
             style={{
-              padding: '20px 20px',
+              padding: '16px 20px',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
@@ -281,7 +333,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
             <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap' }}>Longest Streak</div>
             <div
               style={{
-                fontSize: 38,
+                fontSize: 36,
                 fontWeight: 600,
                 letterSpacing: '-0.04em',
                 lineHeight: 1,
@@ -297,11 +349,11 @@ export function MonographWall({ report, theme }: CardRenderProps) {
         {/* Row 3: Year Wall Matrix */}
         <div
           style={{
-            padding: '18px 22px 18px',
+            padding: '13px 22px 13px',
             borderBottom: `1px solid ${theme.line}`,
             display: 'flex',
             flexDirection: 'column',
-            gap: 14,
+            gap: 10,
             flexShrink: 0,
           }}
         >
@@ -330,7 +382,70 @@ export function MonographWall({ report, theme }: CardRenderProps) {
           <TokenWallSvg report={report} theme={theme} width={866} gap={2.6} />
         </div>
 
-        {/* Row 4: Bottom 3-Column Ledger */}
+        {/* Row 4: 4-Tile Telemetry Strip */}
+        <div
+          style={{
+            height: 70,
+            borderBottom: `1px solid ${theme.line}`,
+            display: 'grid',
+            gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+            flexShrink: 0,
+          }}
+        >
+          {statTiles.map((tile, idx) => (
+            <div
+              key={tile.label}
+              style={{
+                padding: '11px 20px',
+                borderRight: idx < statTiles.length - 1 ? `1px solid ${theme.line}` : undefined,
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                minWidth: 0,
+              }}
+            >
+              <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap' }}>
+                {tile.label}
+              </div>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'baseline',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                  minWidth: 0,
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: 22,
+                    fontWeight: 600,
+                    letterSpacing: '-0.03em',
+                    lineHeight: 1,
+                    color: tile.accentValue ? theme.accent : theme.ink,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {tile.value}
+                </span>
+                <span
+                  style={{
+                    ...typo.mono,
+                    fontSize: 10.5,
+                    color: theme.muted,
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  }}
+                >
+                  {tile.sub}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Row 5: Bottom 3-Column Ledger */}
         <div
           style={{
             flex: 1,
@@ -343,15 +458,15 @@ export function MonographWall({ report, theme }: CardRenderProps) {
           {/* Column 1: Top Models */}
           <div
             style={{
-              padding: '18px 22px',
+              padding: '13px 22px',
               borderRight: `1px solid ${theme.line}`,
               display: 'flex',
               flexDirection: 'column',
-              gap: 14,
+              gap: 10,
             }}
           >
             <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap' }}>Top Models</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {topModels.map((m, idx) => (
                 <div
                   key={m.model}
@@ -387,11 +502,11 @@ export function MonographWall({ report, theme }: CardRenderProps) {
           {/* Column 2: 12-Month Elevation */}
           <div
             style={{
-              padding: '18px 20px',
+              padding: '13px 20px',
               borderRight: `1px solid ${theme.line}`,
               display: 'flex',
               flexDirection: 'column',
-              gap: 14,
+              gap: 10,
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
@@ -400,9 +515,9 @@ export function MonographWall({ report, theme }: CardRenderProps) {
                 Peak: {peakMonthShort}
               </span>
             </div>
-            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4, flex: 1, minHeight: 82 }}>
+            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4, flex: 1, minHeight: 68 }}>
               {report.months.map((m) => {
-                const h = m.tokens > 0 ? Math.max(4, (m.tokens / maxMonthTokens) * 78) : 3;
+                const h = m.tokens > 0 ? Math.max(4, (m.tokens / maxMonthTokens) * 66) : 3;
                 const isPeak = m.month === report.peakMonth;
                 return (
                   <div
@@ -434,14 +549,14 @@ export function MonographWall({ report, theme }: CardRenderProps) {
           {/* Column 3: Cache & Cadence */}
           <div
             style={{
-              padding: '18px 20px',
+              padding: '13px 20px',
               display: 'flex',
               flexDirection: 'column',
-              gap: 14,
+              gap: 10,
             }}
           >
             <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap' }}>Cache & Cadence</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, ...typo.mono, fontSize: 12, lineHeight: 1.35 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, ...typo.mono, fontSize: 12, lineHeight: 1.35 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                 <span style={{ color: theme.muted, whiteSpace: 'nowrap', flexShrink: 0 }}>Cache hit</span>
                 <span style={{ color: theme.accent, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>
@@ -466,10 +581,10 @@ export function MonographWall({ report, theme }: CardRenderProps) {
           </div>
         </div>
 
-        {/* Row 5: Colophon Footer (38px) */}
+        {/* Row 6: Colophon Footer (34px) */}
         <div
           style={{
-            height: 38,
+            height: 34,
             padding: '0 22px',
             display: 'flex',
             alignItems: 'center',
