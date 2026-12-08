@@ -1,5 +1,5 @@
 export const copy = {
-  brand: 'token-wrapped.com',
+  brand: 'token-wrapped',
   heroKicker: '/ 2026 Year Wall Generator',
   heroTitle: 'Your 2026 AI tokens, drafted as a Year Wall.',
   heroSub:
