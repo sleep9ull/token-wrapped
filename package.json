@@ -11,6 +11,7 @@
     "sync:demo": "node scripts/sync-demo.mjs"
   },
   "dependencies": {
+    "@resvg/resvg-wasm": "^2.6.2",
     "framer-motion": "^11.15.0",
     "hono": "^4.7.0",
     "lucide-react": "^0.468.0",

@@ -1,4 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
+import { Resvg, initWasm } from '@resvg/resvg-wasm';
+import resvgWasm from '@resvg/resvg-wasm/index_bg.wasm';
 import { Hono } from 'hono';
 import type {
   CommunityWallStats,
@@ -560,13 +562,64 @@ app.get('/api/avatar', async (c) => {
   });
 });
 
+let wasmInitPromise: Promise<void> | null = null;
+function ensureResvgWasm(): Promise<void> {
+  if (!wasmInitPromise) {
+    wasmInitPromise = initWasm(resvgWasm).catch((err) => {
+      wasmInitPromise = null;
+      throw err;
+    });
+  }
+  return wasmInitPromise;
+}
+
+let ogFontBuffersPromise: Promise<Uint8Array[]> | null = null;
+function loadOgFontBuffers(env: Env | undefined, origin: string): Promise<Uint8Array[]> {
+  if (!ogFontBuffersPromise) {
+    const paths = ['/fonts/og-sans.ttf', '/fonts/og-mono.ttf'];
+    ogFontBuffersPromise = Promise.all(
+      paths.map(async (p) => {
+        const assetReq = new Request(`${origin}${p}`);
+        const res = env?.ASSETS ? await env.ASSETS.fetch(assetReq) : await fetch(assetReq);
+        if (!res.ok) {
+          throw new Error(`Failed to load OG font ${p}: HTTP ${res.status}`);
+        }
+        return new Uint8Array(await res.arrayBuffer());
+      })
+    ).catch((err) => {
+      ogFontBuffersPromise = null;
+      throw err;
+    });
+  }
+  return ogFontBuffersPromise;
+}
+
+function parseCardTheme(raw: string | undefined): SvgThemeId {
+  return raw === 'paper' || raw === 'chartreuse' || raw === 'carbon' ? raw : 'sheet';
+}
+
+function formatOgTokens(n: number): string {
+  if (!Number.isFinite(n) || n <= 0) return '0';
+  if (n >= 1e12) return `${(n / 1e12).toFixed(1)}T`;
+  if (n >= 1e9) return `${(n / 1e9).toFixed(1)}B`;
+  if (n >= 1e6) return `${(n / 1e6).toFixed(n >= 1e8 ? 0 : 1)}M`;
+  if (n >= 1e3) return `${(n / 1e3).toFixed(n >= 1e5 ? 0 : 1)}K`;
+  return Math.round(n).toLocaleString('en-US');
+}
+
+function formatOgCost(usd: number): string {
+  if (!Number.isFinite(usd) || usd <= 0) return '$0';
+  if (usd >= 1e6) return `$${(usd / 1e6).toFixed(1)}M`;
+  if (usd >= 1e4) return `$${(usd / 1e3).toFixed(1)}K`;
+  if (usd >= 1e3) return `$${(usd / 1e3).toFixed(2).replace(/\.00$/, '')}K`;
+  return `$${Math.round(usd).toLocaleString('en-US')}`;
+}
+
 app.get('/api/card.svg', async (c) => {
   const source = parseSource(c.req.query('source'));
   const rawUser = (c.req.query('username') || 'sleep9ull').trim().replace(/^@/, '');
   const year = Math.min(2030, Math.max(2024, Number(c.req.query('year') || 2026) || 2026));
-  const rawTheme = c.req.query('theme');
-  const theme: SvgThemeId =
-    rawTheme === 'paper' || rawTheme === 'chartreuse' || rawTheme === 'carbon' ? rawTheme : 'sheet';
+  const theme = parseCardTheme(c.req.query('theme'));
 
   if (!VALID_USERNAME.test(rawUser)) {
     return c.text('Invalid username', 400);
@@ -589,6 +642,97 @@ app.get('/api/card.svg', async (c) => {
   }
 });
 
+app.get('/api/card.png', async (c) => {
+  const source = parseSource(c.req.query('source'));
+  const rawUser = (c.req.query('username') || 'sleep9ull').trim().replace(/^@/, '');
+  const year = Math.min(2030, Math.max(2024, Number(c.req.query('year') || 2026) || 2026));
+  const theme = parseCardTheme(c.req.query('theme'));
+
+  if (!VALID_USERNAME.test(rawUser)) {
+    return c.text('Invalid username', 400);
+  }
+
+  const origin = new URL(c.req.url).origin;
+  const cacheUrl = `https://cache.token-wrapped.internal/v1/card.png?source=${source}&u=${encodeURIComponent(
+    rawUser.toLowerCase()
+  )}&y=${year}&theme=${theme}`;
+  const cacheReq = new Request(cacheUrl);
+  const edgeCache =
+    typeof caches !== 'undefined' && 'default' in caches
+      ? (caches as unknown as { default: Cache }).default
+      : null;
+
+  if (edgeCache) {
+    const hit = await edgeCache.match(cacheReq);
+    if (hit) {
+      return new Response(hit.body, {
+        status: 200,
+        headers: {
+          'Content-Type': 'image/png',
+          'Cache-Control': 'public, max-age=1800',
+          'Access-Control-Allow-Origin': '*',
+        },
+      });
+    }
+  }
+
+  try {
+    const [report, fontBuffers] = await Promise.all([
+      getWrappedReport(source, rawUser, year, false),
+      loadOgFontBuffers(c.env, origin),
+      ensureResvgWasm(),
+    ]);
+    const svg = renderYearWallSvg(report, theme);
+
+    const resvg = new Resvg(svg, {
+      fitTo: { mode: 'width', value: 1200 },
+      font: {
+        fontBuffers,
+        loadSystemFonts: false,
+        defaultFontFamily: 'Instrument Sans',
+        sansSerifFamily: 'Instrument Sans',
+        monospaceFamily: 'IBM Plex Mono',
+      },
+    });
+    let pngCopy: Uint8Array;
+    const rendered = resvg.render();
+    try {
+      pngCopy = new Uint8Array(rendered.asPng());
+    } finally {
+      rendered.free();
+      resvg.free();
+    }
+
+    const resHeaders = {
+      'Content-Type': 'image/png',
+      'Cache-Control': 'public, max-age=1800',
+      'Access-Control-Allow-Origin': '*',
+    };
+
+    if (edgeCache) {
+      const cacheRes = new Response(pngCopy.slice(), { status: 200, headers: resHeaders });
+      try {
+        c.executionCtx.waitUntil(edgeCache.put(cacheReq, cacheRes));
+      } catch {
+        await edgeCache.put(cacheReq, cacheRes);
+      }
+    }
+
+    return new Response(pngCopy.slice(), { status: 200, headers: resHeaders });
+  } catch (err) {
+    const status = err instanceof UpstreamNotFoundError ? 404 : 502;
+    console.log(
+      JSON.stringify({
+        event: 'card_png_error',
+        source,
+        username: rawUser,
+        error: err instanceof Error ? err.message : 'Unable to render PNG',
+      })
+    );
+    return c.text(err instanceof Error ? err.message : 'Unable to generate PNG card', status);
+  }
+});
+
 async function serveDynamicOgSpa(
   c: { req: { raw: Request; url: string }; env: Env },
   source: DataSourceId,
@@ -603,11 +747,36 @@ async function serveDynamicOgSpa(
     return res;
   }
 
-  const origin = new URL(c.req.url).origin;
-  const title = `@${username} — 2026 AI Token Year Wall | token-wrapped.com`;
-  const desc = `Explore @${username}'s 2026 AI Token Year Wall from ${source} on token-wrapped.com.`;
-  const ogImg = `${origin}/api/card.svg?source=${source}&username=${encodeURIComponent(username)}&year=2026`;
-  const pageUrl = `${origin}/u/${source}/${encodeURIComponent(username)}`;
+  const reqUrl = new URL(c.req.url);
+  const origin = reqUrl.origin;
+  const rawTheme = reqUrl.searchParams.get('theme') ?? undefined;
+  const theme = parseCardTheme(rawTheme);
+  const themeSuffix = theme !== 'sheet' ? `&theme=${theme}` : '';
+  const pageThemeQuery = theme !== 'sheet' ? `?theme=${theme}` : '';
+
+  let title = `@${username} — 2026 AI Token Year Wall | token-wrapped.com`;
+  let desc = `Explore @${username}'s 2026 AI Token Year Wall from ${source} on token-wrapped.com.`;
+
+  try {
+    const report = await getWrappedReport(source, username, 2026, false);
+    const tok = formatOgTokens(report.totals.totalTokens);
+    const cost = formatOgCost(report.totals.totalCost);
+    const topModel = report.models[0]?.model
+      ? report.models[0].model.replace(/^[^/]+\//, '')
+      : null;
+    title = `@${report.user.username}'s 2026 in Token — ${tok} tokens, ${report.longestStreak.days}d streak`;
+    desc = `${tok} AI tokens (${cost} est. spend), ${report.longestStreak.days}-day streak, ${report.cache.cacheHitRate.toFixed(1)}% cache hit${
+      topModel ? `, top model ${topModel}` : ''
+    }. Draft your own 2026 Year Wall on token-wrapped.com.`;
+  } catch {
+    // Keep clean default OG copy if upstream lookup fails
+  }
+
+  const ogImg = `${origin}/api/card.png?source=${source}&username=${encodeURIComponent(
+    username
+  )}&year=2026${themeSuffix}`;
+  const pageUrl = `${origin}/u/${source}/${encodeURIComponent(username)}${pageThemeQuery}`;
+  const altText = `@${username}'s 2026 AI Token Year Wall`;
 
   return new HTMLRewriter()
     .on('title', {
@@ -653,6 +822,11 @@ async function serveDynamicOgSpa(
     .on('meta[name="twitter:image"]', {
       element(el) {
         el.setAttribute('content', ogImg);
+      },
+    })
+    .on('meta[name="twitter:image:alt"]', {
+      element(el) {
+        el.setAttribute('content', altText);
       },
     })
     .transform(res);
