@@ -230,8 +230,8 @@ export function LandingGenerator({
                 value={year}
                 onChange={(e) => setYear(Number(e.target.value))}
                 aria-label="Year"
-                className="tw-input"
-                style={{ width: 100 }}
+                className="tw-input tw-select"
+                style={{ width: 108 }}
               >
                 <option value={2026}>2026</option>
                 <option value={2025}>2025</option>
