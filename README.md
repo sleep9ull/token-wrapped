@@ -1,6 +1,6 @@
 # token-wrapped
 
-**Your 2026 in Token** — Turn your AI coding token telemetry into an architectural Year Wall card, interactive story recap, full telemetry breakdown, and embeddable GitHub README badge.
+**Your AI year, unwrapped.** — Turn your AI coding token telemetry into an architectural Year Wall card, full telemetry breakdown, and embeddable GitHub README badge.
 
 Live app: **[https://token-wrapped.com](https://token-wrapped.com)**
 
@@ -45,9 +45,8 @@ Missing a token tracker? [Request a source on GitHub](https://github.com/sleep9u
 
 ## Features
 
-- **3 Interactive Modes**:
+- **2 Interactive Modes**:
   - **Year Wall** — Customizable share card studio.
-  - **Story Mode** — Animated slide-by-slide recap of totals, streaks, model shifts, cache efficiency, and persona.
   - **Full Telemetry** — Interactive daily activity matrix (`TokenWallSvg`), token composition bar, monthly rhythm, weekday cadence, quarter evolution, and top models/clients/providers tables.
 - **4 Card Layouts**:
   - `Monograph Wall` (`16:10`, `960×600`)
@@ -101,8 +100,7 @@ token-wrapped/
 │   ├── components/
 │   │   ├── LandingGenerator.tsx  # Hero, data source picker, handle form, demo preview
 │   │   ├── MagpieImportPanel.tsx # Consent-gated Magpie gateway & streaming file importer
-│   │   ├── ReportWorkspace.tsx   # Studio toolbar, PNG export/copy, multi-platform Share panel
-│   │   ├── StoryPlayer.tsx       # Step-by-step animated 2026 story slides
+│   │   ├── ReportWorkspace.tsx   # Studio toolbar, PNG export, direct Share buttons
 │   │   ├── TelemetryView.tsx     # Full telemetry dashboard & interactive heatmap
 │   │   ├── CommunityWall.tsx     # Dark community stats banner & dual avatar marquee
 │   │   ├── TokenWallSvg.tsx      # Activity matrix renderer (trimmed to actual asOfDate)

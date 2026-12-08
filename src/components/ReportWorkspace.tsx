@@ -6,7 +6,6 @@ import {
   Copy,
   Download,
   Layers,
-  Play,
   RefreshCw,
 } from 'lucide-react';
 import { copy } from '../i18n';
@@ -20,13 +19,12 @@ import {
   type WallThemeId,
 } from '../theme/design';
 import { CARD_LAYOUTS, type CardLayoutId } from './cards/cardRegistry';
-import { StoryPlayer } from './StoryPlayer';
 import { TelemetryView } from './TelemetryView';
 import { FrameCrosshairs } from './PlusMarks';
 import { ResponsiveCardFrame } from './ResponsiveCardFrame';
 import { getEmbeddedFontCss } from '../utils/exportFonts';
 
-type WorkspaceMode = 'wall' | 'story' | 'telemetry';
+type WorkspaceMode = 'wall' | 'telemetry';
 type ShareDestinationId = 'x' | 'threads' | 'bluesky' | 'linkedin' | 'reddit' | 'general';
 
 const SHARE_DESTINATIONS: Array<{ id: ShareDestinationId; label: string }> = [
@@ -284,16 +282,6 @@ export function ReportWorkspace({
           <button
             type="button"
             role="tab"
-            aria-pressed={mode === 'story'}
-            className="essay-seg"
-            onClick={() => setMode('story')}
-          >
-            <Play size={12} className="tw-seg-icon" />
-            {t.modeStory}
-          </button>
-          <button
-            type="button"
-            role="tab"
             aria-pressed={mode === 'telemetry'}
             className="essay-seg"
             onClick={() => setMode('telemetry')}
@@ -305,9 +293,7 @@ export function ReportWorkspace({
       </div>
 
       {/* Mode Content */}
-      {mode === 'story' ? (
-        <StoryPlayer report={report} onFinish={() => setMode('wall')} />
-      ) : mode === 'telemetry' ? (
+      {mode === 'telemetry' ? (
         <TelemetryView report={report} />
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20, minWidth: 0 }}>

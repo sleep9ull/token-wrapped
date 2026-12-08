@@ -28,7 +28,6 @@ export const copy = {
   chooseMagpieFile: 'Select Magpie .csv / .jsonl / .json',
   parsePasted: 'Generate from Pasted Magpie JSON / CSV →',
   modeWall: 'Year Wall',
-  modeStory: 'Story Mode',
   modeTelemetry: 'Full Telemetry',
   newHandle: '← Switch user',
   layoutLabel: 'Wall Layout',
