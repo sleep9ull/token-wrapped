@@ -24,6 +24,52 @@ function hashPaletteColor(username: string): string {
   return INITIAL_PALETTE[h % INITIAL_PALETTE.length];
 }
 
+function AvatarVisual({ user, size = 44 }: { user: CommunityWallUser; size?: number }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const initial = (user.displayName || user.username || '?').slice(0, 1).toUpperCase();
+
+  if (user.avatarUrl && !imgFailed) {
+    return (
+      <img
+        src={user.avatarUrl}
+        alt={`@${user.username}`}
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        onError={() => setImgFailed(true)}
+        style={{
+          width: size,
+          height: size,
+          borderRadius: '9999px',
+          objectFit: 'cover',
+          display: 'block',
+          flexShrink: 0,
+        }}
+      />
+    );
+  }
+
+  return (
+    <span
+      style={{
+        width: size,
+        height: size,
+        borderRadius: '9999px',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0,
+        background: hashPaletteColor(user.username),
+        color: '#F4F4F4',
+        fontFamily: FONT_MONO,
+        fontSize: Math.round(size * 0.34),
+        fontWeight: 600,
+      }}
+    >
+      {initial}
+    </span>
+  );
+}
+
 function AvatarChip({
   user,
   onSelectUser,
@@ -31,9 +77,7 @@ function AvatarChip({
   user: CommunityWallUser;
   onSelectUser: CommunityWallProps['onSelectUser'];
 }) {
-  const [imgFailed, setImgFailed] = useState(false);
   const href = `/u/${user.source}/${encodeURIComponent(user.username)}`;
-  const initial = (user.displayName || user.username || '?').slice(0, 1).toUpperCase();
   const title = `@${user.username} · ${SOURCE_LABELS[user.source]} · ${formatTokens(user.totalTokens)} tokens`;
 
   return (
@@ -49,39 +93,55 @@ function AvatarChip({
         }
       }}
     >
-      {user.avatarUrl && !imgFailed ? (
-        <img
-          src={user.avatarUrl}
-          alt={`@${user.username}`}
-          loading="lazy"
-          referrerPolicy="no-referrer"
-          onError={() => setImgFailed(true)}
-        />
-      ) : (
-        <span
-          style={{
-            width: '100%',
-            height: '100%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            background: hashPaletteColor(user.username),
-            color: '#F4F4F4',
-            fontFamily: FONT_MONO,
-            fontSize: 15,
-            fontWeight: 600,
-          }}
-        >
-          {initial}
-        </span>
-      )}
+      <AvatarVisual user={user} size={44} />
+    </a>
+  );
+}
+
+function UserWallPill({
+  user,
+  onSelectUser,
+}: {
+  user: CommunityWallUser;
+  onSelectUser: CommunityWallProps['onSelectUser'];
+}) {
+  const href = `/u/${user.source}/${encodeURIComponent(user.username)}`;
+  const title = `@${user.username} · ${SOURCE_LABELS[user.source]} · ${formatTokens(user.totalTokens)} tokens`;
+
+  return (
+    <a
+      href={href}
+      title={title}
+      aria-label={title}
+      onClick={(e) => {
+        if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+          e.preventDefault();
+          onSelectUser(user.source, user.username, user.year || 2026);
+        }
+      }}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 10,
+        padding: '4px 12px 4px 4px',
+        borderRadius: 9999,
+        border: '1px solid rgba(255, 255, 255, 0.16)',
+        background: 'rgba(255, 255, 255, 0.05)',
+        color: '#F4F4F4',
+        fontFamily: FONT_MONO,
+        fontSize: 12,
+        textDecoration: 'none',
+      }}
+    >
+      <AvatarVisual user={user} size={44} />
+      <span>@{user.username}</span>
     </a>
   );
 }
 
 function buildLoopItems(row: CommunityWallUser[]): CommunityWallUser[] {
   if (row.length === 0) return [];
-  const repeatCount = Math.max(2, Math.ceil(16 / row.length));
+  const repeatCount = Math.max(2, Math.ceil(12 / row.length));
   const half: CommunityWallUser[] = [];
   for (let r = 0; r < repeatCount; r++) {
     half.push(...row);
@@ -89,10 +149,14 @@ function buildLoopItems(row: CommunityWallUser[]): CommunityWallUser[] {
   return [...half, ...half];
 }
 
+const MARQUEE_THRESHOLD = 12;
+
 export function CommunityWall({ stats, loading = false, onSelectUser }: CommunityWallProps) {
   const recent = stats?.recent ?? [];
+  const useMarquee = recent.length >= MARQUEE_THRESHOLD;
 
   const { rowA, rowB } = useMemo(() => {
+    if (!useMarquee) return { rowA: [], rowB: [] };
     const a: CommunityWallUser[] = [];
     const b: CommunityWallUser[] = [];
     recent.forEach((user, idx) => {
@@ -102,7 +166,7 @@ export function CommunityWall({ stats, loading = false, onSelectUser }: Communit
     const finalA = buildLoopItems(a);
     const finalB = buildLoopItems(b.length > 0 ? b : a);
     return { rowA: finalA, rowB: finalB };
-  }, [recent]);
+  }, [recent, useMarquee]);
 
   const sourceEntries = (['tokens', 'tokscale', 'viberank'] as const)
     .map((key) => ({ key, label: SOURCE_LABELS[key], count: stats?.bySource?.[key] ?? 0 }))
@@ -160,7 +224,11 @@ export function CommunityWall({ stats, loading = false, onSelectUser }: Communit
             lineHeight: 1.02,
           }}
         >
-          {stats ? `${formatInt(stats.totalUsers)}+` : loading ? '—' : '0'}
+          {stats
+            ? `${formatInt(stats.totalUsers)}${stats.totalUsers >= 100 ? '+' : ''}`
+            : loading
+            ? '—'
+            : '0'}
         </div>
 
         <p
@@ -244,8 +312,29 @@ export function CommunityWall({ stats, loading = false, onSelectUser }: Communit
         )}
       </div>
 
-      {/* Two Opposing Avatar Marquee Rows */}
-      {recent.length > 0 && (
+      {/* Unique Real Users (small-N) OR Two Opposing Avatar Marquee Rows (>= 12 real users) */}
+      {recent.length > 0 && !useMarquee && (
+        <div
+          style={{
+            width: '100%',
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'center',
+            gap: 12,
+            padding: '4px 0',
+          }}
+        >
+          {recent.map((u) => (
+            <UserWallPill
+              key={`${u.source}-${u.username}`}
+              user={u}
+              onSelectUser={onSelectUser}
+            />
+          ))}
+        </div>
+      )}
+
+      {useMarquee && (
         <div
           style={{
             width: '100%',
