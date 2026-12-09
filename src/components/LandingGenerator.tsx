@@ -22,6 +22,47 @@ const REMOTE_SOURCES: Array<{ id: 'tokens' | 'tokscale' | 'viberank'; label: str
   { id: 'viberank', label: 'viberank.app' },
 ];
 
+const OVERVIEW_PILLARS = [
+  {
+    kicker: '01 / LOCAL CLI',
+    title: 'Zero-Upload Agent Scan',
+    body: 'Run npx token-wrapped-cli on desktop to aggregate Claude Code, Codex, OpenCode, Pi, and Gemini CLI usage strictly inside your browser.',
+  },
+  {
+    kicker: '02 / PUBLIC TRACKERS',
+    title: 'Instant Handle Lookup',
+    body: 'Connect any public handle from tokens.ci, tokscale.ai, or viberank.app to generate a shareable Year Wall at /u/{source}/{username}.',
+  },
+  {
+    kicker: '03 / EXPORTS & BADGES',
+    title: 'PNG, Story MP4 & SVG',
+    body: 'Download Landscape (960×600) or Portrait (380×675) cards, export Story Mode MP4 video, or embed live badges in your GitHub README.',
+  },
+];
+
+const FAQ_ITEMS = [
+  {
+    q: 'What is Token Wrapped?',
+    a: 'Token Wrapped is a free, open-source annual year-in-review generator for AI coding tokens. It visualizes a full calendar year of AI prompts, models, streaks, active days, and estimated API cost as a shareable Year Wall card, animated Story Mode video, and interactive telemetry breakdown.',
+  },
+  {
+    q: 'How do I wrap local Claude Code, Codex, OpenCode, Pi, or Gemini CLI token usage?',
+    a: 'On desktop, run npx token-wrapped-cli in your terminal (with optional --name yourhandle or --year 2026). The CLI scans your local coding agent logs and opens your interactive Year Wall directly in your browser.',
+  },
+  {
+    q: 'Are my local AI coding logs uploaded to a server?',
+    a: 'No. When using npx token-wrapped-cli, all log parsing happens strictly on your machine. Only aggregated token counters are compressed into a URL #local= hash, which stays client-side and is never uploaded in HTTP requests.',
+  },
+  {
+    q: 'Which public AI token trackers are supported?',
+    a: 'Token Wrapped supports public developer handles from tokens.ci, tokscale.ai, and viberank.app. Enter your username on the home page or visit https://token-wrapped.com/u/{source}/{username} directly.',
+  },
+  {
+    q: 'What can I export or embed from my Year Wall?',
+    a: 'You can download high-DPI Landscape (960×600) or Portrait (380×675) PNG cards in Drafting Sheet or Carbon Blueprint palettes, export animated Story Mode recaps as MP4 video, or copy Markdown and HTML GitHub README badges powered by /api/card.svg and /api/card.png.',
+  },
+];
+
 export function LandingGenerator({
   demoReport,
   onGenerateRemote,
@@ -357,6 +398,37 @@ export function LandingGenerator({
               <MonographWall report={demoReport} theme={WALL_THEMES.sheet} animate />
             )}
           </ResponsiveCardFrame>
+        </div>
+      </section>
+
+      {/* Architectural Overview & Collapsible FAQ */}
+      <section className="tw-seo-section" aria-labelledby="tw-about-heading">
+        <div className="tw-seo-head">
+          <div style={{ fontFamily: FONT_MONO, fontSize: '0.72rem', letterSpacing: '0.12em', color: 'var(--muted)', textTransform: 'uppercase' }}>
+            / About & FAQ
+          </div>
+          <h2 id="tw-about-heading" className="tw-seo-title">
+            How Token Wrapped works
+          </h2>
+        </div>
+
+        <div className="tw-seo-grid">
+          {OVERVIEW_PILLARS.map((pillar) => (
+            <div key={pillar.kicker} className="tw-seo-card">
+              <div className="tw-seo-card-kicker">{pillar.kicker}</div>
+              <h3 className="tw-seo-card-title">{pillar.title}</h3>
+              <p className="tw-seo-card-body">{pillar.body}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="tw-faq-list">
+          {FAQ_ITEMS.map((item) => (
+            <details key={item.q} className="tw-faq-item">
+              <summary>{item.q}</summary>
+              <div className="tw-faq-body">{item.a}</div>
+            </details>
+          ))}
         </div>
       </section>
     </div>

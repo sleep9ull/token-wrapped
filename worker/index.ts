@@ -23,6 +23,24 @@ interface Env {
 
 const app = new Hono<{ Bindings: Env }>();
 
+function escapeXml(raw: string): string {
+  return raw
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+app.use('*', async (c, next) => {
+  const url = new URL(c.req.url);
+  if (url.hostname === 'www.token-wrapped.com') {
+    url.hostname = 'token-wrapped.com';
+    return c.redirect(url.toString(), 301);
+  }
+  await next();
+});
+
 const VALID_USERNAME = /^[a-zA-Z0-9._-]{1,64}$/;
 const ALLOWED_AVATAR_HOSTS = new Set([
   'avatars.githubusercontent.com',
@@ -403,6 +421,64 @@ function parseSource(raw: string | undefined): DataSourceId {
 
 app.get('/api/health', (c) => {
   return c.json({ ok: true, service: 'token-wrapped', year: 2026 });
+});
+
+app.get('/sitemap.xml', async (c) => {
+  const reqUrl = new URL(c.req.url);
+  const origin =
+    reqUrl.hostname === '127.0.0.1' || reqUrl.hostname === 'localhost'
+      ? reqUrl.origin
+      : 'https://token-wrapped.com';
+  const todayIso = new Date().toISOString().slice(0, 10);
+
+  const entries: Array<{ loc: string; lastmod: string; changefreq: string; priority: string }> = [
+    { loc: `${origin}/`, lastmod: todayIso, changefreq: 'daily', priority: '1.0' },
+    { loc: `${origin}/demo`, lastmod: todayIso, changefreq: 'weekly', priority: '0.8' },
+  ];
+
+  if (c.env?.WALL_DIRECTORY) {
+    try {
+      const stub = c.env.WALL_DIRECTORY.getByName('global');
+      const summary = await stub.getSummary(60);
+      const seen = new Set<string>();
+      for (const u of summary.recent) {
+        if (!VALID_USERNAME.test(u.username)) continue;
+        const loc = `${origin}/u/${u.source}/${encodeURIComponent(u.username)}`;
+        if (seen.has(loc)) continue;
+        seen.add(loc);
+        const lastmod =
+          u.lastWrappedAt > 0
+            ? new Date(u.lastWrappedAt).toISOString().slice(0, 10)
+            : todayIso;
+        entries.push({
+          loc,
+          lastmod,
+          changefreq: 'daily',
+          priority: '0.6',
+        });
+      }
+    } catch {
+      // Degrade gracefully with core URLs if DO is unavailable
+    }
+  }
+
+  const xml = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...entries.map(
+      (e) =>
+        `  <url><loc>${escapeXml(e.loc)}</loc><lastmod>${e.lastmod}</lastmod><changefreq>${e.changefreq}</changefreq><priority>${e.priority}</priority></url>`
+    ),
+    '</urlset>',
+  ].join('\n');
+
+  return new Response(xml, {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/xml; charset=utf-8',
+      'Cache-Control': 'public, max-age=1800',
+    },
+  });
 });
 
 async function tokensMatch(expected: string, provided: string): Promise<boolean> {
@@ -791,25 +867,42 @@ async function serveDynamicOgSpa(
   }
 
   const reqUrl = new URL(c.req.url);
-  const origin = reqUrl.origin;
+  const isLocal = reqUrl.hostname === '127.0.0.1' || reqUrl.hostname === 'localhost';
+  const assetOrigin = isLocal ? reqUrl.origin : 'https://token-wrapped.com';
   const rawTheme = reqUrl.searchParams.get('theme') ?? undefined;
   const theme = parseCardTheme(rawTheme);
   const themeSuffix = theme !== 'sheet' ? `&theme=${theme}` : '';
-  const pageThemeQuery = theme !== 'sheet' ? `?theme=${theme}` : '';
 
-  const title = `@${username}'s 2026 AI Token Year Wall`;
-  const desc = `Every prompt, model, and coding streak from 2026 — drafted into one architectural Year Wall.`;
+  const title = `@${username}'s 2026 AI Token Year Wall — Token Wrapped`;
+  const desc = `Every prompt, model, and coding streak from 2026 — @${username}'s architectural AI Token Year Wall.`;
 
-  const ogImg = `${origin}/api/card.png?source=${source}&username=${encodeURIComponent(
+  const ogImg = `${assetOrigin}/api/card.png?source=${source}&username=${encodeURIComponent(
     username
   )}&year=2026${themeSuffix}`;
-  const pageUrl = `${origin}/u/${source}/${encodeURIComponent(username)}${pageThemeQuery}`;
+  const canonicalUrl = `${assetOrigin}/u/${source}/${encodeURIComponent(username)}`;
   const altText = `@${username}'s 2026 AI Token Year Wall`;
+  const safeUser = escapeXml(username);
+  const safeSource = escapeXml(source);
+  const safeImg = escapeXml(ogImg);
+  const fallbackHtml = [
+    '<div style="max-width:760px;margin:48px auto;padding:0 20px;font-family:system-ui,-apple-system,sans-serif;color:#1E1E1E;line-height:1.6;">',
+    `<p style="font-family:ui-monospace,monospace;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:#6E6D6A;">/ 2026 AI TOKEN YEAR WALL · ${safeSource}</p>`,
+    `<h1>@${safeUser}'s 2026 AI Token Year Wall</h1>`,
+    `<p>${escapeXml(desc)}</p>`,
+    `<p><img src="${safeImg}" alt="${escapeXml(altText)}" style="max-width:100%;height:auto;border:1px solid #C8C7C3;" /></p>`,
+    `<p><a href="${assetOrigin}/">Generate your own 2026 AI Token Year Wall</a> · <a href="${assetOrigin}/llms.txt">Agent Documentation</a></p>`,
+    '</div>',
+  ].join('');
 
-  return new HTMLRewriter()
+  const transformed = new HTMLRewriter()
     .on('title', {
       element(el) {
         el.setInnerContent(title);
+      },
+    })
+    .on('link[rel="canonical"]', {
+      element(el) {
+        el.setAttribute('href', canonicalUrl);
       },
     })
     .on('meta[property="og:title"]', {
@@ -839,7 +932,7 @@ async function serveDynamicOgSpa(
     })
     .on('meta[property="og:url"]', {
       element(el) {
-        el.setAttribute('content', pageUrl);
+        el.setAttribute('content', canonicalUrl);
       },
     })
     .on('meta[property="og:image"]', {
@@ -857,8 +950,112 @@ async function serveDynamicOgSpa(
         el.setAttribute('content', altText);
       },
     })
+    .on('script#tw-ld-faq', {
+      element(el) {
+        el.remove();
+      },
+    })
+    .on('div#root', {
+      element(el) {
+        el.setInnerContent(fallbackHtml, { html: true });
+      },
+    })
     .transform(res);
+
+  const headers = new Headers(transformed.headers);
+  headers.set('Link', '<https://token-wrapped.com/llms.txt>; rel="alternate"; type="text/plain"');
+  return new Response(transformed.body, {
+    status: transformed.status,
+    statusText: transformed.statusText,
+    headers,
+  });
 }
+
+app.get('/', async (c) => {
+  if (!c.env?.ASSETS) {
+    return c.notFound();
+  }
+  const assetUrl = new URL('/index.html', c.req.url);
+  const res = await c.env.ASSETS.fetch(new Request(assetUrl.toString()));
+  const headers = new Headers(res.headers);
+  headers.set('Link', '<https://token-wrapped.com/llms.txt>; rel="alternate"; type="text/plain"');
+  return new Response(res.body, {
+    status: res.status,
+    statusText: res.statusText,
+    headers,
+  });
+});
+
+app.get('/demo', async (c) => {
+  const assetUrl = new URL('/index.html', c.req.url);
+  if (!c.env?.ASSETS) {
+    return fetch(assetUrl.toString());
+  }
+  const res = await c.env.ASSETS.fetch(new Request(assetUrl.toString()));
+  const reqUrl = new URL(c.req.url);
+  const isLocal = reqUrl.hostname === '127.0.0.1' || reqUrl.hostname === 'localhost';
+  const origin = isLocal ? reqUrl.origin : 'https://token-wrapped.com';
+  const pageUrl = `${origin}/demo`;
+  const title = '2026 AI Token Year Wall Live Demo — Token Wrapped';
+  const desc =
+    'Interactive 2026 AI Token Year Wall preview showcasing Story Mode MP4 recaps, Drafting Sheet and Carbon Blueprint cards, and Full Telemetry.';
+
+  const transformed = new HTMLRewriter()
+    .on('title', {
+      element(el) {
+        el.setInnerContent(title);
+      },
+    })
+    .on('link[rel="canonical"]', {
+      element(el) {
+        el.setAttribute('href', pageUrl);
+      },
+    })
+    .on('meta[property="og:url"]', {
+      element(el) {
+        el.setAttribute('content', pageUrl);
+      },
+    })
+    .on('meta[property="og:title"]', {
+      element(el) {
+        el.setAttribute('content', title);
+      },
+    })
+    .on('meta[name="twitter:title"]', {
+      element(el) {
+        el.setAttribute('content', title);
+      },
+    })
+    .on('meta[name="description"]', {
+      element(el) {
+        el.setAttribute('content', desc);
+      },
+    })
+    .on('meta[property="og:description"]', {
+      element(el) {
+        el.setAttribute('content', desc);
+      },
+    })
+    .on('meta[name="twitter:description"]', {
+      element(el) {
+        el.setAttribute('content', desc);
+      },
+    })
+    .on('script#tw-ld-faq', {
+      element(el) {
+        el.remove();
+      },
+    })
+    .transform(res);
+
+  const headers = new Headers(transformed.headers);
+  headers.set('Link', '<https://token-wrapped.com/llms.txt>; rel="alternate"; type="text/plain"');
+  return new Response(transformed.body, {
+    status: transformed.status,
+    statusText: transformed.statusText,
+    headers,
+  });
+});
 
 app.get('/u/:source/:username', async (c) => {
   const source = parseSource(c.req.param('source'));

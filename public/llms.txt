@@ -1,0 +1,37 @@
+# Token Wrapped
+
+> Free, open-source annual recap ("Spotify Wrapped / GitHub Wrapped for AI coding tokens") that turns a developer's 2026 AI coding usage from local coding agent logs (`Claude Code`, `Codex`, `OpenCode`, `Pi`, `Gemini CLI`) or public token trackers (`tokens.ci`, `tokscale.ai`, `viberank.app`) into an architectural Year Wall PNG, an animated Story Mode MP4 video, Full Telemetry breakdown, and embeddable GitHub README SVG/PNG badges.
+
+## Core Pages
+
+- [Home Generator](https://token-wrapped.com/): Enter a public handle or run the Desktop Local CLI to generate your 2026 AI Token Year Wall.
+- [Interactive Demo Wall](https://token-wrapped.com/demo): Live interactive preview showcasing Story Mode, Year Wall layouts, and Full Telemetry.
+- [XML Sitemap](https://token-wrapped.com/sitemap.xml): Dynamic sitemap of core pages and wrapped developer profiles.
+- [Full Agent Reference](https://token-wrapped.com/llms-full.txt): Detailed technical documentation for AI coding agents and search crawlers.
+
+## Local CLI (Privacy-First, Zero Upload)
+
+Run the Desktop CLI to wrap local AI coding logs completely in your browser without uploading transcripts or telemetry:
+
+- Command: `npx token-wrapped-cli`
+- Supports: Claude Code (`~/.claude/`), OpenAI Codex CLI (`~/.codex/`), Pi (`~/.pi/`), OpenCode (`~/.local/share/opencode/`), and Gemini CLI (`~/.gemini/`).
+- Opens `https://token-wrapped.com/#local=tw1...` where the report decodes strictly client-side in your browser tab.
+
+## Public Token Trackers
+
+Generate an instant shareable profile page from any public handle on:
+
+- `tokens.ci` -> `https://token-wrapped.com/u/tokens/{username}`
+- `tokscale.ai` -> `https://token-wrapped.com/u/tokscale/{username}`
+- `viberank.app` -> `https://token-wrapped.com/u/viberank/{username}`
+
+## Embeddable GitHub README Badges
+
+- Vector SVG badge: `https://token-wrapped.com/api/card.svg?source={source}&username={username}&year=2026&theme={sheet|carbon}`
+- Universal PNG badge (1200×630): `https://token-wrapped.com/api/card.png?source={source}&username={username}&year=2026&theme={sheet|carbon}`
+
+## Source & Author
+
+- [GitHub Repository](https://github.com/sleep9ull/token-wrapped): Full Cloudflare Workers + React source code.
+- [npm Package: token-wrapped-cli](https://www.npmjs.com/package/token-wrapped-cli): Open-source local log scanner CLI.
+- [Author: sleep9ull](https://sleep9ull.com): Created by sleep9ull.

@@ -1,0 +1,101 @@
+# Token Wrapped — Complete Agent & Search Reference
+
+> Canonical URL: https://token-wrapped.com/
+> Sitemap: https://token-wrapped.com/sitemap.xml
+> GitHub: https://github.com/sleep9ull/token-wrapped
+> npm CLI: https://www.npmjs.com/package/token-wrapped-cli
+
+Token Wrapped is a free developer utility for visualizing an entire year of AI-assisted software engineering token usage—analogous to Spotify Wrapped or GitHub Wrapped for AI coding agents and token trackers.
+
+---
+
+## 1. Two Ways to Generate a Year Wall
+
+### A. Local CLI (`npx token-wrapped-cli`) — Desktop Only, Zero Upload
+
+For developers using local AI coding tools who do not upload usage logs to a public tracker, run:
+
+```bash
+npx token-wrapped-cli
+```
+
+Optional CLI flags:
+- `--name <handle>`: Override the card display `@handle` (defaults to your Git username if configured, otherwise `local`).
+- `--year <year>`: Target calendar year (default `2026`).
+- `--url <origin>`: Target web app URL (default `https://token-wrapped.com`).
+
+Local directories scanned (metadata & token counters only; prompts/code content are never transmitted):
+- Claude Code: `~/.claude/`
+- OpenAI Codex CLI: `~/.codex/`
+- Pi coding agent: `~/.pi/`
+- OpenCode: `~/.local/share/opencode/`
+- Gemini CLI: `~/.gemini/`
+
+How privacy works:
+- `token-wrapped-cli` aggregates daily token totals, estimated API-equivalent costs, model breakdowns, and client totals locally on your machine.
+- It compresses the summary into a compact `tw1...` token and opens `https://token-wrapped.com/#local=tw1...` in your default desktop browser.
+- Everything after `#` stays in the URL fragment and is never sent to any web server in HTTP requests.
+
+### B. Public Token Trackers (Web & Mobile)
+
+Look up any public developer profile directly in the browser or link directly to their Year Wall:
+- **tokens.ci**: `https://token-wrapped.com/u/tokens/<username>`
+- **tokscale.ai**: `https://token-wrapped.com/u/tokscale/<username>`
+- **viberank.app**: `https://token-wrapped.com/u/viberank/<username>`
+
+---
+
+## 2. Workspace Modes & Export Formats
+
+1. **Story Mode (First Screen)**
+   - Multi-slide animated recap with kinetic counters, bar charts, API equivalent spend, top 10 models, peak cadence, and persona.
+   - Supports client-side **Download MP4** video export stamped with `curated by token-wrapped.com`.
+2. **Year Wall Studio**
+   - **2 Layouts**:
+     - `Landscape` (`MonographWall`, 16:10, `960×600`) — wide architectural ledger with identity, KPIs, 50-week activity matrix, 4-tile telemetry strip, top 4 models, monthly rhythm bars, and cache & cadence metrics.
+     - `Portrait` (`TerminalBlueprint`, 9:16, `380×675`) — mobile-first vertical blueprint card with hero total, 10 telemetry tiles, secondary models, and compact activity matrix.
+   - **2 Surface Palettes** (`theme`):
+     - `sheet` (*Drafting Sheet* light architectural paper)
+     - `carbon` (*Carbon Blueprint* dark surface)
+   - **Exports & Social Sharing**: High-DPI client PNG download (`modern-screenshot` with embedded `Instrument Sans` & `IBM Plex Mono` WOFF2 fonts) and direct share copy buttons for X, LinkedIn, Threads, Bluesky, Reddit, and Plain Text.
+3. **Full Telemetry**
+   - Interactive daily activity matrix heatmap (`TokenWallSvg`) with day-by-day token & cost hover tooltip, token composition bar, monthly rhythm, weekday cadence, quarter evolution, and full model/client tables.
+
+---
+
+## 3. Embeddable Badges & Server Image API
+
+Embed a live SVG or PNG card inside GitHub READMEs or personal websites:
+
+```markdown
+[![@sleep9ull 2026 Token Year Wall](https://token-wrapped.com/api/card.svg?source=tokens&username=sleep9ull&year=2026&theme=sheet)](https://token-wrapped.com/u/tokens/sleep9ull)
+```
+
+Supported endpoints & query parameters:
+- `GET /api/card.svg` (`image/svg+xml`) — Lightweight architectural SVG card.
+- `GET /api/card.png` (`image/png`) — Server-rendered `1200×630` PNG powered by `@resvg/resvg-wasm` for OpenGraph / X (`twitter:image`) and universal Markdown/HTML embedding.
+
+Query parameters:
+- `source`: `tokens` (default), `tokscale`, or `viberank`
+- `username`: Public handle on that source (default `sleep9ull`)
+- `year`: `2024`–`2030` (default `2026`)
+- `theme`: `sheet` (default) or `carbon`
+
+---
+
+## 4. Frequently Asked Questions
+
+**What is Token Wrapped?**
+Token Wrapped (https://token-wrapped.com) is an open-source annual year-in-review generator for AI coding tokens. It visualizes your full year of prompts, models, streaks, active days, and estimated API cost as an architectural Year Wall card, animated Story Mode video, and telemetry breakdown.
+
+**How do I wrap local Claude Code, Codex, OpenCode, Pi, or Gemini CLI token usage?**
+On desktop, run `npx token-wrapped-cli` in your terminal (with optional `--name yourhandle` or `--year 2026`). It scans your local AI coding logs and automatically opens your Year Wall in the browser.
+
+**Are my local AI coding logs uploaded to a server?**
+No. When using `npx token-wrapped-cli`, parsing runs strictly on your machine and the compact summary is passed client-side inside the URL `#local=` fragment, which browsers never send over HTTP.
+
+**Which public AI token trackers are supported?**
+Token Wrapped natively supports public profiles from `tokens.ci`, `tokscale.ai`, and `viberank.app` at `https://token-wrapped.com/u/{source}/{username}`.
+
+**What can I export or embed from my Year Wall?**
+You can download a crisp high-DPI PNG (`Landscape` or `Portrait`, `Drafting Sheet` or `Carbon Blueprint`), export Story Mode as an MP4 video, or copy a Markdown/HTML embed snippet powered by `/api/card.svg` and `/api/card.png` for your GitHub README.

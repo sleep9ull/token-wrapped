@@ -161,6 +161,36 @@ export function App() {
     window.history.pushState(null, '', '/');
   };
 
+  useEffect(() => {
+    const origin = 'https://token-wrapped.com';
+    let nextTitle = 'Token Wrapped — 2026 AI Coding Token Year Wall & Annual Recap';
+    let nextCanonical = `${origin}/`;
+
+    if (activeReport) {
+      if (activeReport.isDemo) {
+        nextTitle = '2026 AI Token Year Wall Live Demo — Token Wrapped';
+        nextCanonical = `${origin}/demo`;
+      } else if (
+        activeReport.source === 'tokens' ||
+        activeReport.source === 'tokscale' ||
+        activeReport.source === 'viberank'
+      ) {
+        nextTitle = `@${activeReport.user.username}'s ${activeReport.year} AI Token Year Wall — Token Wrapped`;
+        nextCanonical = `${origin}/u/${activeReport.source}/${encodeURIComponent(
+          activeReport.user.username
+        )}`;
+      } else {
+        nextTitle = `@${activeReport.user.username}'s ${activeReport.year} Local AI Token Year Wall — Token Wrapped`;
+      }
+    }
+
+    document.title = nextTitle;
+    const canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (canonicalEl) {
+      canonicalEl.setAttribute('href', nextCanonical);
+    }
+  }, [activeReport]);
+
   const handleReportReady = (report: YearWallReport) => {
     setError(null);
     setActiveReport(report);

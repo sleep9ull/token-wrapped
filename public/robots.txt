@@ -1,0 +1,58 @@
+# Robots & AI Search Crawler Policy for token-wrapped.com
+# Full LLM-readable documentation: https://token-wrapped.com/llms.txt
+
+User-agent: *
+Allow: /
+Allow: /api/card.png
+Allow: /api/card.svg
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+Allow: /api/card.png
+Allow: /api/card.svg
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Allow: /api/card.png
+Allow: /api/card.svg
+Disallow: /api/
+
+User-agent: GPTBot
+Allow: /
+Allow: /api/card.png
+Allow: /api/card.svg
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Allow: /api/card.png
+Allow: /api/card.svg
+Disallow: /api/
+
+User-agent: Claude-SearchBot
+Allow: /
+Allow: /api/card.png
+Allow: /api/card.svg
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Allow: /api/card.png
+Allow: /api/card.svg
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Allow: /api/card.png
+Allow: /api/card.svg
+Disallow: /api/
+
+User-agent: Applebot-Extended
+Allow: /
+Allow: /api/card.png
+Allow: /api/card.svg
+Disallow: /api/
+
+Sitemap: https://token-wrapped.com/sitemap.xml

@@ -20,7 +20,7 @@ export default defineConfig({
     },
     assets: {
       notFoundHandling: 'single-page-application',
-      runWorkerFirst: ['/api/*', '/u/*'],
+      runWorkerFirst: ['/', '/demo', '/sitemap.xml', '/api/*', '/u/*'],
     },
     observability: {
       enabled: true,
