@@ -657,6 +657,19 @@ select:focus-visible {
   gap: 8px;
 }
 
+.tw-story-card {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  height: 640px;
+  padding: 22px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  transition: background-color 0.32s ease;
+  user-select: none;
+}
+
 .tw-month-bars {
   display: flex;
   align-items: flex-end;
@@ -755,7 +768,7 @@ select:focus-visible {
 
   .tw-ws-modes {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
     gap: 3px;
   }
@@ -847,6 +860,13 @@ select:focus-visible {
     justify-content: center;
   }
 
+  .tw-story-card {
+    height: min(600px, 76dvh);
+    min-height: 500px;
+    padding: 18px 16px 18px;
+    gap: 14px;
+  }
+
   .tw-month-bars {
     gap: 3px;
   }
@@ -857,5 +877,11 @@ select:focus-visible {
 
   .tw-kpi-cell {
     border-right: none !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .tw-seg-icon {
+    display: none;
   }
 }

@@ -17,6 +17,7 @@ export const copy = {
   localPanelSub:
     'Run the CLI on desktop to scan local coding agent logs and open your Year Wall directly via URL #hash — nothing is uploaded.',
   modeWall: 'Year Wall',
+  modeStory: 'Story Mode',
   modeTelemetry: 'Full Telemetry',
   newHandle: '← Switch user',
   layoutLabel: 'Wall Layout',
