@@ -12,6 +12,45 @@ import type {
   YearWallReport,
 } from './schema';
 
+export const TOKEN_MILESTONE_LADDER = [
+  10_000_000,
+  100_000_000,
+  500_000_000,
+  1_000_000_000,
+  2_500_000_000,
+  5_000_000_000,
+  10_000_000_000,
+  25_000_000_000,
+  50_000_000_000,
+  100_000_000_000,
+  250_000_000_000,
+  500_000_000_000,
+  1_000_000_000_000,
+] as const;
+
+export function computeMilestones(
+  daily: Array<{ date: string; tokens: number }>
+): MilestoneEntry[] {
+  const sorted = [...daily].sort((a, b) => a.date.localeCompare(b.date));
+  const milestones: MilestoneEntry[] = [];
+  let cum = 0;
+  let tPtr = 0;
+  for (const d of sorted) {
+    const tokens = Number(d.tokens) || 0;
+    if (tokens <= 0) continue;
+    cum += tokens;
+    while (tPtr < TOKEN_MILESTONE_LADDER.length && cum >= TOKEN_MILESTONE_LADDER[tPtr]) {
+      milestones.push({
+        threshold: TOKEN_MILESTONE_LADDER[tPtr],
+        date: d.date,
+        cumulativeTokens: cum,
+      });
+      tPtr++;
+    }
+  }
+  return milestones;
+}
+
 export const PERSONA_CATALOG: Record<string, { title: string; summary: string }> = {
   cacheArchitect: {
     title: 'Cache Architect',
@@ -568,32 +607,7 @@ export function buildReportFromDailyInputs(params: {
   }
 
   // Milestones
-  const thresholds = [
-    10_000_000,
-    100_000_000,
-    500_000_000,
-    1_000_000_000,
-    5_000_000_000,
-    10_000_000_000,
-    50_000_000_000,
-    100_000_000_000,
-    500_000_000_000,
-    1_000_000_000_000,
-  ];
-  const milestones: MilestoneEntry[] = [];
-  let cum = 0;
-  let tPtr = 0;
-  for (const d of deduped) {
-    cum += d.tokens;
-    while (tPtr < thresholds.length && cum >= thresholds[tPtr]) {
-      milestones.push({
-        threshold: thresholds[tPtr],
-        date: d.date,
-        cumulativeTokens: cum,
-      });
-      tPtr++;
-    }
-  }
+  const milestones = computeMilestones(deduped);
 
   // Models & Clients & Providers
   const modelBaseTotal =
@@ -805,6 +819,11 @@ export function normalizeTokensWrappedPayload(raw: any): YearWallReport {
     tokensPerActiveDay,
   });
 
+  const dailyCalendar: DailyEntry[] = (raw.dailyCalendar ?? []).map((d: DailyEntry) => ({
+    ...d,
+    level: Math.min(4, Math.max(0, d.level ?? 1)) as 0 | 1 | 2 | 3 | 4,
+  }));
+
   return {
     source: 'tokens',
     sourceLabel: 'tokens.ci',
@@ -842,10 +861,7 @@ export function normalizeTokensWrappedPayload(raw: any): YearWallReport {
     weekdays: raw.weekdays ?? [],
     busiestWeekday: raw.busiestWeekday ?? 1,
     weekendShare: raw.weekendShare ?? 0,
-    dailyCalendar: (raw.dailyCalendar ?? []).map((d: DailyEntry) => ({
-      ...d,
-      level: Math.min(4, Math.max(0, d.level ?? 1)) as 0 | 1 | 2 | 3 | 4,
-    })),
+    dailyCalendar,
     quarters: raw.quarters ?? [],
     modelShift: raw.modelShift ?? null,
     longestStreak: raw.longestStreak ?? { days: 0, startDate: '', endDate: '' },
@@ -853,7 +869,8 @@ export function normalizeTokensWrappedPayload(raw: any): YearWallReport {
     busiestDay: raw.busiestDay ?? { date: '', tokens: 0, cost: 0, messages: 0, topModel: '—' },
     topDays: raw.topDays ?? [],
     busiestWeek: raw.busiestWeek ?? { startDate: '', endDate: '', tokens: 0, cost: 0, activeDays: 0 },
-    milestones: raw.milestones ?? [],
+    milestones:
+      dailyCalendar.length > 0 ? computeMilestones(dailyCalendar) : (raw.milestones ?? []),
     cache: raw.cache ?? {
       cacheReadTokens: 0,
       cacheWriteTokens: 0,

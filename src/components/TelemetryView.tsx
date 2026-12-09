@@ -1,4 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { domToBlob } from 'modern-screenshot';
+import { Download } from 'lucide-react';
+import { copy } from '../i18n';
+import { TOKEN_MILESTONE_LADDER } from '../shared/normalize';
 import type { YearWallReport } from '../shared/schema';
 import {
   FONT_MONO,
@@ -14,6 +18,7 @@ import {
   WALL_THEMES,
   WEEKDAY_SHORT,
 } from '../theme/design';
+import { getEmbeddedFontCss } from '../utils/exportFonts';
 import { FrameCrosshairs } from './PlusMarks';
 import { TokenWallSvg } from './TokenWallSvg';
 
@@ -21,8 +26,35 @@ interface TelemetryViewProps {
   report: YearWallReport;
 }
 
-export function TelemetryView({ report }: TelemetryViewProps) {
-  const [selectedMonth, setSelectedMonth] = useState<number>(report.peakMonth || 11);
+interface TelemetrySheetContentProps {
+  report: YearWallReport;
+  selectedMonth: number;
+  onSelectMonth: (month: number) => void;
+  exportMode?: boolean;
+}
+
+function formatMilestoneThreshold(n: number): string {
+  if (n >= 1e12) {
+    const v = n / 1e12;
+    return Number.isInteger(v) ? `${v}T` : `${v.toFixed(1)}T`;
+  }
+  if (n >= 1e9) {
+    const v = n / 1e9;
+    return Number.isInteger(v) ? `${v}B` : `${v.toFixed(1)}B`;
+  }
+  if (n >= 1e6) {
+    const v = n / 1e6;
+    return Number.isInteger(v) ? `${v}M` : `${v.toFixed(1)}M`;
+  }
+  return formatTokens(n, 0);
+}
+
+function TelemetrySheetContent({
+  report,
+  selectedMonth,
+  onSelectMonth,
+  exportMode = false,
+}: TelemetrySheetContentProps) {
   const theme = WALL_THEMES.sheet;
 
   const totalTok = report.totals.totalTokens || 1;
@@ -40,13 +72,79 @@ export function TelemetryView({ report }: TelemetryViewProps) {
   const top10Models = report.models.slice(0, 10);
   const maxModel = top10Models[0]?.tokens || 1;
 
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18, minWidth: 0 }}>
+  const achievedByThreshold = new Map(report.milestones.map((m) => [m.threshold, m]));
+  let lastAchievedIdx = -1;
+  for (let i = TOKEN_MILESTONE_LADDER.length - 1; i >= 0; i--) {
+    if (achievedByThreshold.has(TOKEN_MILESTONE_LADDER[i])) {
+      lastAchievedIdx = i;
+      break;
+    }
+  }
+  const windowEnd = Math.min(TOKEN_MILESTONE_LADDER.length, Math.max(10, lastAchievedIdx + 2));
+  const windowStart = Math.max(0, windowEnd - 10);
+  const displayedThresholds = TOKEN_MILESTONE_LADDER.slice(windowStart, windowEnd);
+  const reachedCount = displayedThresholds.filter((th) => achievedByThreshold.has(th)).length;
+  const nextThreshold = displayedThresholds.find((th) => !achievedByThreshold.has(th)) ?? null;
+
+  const sections = (
+    <>
+      {exportMode && (
+        <header
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            paddingBottom: 12,
+            borderBottom: '1px solid var(--line-strong)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, minWidth: 0 }}>
+            <span
+              style={{
+                fontFamily: FONT_MONO,
+                fontSize: 11,
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+                color: 'var(--muted)',
+              }}
+            >
+              / {report.year} FULL TELEMETRY
+            </span>
+            <span
+              style={{
+                fontFamily: FONT_MONO,
+                fontSize: 14,
+                fontWeight: 600,
+                color: 'var(--ink)',
+              }}
+            >
+              {report.isDemo ? 'Preview Demo' : `@${report.user.username}`}
+            </span>
+          </div>
+          <span
+            style={{
+              background: 'var(--ink)',
+              color: '#f4f4f4',
+              padding: '4px 10px',
+              fontFamily: FONT_MONO,
+              fontSize: 10.5,
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+              flexShrink: 0,
+            }}
+          >
+            {report.isDemo ? 'DEMO SPECIMEN' : report.sourceLabel.toUpperCase()}
+          </span>
+        </header>
+      )}
+
       {/* Top 4 KPI Strip */}
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(min(210px, 100%), 1fr))',
+          gridTemplateColumns: exportMode
+            ? 'repeat(4, minmax(0, 1fr))'
+            : 'repeat(auto-fit, minmax(min(210px, 100%), 1fr))',
           border: '1px solid var(--line-strong)',
           background: 'var(--surface)',
           position: 'relative',
@@ -54,7 +152,15 @@ export function TelemetryView({ report }: TelemetryViewProps) {
         }}
       >
         <FrameCrosshairs />
-        <div className="tw-kpi-cell" style={{ padding: 18, borderRight: '1px solid var(--line)', borderBottom: '1px solid var(--line)', minWidth: 0 }}>
+        <div
+          className={exportMode ? undefined : 'tw-kpi-cell'}
+          style={{
+            padding: 18,
+            borderRight: '1px solid var(--line)',
+            borderBottom: exportMode ? undefined : '1px solid var(--line)',
+            minWidth: 0,
+          }}
+        >
           <div style={{ fontFamily: FONT_MONO, fontSize: 10.5, letterSpacing: '0.1em', color: 'var(--muted)' }}>
             TOTAL TOKENS
           </div>
@@ -66,7 +172,15 @@ export function TelemetryView({ report }: TelemetryViewProps) {
           </div>
         </div>
 
-        <div className="tw-kpi-cell" style={{ padding: 18, borderRight: '1px solid var(--line)', borderBottom: '1px solid var(--line)', minWidth: 0 }}>
+        <div
+          className={exportMode ? undefined : 'tw-kpi-cell'}
+          style={{
+            padding: 18,
+            borderRight: '1px solid var(--line)',
+            borderBottom: exportMode ? undefined : '1px solid var(--line)',
+            minWidth: 0,
+          }}
+        >
           <div style={{ fontFamily: FONT_MONO, fontSize: 10.5, letterSpacing: '0.1em', color: 'var(--muted)' }}>
             ESTIMATED SPEND
           </div>
@@ -78,7 +192,15 @@ export function TelemetryView({ report }: TelemetryViewProps) {
           </div>
         </div>
 
-        <div className="tw-kpi-cell" style={{ padding: 18, borderRight: '1px solid var(--line)', borderBottom: '1px solid var(--line)', minWidth: 0 }}>
+        <div
+          className={exportMode ? undefined : 'tw-kpi-cell'}
+          style={{
+            padding: 18,
+            borderRight: '1px solid var(--line)',
+            borderBottom: exportMode ? undefined : '1px solid var(--line)',
+            minWidth: 0,
+          }}
+        >
           <div style={{ fontFamily: FONT_MONO, fontSize: 10.5, letterSpacing: '0.1em', color: 'var(--muted)' }}>
             LONGEST STREAK
           </div>
@@ -90,7 +212,13 @@ export function TelemetryView({ report }: TelemetryViewProps) {
           </div>
         </div>
 
-        <div style={{ padding: 18, borderBottom: '1px solid var(--line)' }}>
+        <div
+          style={{
+            padding: 18,
+            borderBottom: exportMode ? undefined : '1px solid var(--line)',
+            minWidth: 0,
+          }}
+        >
           <div style={{ fontFamily: FONT_MONO, fontSize: 10.5, letterSpacing: '0.1em', color: 'var(--muted)' }}>
             ACTIVE COVERAGE
           </div>
@@ -109,22 +237,36 @@ export function TelemetryView({ report }: TelemetryViewProps) {
         <FrameCrosshairs />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
           <span style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.1em', color: 'var(--muted)', textTransform: 'uppercase' }}>
-            / {report.year} Interactive Activity Matrix
+            {exportMode
+              ? `/ ${report.year} Activity Matrix (${formatInt(report.totals.activeDays)} active days)`
+              : `/ ${report.year} Interactive Activity Matrix`}
           </span>
           <span style={{ fontFamily: FONT_MONO, fontSize: 11, color: 'var(--teal)' }}>
             {report.firstActiveDate} → {report.lastActiveDate}
           </span>
         </div>
-        <div style={{ overflowX: 'auto', maxWidth: '100%' }}>
-          <TokenWallSvg report={report} theme={theme} width={1040} gap={3.2} interactive fluid />
-        </div>
+        {exportMode ? (
+          <TokenWallSvg report={report} theme={theme} width={1022} gap={3.2} interactive={false} fluid={false} />
+        ) : (
+          <div style={{ overflowX: 'auto', maxWidth: '100%' }}>
+            <TokenWallSvg report={report} theme={theme} width={1040} gap={3.2} interactive fluid />
+          </div>
+        )}
       </section>
 
       {/* Composition + Persona */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: 16 }}>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: exportMode
+            ? 'repeat(2, minmax(0, 1fr))'
+            : 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))',
+          gap: 16,
+        }}
+      >
         <section style={{ border: '1px solid var(--line)', background: 'var(--surface)', padding: 18, minWidth: 0 }}>
           <div style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.1em', color: 'var(--muted)', textTransform: 'uppercase' }}>
-            / 2026 Persona
+            / {report.year} Persona
           </div>
           <div style={{ fontSize: 24, fontWeight: 500, letterSpacing: '-0.03em', marginTop: 8 }}>
             {report.persona.title}
@@ -174,7 +316,16 @@ export function TelemetryView({ report }: TelemetryViewProps) {
             })}
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(125px, 100%), 1fr))', gap: 10, marginTop: 14 }}>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: exportMode
+                ? 'repeat(3, minmax(0, 1fr))'
+                : 'repeat(auto-fit, minmax(min(125px, 100%), 1fr))',
+              gap: 10,
+              marginTop: 14,
+            }}
+          >
             {composition.map((c) => {
               const pct = (c.value / totalTok) * 100;
               return (
@@ -194,7 +345,15 @@ export function TelemetryView({ report }: TelemetryViewProps) {
       </div>
 
       {/* Monthly Rhythm + Weekly Cadence */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: 16 }}>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: exportMode
+            ? 'repeat(2, minmax(0, 1fr))'
+            : 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))',
+          gap: 16,
+        }}
+      >
         <section style={{ border: '1px solid var(--line)', background: 'var(--surface)', padding: 18, minWidth: 0 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.1em', color: 'var(--muted)', textTransform: 'uppercase' }}>
@@ -205,15 +364,68 @@ export function TelemetryView({ report }: TelemetryViewProps) {
             </span>
           </div>
 
-          <div className="tw-month-bars">
+          <div
+            className={exportMode ? undefined : 'tw-month-bars'}
+            style={
+              exportMode
+                ? {
+                    display: 'flex',
+                    alignItems: 'flex-end',
+                    gap: 6,
+                    height: 140,
+                    marginTop: 16,
+                  }
+                : undefined
+            }
+          >
             {report.months.map((m) => {
               const h = m.tokens > 0 ? Math.max(6, (m.tokens / maxMonth) * 116) : 4;
               const isSelected = m.month === selectedMonth;
+              const barColor = isSelected
+                ? 'var(--teal)'
+                : m.month === report.peakMonth
+                  ? 'var(--ink)'
+                  : 'rgba(30,30,30,0.28)';
+
+              if (exportMode) {
+                return (
+                  <div
+                    key={m.month}
+                    style={{
+                      flex: 1,
+                      height: '100%',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'flex-end',
+                      alignItems: 'center',
+                      gap: 5,
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '100%',
+                        height: h,
+                        background: barColor,
+                      }}
+                    />
+                    <span
+                      style={{
+                        fontFamily: FONT_MONO,
+                        fontSize: 9.5,
+                        color: isSelected ? 'var(--teal)' : 'var(--muted)',
+                      }}
+                    >
+                      {MONTH_SHORT[m.month - 1]}
+                    </span>
+                  </div>
+                );
+              }
+
               return (
                 <button
                   key={m.month}
                   type="button"
-                  onClick={() => setSelectedMonth(m.month)}
+                  onClick={() => onSelectMonth(m.month)}
                   style={{
                     flex: 1,
                     height: '100%',
@@ -232,7 +444,7 @@ export function TelemetryView({ report }: TelemetryViewProps) {
                     style={{
                       width: '100%',
                       height: h,
-                      background: isSelected ? 'var(--teal)' : m.month === report.peakMonth ? 'var(--ink)' : 'rgba(30,30,30,0.28)',
+                      background: barColor,
                     }}
                   />
                   <span className="tw-month-label" style={{ color: isSelected ? 'var(--teal)' : 'var(--muted)' }}>
@@ -304,7 +516,15 @@ export function TelemetryView({ report }: TelemetryViewProps) {
           )}
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(210px, 100%), 1fr))', gap: 10 }}>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: exportMode
+              ? 'repeat(4, minmax(0, 1fr))'
+              : 'repeat(auto-fit, minmax(min(210px, 100%), 1fr))',
+            gap: 10,
+          }}
+        >
           {report.quarters.map((q) => (
             <div key={q.quarter} style={{ padding: 14, border: '1px solid var(--line)', background: 'var(--page)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: FONT_MONO, fontSize: 11 }}>
@@ -327,7 +547,15 @@ export function TelemetryView({ report }: TelemetryViewProps) {
       </section>
 
       {/* Top 10 Models + Clients & Top Days */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: 16 }}>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: exportMode
+            ? 'repeat(2, minmax(0, 1fr))'
+            : 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))',
+          gap: 16,
+        }}
+      >
         <section style={{ border: '1px solid var(--line)', background: 'var(--surface)', padding: 18, minWidth: 0 }}>
           <div style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.1em', color: 'var(--muted)', textTransform: 'uppercase', marginBottom: 12 }}>
             / Top Models ({report.totals.distinctModels})
@@ -391,23 +619,328 @@ export function TelemetryView({ report }: TelemetryViewProps) {
       </div>
 
       {/* Milestones */}
-      {report.milestones.length > 0 && (
+      {report.totals.totalTokens > 0 && (
         <section style={{ border: '1px solid var(--line)', background: 'var(--surface)', padding: 18, minWidth: 0 }}>
-          <div style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.1em', color: 'var(--muted)', textTransform: 'uppercase', marginBottom: 12 }}>
-            / {report.year} Token Milestones
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, gap: 8 }}>
+            <span style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.1em', color: 'var(--muted)', textTransform: 'uppercase' }}>
+              / {report.year} Token Milestones
+            </span>
+            <span style={{ fontFamily: FONT_MONO, fontSize: 11, color: 'var(--teal)' }}>
+              {reachedCount}/{displayedThresholds.length} REACHED
+            </span>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))', gap: 10 }}>
-            {report.milestones.map((m) => (
-              <div key={m.threshold} style={{ padding: 12, border: '1px solid var(--line)', background: 'var(--page)' }}>
-                <div style={{ fontFamily: FONT_MONO, fontSize: 11, color: 'var(--teal)' }}>{m.date}</div>
-                <div style={{ fontSize: 22, fontWeight: 600, marginTop: 4 }}>{formatTokens(m.threshold, 0)}</div>
-                <div style={{ fontFamily: FONT_MONO, fontSize: 10.5, color: 'var(--muted)', marginTop: 2 }}>
-                  Cum: {formatTokens(m.cumulativeTokens, 1)}
+          <div
+            className={exportMode ? undefined : 'tw-milestone-grid'}
+            style={
+              exportMode
+                ? {
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+                    gap: 10,
+                  }
+                : undefined
+            }
+          >
+            {displayedThresholds.map((threshold) => {
+              const achieved = achievedByThreshold.get(threshold);
+              if (achieved) {
+                return (
+                  <div
+                    key={threshold}
+                    style={{
+                      padding: 12,
+                      border: '1px solid var(--line)',
+                      background: 'var(--page)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontFamily: FONT_MONO, fontSize: 11, color: 'var(--teal)' }}>{achieved.date}</div>
+                      <div style={{ fontSize: 22, fontWeight: 600, marginTop: 4, color: 'var(--ink)' }}>
+                        {formatMilestoneThreshold(threshold)}
+                      </div>
+                    </div>
+                    <div style={{ fontFamily: FONT_MONO, fontSize: 10.5, color: 'var(--muted)', marginTop: 6 }}>
+                      Cum: {formatTokens(achieved.cumulativeTokens, 1)}
+                    </div>
+                  </div>
+                );
+              }
+
+              const isNext = threshold === nextThreshold;
+              const rawPct = (report.totals.totalTokens / threshold) * 100;
+              const pctLabel =
+                rawPct > 0 && rawPct < 1 ? '<1%' : `${Math.min(99, Math.floor(rawPct))}%`;
+              const barWidth = Math.min(100, Math.max(0, rawPct));
+
+              return (
+                <div
+                  key={threshold}
+                  style={{
+                    padding: 12,
+                    border: '1px dashed var(--line-strong)',
+                    background: 'transparent',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                  }}
+                >
+                  <div>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        fontFamily: FONT_MONO,
+                        fontSize: 10.5,
+                      }}
+                    >
+                      <span
+                        style={{
+                          color: isNext ? 'var(--teal)' : 'var(--quiet)',
+                          letterSpacing: '0.06em',
+                        }}
+                      >
+                        {isNext ? 'NEXT' : 'LOCKED'}
+                      </span>
+                      <span style={{ color: isNext ? 'var(--teal)' : 'var(--quiet)' }}>
+                        {pctLabel}
+                      </span>
+                    </div>
+                    <div
+                      style={{
+                        fontSize: 22,
+                        fontWeight: 600,
+                        marginTop: 4,
+                        color: isNext ? 'var(--muted)' : 'var(--quiet)',
+                      }}
+                    >
+                      {formatMilestoneThreshold(threshold)}
+                    </div>
+                  </div>
+                  <div style={{ height: 4, background: 'rgba(30,30,30,0.08)', marginTop: 10 }}>
+                    <div
+                      style={{
+                        width: `${barWidth}%`,
+                        height: '100%',
+                        background: isNext ? 'var(--teal)' : 'rgba(30,30,30,0.28)',
+                      }}
+                    />
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
+      )}
+
+      {exportMode && (
+        <footer
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            paddingTop: 10,
+            borderTop: '1px solid var(--line)',
+            fontFamily: FONT_MONO,
+            fontSize: 10.5,
+            color: 'var(--muted)',
+          }}
+        >
+          <span>curated by token-wrapped.com</span>
+          <span>UPDATED {report.asOfDate}</span>
+        </footer>
+      )}
+    </>
+  );
+
+  if (exportMode) {
+    return (
+      <div
+        style={{
+          width: 1120,
+          padding: 28,
+          boxSizing: 'border-box',
+          backgroundColor: '#eaeaea',
+          backgroundImage: 'linear-gradient(rgb(30 30 30 / 0.018) 1px, transparent 1px)',
+          backgroundSize: '100% 4px',
+          color: '#1e1e1e',
+          fontFamily: "'Instrument Sans', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif",
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 18,
+        }}
+      >
+        {sections}
+      </div>
+    );
+  }
+
+  return sections;
+}
+
+export function TelemetryView({ report }: TelemetryViewProps) {
+  const [selectedMonth, setSelectedMonth] = useState<number>(report.peakMonth || 11);
+  const [exportBusy, setExportBusy] = useState(false);
+  const [renderExportNode, setRenderExportNode] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const exportSheetRef = useRef<HTMLDivElement>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setSelectedMonth(report.peakMonth || 11);
+  }, [report]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const flashToast = (msg: string) => {
+    setToast(msg);
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
+    }, 3200);
+  };
+
+  const handleDownloadPng = async () => {
+    if (exportBusy) return;
+    setExportBusy(true);
+    setRenderExportNode(true);
+    try {
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      });
+      const node = exportSheetRef.current;
+      if (!node) {
+        throw new Error('Export sheet unavailable');
+      }
+
+      const width = 1120;
+      const height = Math.ceil(node.scrollHeight);
+      const scale = width * height * 4 <= 14_000_000 ? 2 : 1.5;
+
+      await document.fonts.ready;
+      const fontCss = await getEmbeddedFontCss();
+
+      const blob = await domToBlob(node, {
+        width,
+        height,
+        scale,
+        type: 'image/png',
+        font: {
+          cssText: fontCss,
+        },
+        features: {
+          fixSvgXmlDecode: true,
+        },
+        style: {
+          position: 'static',
+          left: '0',
+          top: '0',
+          opacity: '1',
+          transform: 'none',
+          margin: '0',
+        },
+      });
+      if (!blob) throw new Error('PNG capture failed');
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `token-wrapped-${report.isDemo ? 'demo' : report.user.username}-${report.year}-telemetry.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+
+      flashToast(
+        `${Math.round(width * scale)}×${Math.round(height * scale)}px PNG downloaded`
+      );
+    } catch (err) {
+      flashToast(err instanceof Error ? err.message : 'Export failed');
+    } finally {
+      setRenderExportNode(false);
+      setExportBusy(false);
+    }
+  };
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18, minWidth: 0 }}>
+      {/* Top Action Toolbar */}
+      <div className="tw-telemetry-toolbar">
+        <div className="tw-telemetry-toolbar-meta">
+          <span
+            style={{
+              fontFamily: FONT_MONO,
+              fontSize: 10.5,
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+              color: 'var(--muted)',
+            }}
+          >
+            / {report.year} FULL TELEMETRY
+          </span>
+          <span
+            style={{
+              fontFamily: FONT_MONO,
+              fontSize: toast ? 12 : 11.5,
+              color: toast ? 'var(--teal)' : 'var(--muted)',
+              overflowWrap: 'anywhere',
+            }}
+          >
+            {toast
+              ? toast
+              : `${formatInt(report.totals.activeDays)} active days · ${report.totals.distinctModels} models · ${report.firstActiveDate} → ${report.lastActiveDate}`}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          className="tw-btn-primary tw-telemetry-download-btn"
+          disabled={exportBusy}
+          onClick={handleDownloadPng}
+        >
+          <Download size={15} />
+          {exportBusy ? 'Rendering PNG...' : copy.exportPng}
+        </button>
+      </div>
+
+      <TelemetrySheetContent
+        report={report}
+        selectedMonth={selectedMonth}
+        onSelectMonth={setSelectedMonth}
+      />
+
+      {renderExportNode && (
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'fixed',
+            left: -99999,
+            top: 0,
+            width: 1120,
+            pointerEvents: 'none',
+          }}
+        >
+          <div ref={exportSheetRef} style={{ width: 1120 }}>
+            <TelemetrySheetContent
+              report={report}
+              selectedMonth={selectedMonth}
+              onSelectMonth={setSelectedMonth}
+              exportMode
+            />
+          </div>
+        </div>
       )}
     </div>
   );
