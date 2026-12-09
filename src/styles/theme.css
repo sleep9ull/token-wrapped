@@ -416,6 +416,7 @@ select:focus-visible {
   display: flex;
   align-items: center;
   gap: 10px;
+  padding-right: 10px;
   width: max-content;
   will-change: transform;
 }
@@ -428,8 +429,41 @@ select:focus-visible {
   animation: tw-scroll-right 46s linear infinite;
 }
 
+.tw-marquee-track-pills {
+  gap: 12px;
+  padding-right: 12px;
+  animation: tw-scroll-left 38s linear infinite;
+}
+
 .tw-marquee-viewport:hover .tw-marquee-track {
   animation-play-state: paused;
+}
+
+.tw-user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 13px 4px 4px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f4f4f4;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px;
+  text-decoration: none;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.tw-user-pill:hover {
+  border-color: #c4e817;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.tw-user-pill-tokens {
+  color: rgba(244, 244, 244, 0.56);
+  font-size: 11px;
 }
 
 .tw-avatar-chip {
@@ -464,7 +498,8 @@ select:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .tw-marquee-track-left,
-  .tw-marquee-track-right {
+  .tw-marquee-track-right,
+  .tw-marquee-track-pills {
     animation: none;
   }
 }

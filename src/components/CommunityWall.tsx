@@ -111,6 +111,7 @@ function UserWallPill({
   return (
     <a
       href={href}
+      className="tw-user-pill"
       title={title}
       aria-label={title}
       onClick={(e) => {
@@ -119,29 +120,17 @@ function UserWallPill({
           onSelectUser(user.source, user.username, user.year || 2026);
         }
       }}
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 10,
-        padding: '4px 12px 4px 4px',
-        borderRadius: 9999,
-        border: '1px solid rgba(255, 255, 255, 0.16)',
-        background: 'rgba(255, 255, 255, 0.05)',
-        color: '#F4F4F4',
-        fontFamily: FONT_MONO,
-        fontSize: 12,
-        textDecoration: 'none',
-      }}
     >
-      <AvatarVisual user={user} size={44} />
+      <AvatarVisual user={user} size={34} />
       <span>@{user.username}</span>
+      <span className="tw-user-pill-tokens">{formatTokens(user.totalTokens)}</span>
     </a>
   );
 }
 
-function buildLoopItems(row: CommunityWallUser[]): CommunityWallUser[] {
+function buildLoopItems(row: CommunityWallUser[], minItemsPerHalf = 12): CommunityWallUser[] {
   if (row.length === 0) return [];
-  const repeatCount = Math.max(2, Math.ceil(12 / row.length));
+  const repeatCount = Math.max(2, Math.ceil(minItemsPerHalf / row.length));
   const half: CommunityWallUser[] = [];
   for (let r = 0; r < repeatCount; r++) {
     half.push(...row);
@@ -155,6 +144,11 @@ export function CommunityWall({ stats, loading = false, onSelectUser }: Communit
   const recent = stats?.recent ?? [];
   const useMarquee = recent.length >= MARQUEE_THRESHOLD;
 
+  const pillLoopItems = useMemo(() => {
+    if (recent.length === 0 || useMarquee) return [];
+    return buildLoopItems(recent, 10);
+  }, [recent, useMarquee]);
+
   const { rowA, rowB } = useMemo(() => {
     if (!useMarquee) return { rowA: [], rowB: [] };
     const a: CommunityWallUser[] = [];
@@ -163,8 +157,8 @@ export function CommunityWall({ stats, loading = false, onSelectUser }: Communit
       if (idx % 2 === 0) a.push(user);
       else b.push(user);
     });
-    const finalA = buildLoopItems(a);
-    const finalB = buildLoopItems(b.length > 0 ? b : a);
+    const finalA = buildLoopItems(a, 22);
+    const finalB = buildLoopItems(b.length > 0 ? b : a, 22);
     return { rowA: finalA, rowB: finalB };
   }, [recent, useMarquee]);
 
@@ -312,25 +306,20 @@ export function CommunityWall({ stats, loading = false, onSelectUser }: Communit
         )}
       </div>
 
-      {/* Unique Real Users (small-N) OR Two Opposing Avatar Marquee Rows (>= 12 real users) */}
+      {/* Single Pill Marquee (small-N) OR Two Opposing Avatar Marquee Rows (>= 12 real users) */}
       {recent.length > 0 && !useMarquee && (
-        <div
-          style={{
-            width: '100%',
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'center',
-            gap: 12,
-            padding: '4px 0',
-          }}
-        >
-          {recent.map((u) => (
-            <UserWallPill
-              key={`${u.source}-${u.username}`}
-              user={u}
-              onSelectUser={onSelectUser}
-            />
-          ))}
+        <div style={{ width: '100%', padding: '4px 0' }}>
+          <div className="tw-marquee-viewport">
+            <div className="tw-marquee-track tw-marquee-track-pills">
+              {pillLoopItems.map((u, i) => (
+                <UserWallPill
+                  key={`p-${u.source}-${u.username}-${i}`}
+                  user={u}
+                  onSelectUser={onSelectUser}
+                />
+              ))}
+            </div>
+          </div>
         </div>
       )}
 
