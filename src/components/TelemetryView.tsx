@@ -58,7 +58,7 @@ export function TelemetryView({ report }: TelemetryViewProps) {
           <div style={{ fontFamily: FONT_MONO, fontSize: 10.5, letterSpacing: '0.1em', color: 'var(--muted)' }}>
             TOTAL TOKENS
           </div>
-          <div style={{ fontSize: 34, fontWeight: 600, letterSpacing: '-0.04em', marginTop: 6 }}>
+          <div style={{ fontSize: 34, fontWeight: 600, letterSpacing: '-0.04em', color: 'var(--teal)', marginTop: 6 }}>
             {formatTokens(report.totals.totalTokens)}
           </div>
           <div style={{ fontFamily: FONT_MONO, fontSize: 11, color: 'var(--muted)', marginTop: 4 }}>
@@ -82,7 +82,7 @@ export function TelemetryView({ report }: TelemetryViewProps) {
           <div style={{ fontFamily: FONT_MONO, fontSize: 10.5, letterSpacing: '0.1em', color: 'var(--muted)' }}>
             LONGEST STREAK
           </div>
-          <div style={{ fontSize: 34, fontWeight: 600, letterSpacing: '-0.04em', color: 'var(--teal)', marginTop: 6 }}>
+          <div style={{ fontSize: 34, fontWeight: 600, letterSpacing: '-0.04em', marginTop: 6 }}>
             {formatInt(report.longestStreak.days)}d
           </div>
           <div style={{ fontFamily: FONT_MONO, fontSize: 11, color: 'var(--muted)', marginTop: 4 }}>

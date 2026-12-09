@@ -308,7 +308,7 @@ export function MonographWall({ report, theme, animate = false }: CardRenderProp
                 fontWeight: 600,
                 letterSpacing: '-0.04em',
                 lineHeight: 1,
-                color: theme.ink,
+                color: theme.accent,
                 whiteSpace: 'nowrap',
               }}
             >
@@ -361,7 +361,7 @@ export function MonographWall({ report, theme, animate = false }: CardRenderProp
                 fontWeight: 600,
                 letterSpacing: '-0.04em',
                 lineHeight: 1,
-                color: theme.accent,
+                color: theme.ink,
                 whiteSpace: 'nowrap',
               }}
             >

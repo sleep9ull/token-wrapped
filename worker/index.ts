@@ -736,7 +736,7 @@ function parseCardTheme(raw: string | undefined): SvgThemeId {
 
 function sanitizeCardVersion(raw: string | null | undefined): string {
   const cleaned = (raw || '').trim();
-  return /^[a-zA-Z0-9._-]{1,32}$/.test(cleaned) ? cleaned : '2';
+  return /^[a-zA-Z0-9._-]{1,32}$/.test(cleaned) ? cleaned : '3';
 }
 
 function bytesToBase64(bytes: Uint8Array): string {
@@ -836,7 +836,7 @@ app.get('/api/card.png', async (c) => {
   }
 
   const origin = new URL(c.req.url).origin;
-  const cacheUrl = `https://cache.token-wrapped.internal/v2/card.png?source=${source}&u=${encodeURIComponent(
+  const cacheUrl = `https://cache.token-wrapped.internal/v3/card.png?source=${source}&u=${encodeURIComponent(
     rawUser.toLowerCase()
   )}&y=${year}&theme=${theme}&demo=${isDemo ? '1' : '0'}&v=${encodeURIComponent(safeVer)}`;
   const cacheReq = new Request(cacheUrl);

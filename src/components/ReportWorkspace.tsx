@@ -44,7 +44,7 @@ function resolveInitialTheme(): WallThemeId {
   return 'sheet';
 }
 
-const CARD_OG_VERSION = '2';
+const CARD_OG_VERSION = '3';
 
 function buildShareSnapshotVersion(report: YearWallReport): string {
   const datePart = (report.asOfDate || report.lastActiveDate || String(report.year))

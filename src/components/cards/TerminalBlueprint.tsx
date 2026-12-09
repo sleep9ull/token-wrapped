@@ -105,7 +105,7 @@ export function TerminalBlueprint({ report, theme, animate = false }: CardRender
       : { label: 'Weekend Share', value: `${report.weekendShare.toFixed(1)}%` };
 
   const tiles: Array<{ label: string; value: string; highlight?: boolean }> = [
-    { label: 'Longest Streak', value: `${formatInt(report.longestStreak.days)} days`, highlight: true },
+    { label: 'Longest Streak', value: `${formatInt(report.longestStreak.days)} days` },
     { label: 'Est. Spend', value: formatCost(report.totals.totalCost) },
     { label: 'Peak Month', value: bestMonth },
     { label: 'Peak Weekday', value: bestDay },

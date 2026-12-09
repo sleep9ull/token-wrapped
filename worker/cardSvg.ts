@@ -379,7 +379,7 @@ export function renderYearWallSvg(
 
   <line x1="452" y1="64" x2="452" y2="168" stroke="${t.line}" stroke-width="1"/>
   <text x="476" y="96" fill="${t.muted}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" letter-spacing="1.2">TOTAL TOKENS</text>
-  <text x="476" y="147" fill="${t.ink}" font-family="'Instrument Sans', sans-serif" font-size="42" font-weight="600" letter-spacing="-1.6">${escXml(fmtTok(report.totals.totalTokens))}</text>
+  <text x="476" y="147" fill="${t.accent}" font-family="'Instrument Sans', sans-serif" font-size="42" font-weight="600" letter-spacing="-1.6">${escXml(fmtTok(report.totals.totalTokens))}</text>
 
   <line x1="711" y1="64" x2="711" y2="168" stroke="${t.line}" stroke-width="1"/>
   <text x="735" y="96" fill="${t.muted}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" letter-spacing="1.2">EST. SPEND</text>
@@ -387,7 +387,7 @@ export function renderYearWallSvg(
 
   <line x1="944" y1="64" x2="944" y2="168" stroke="${t.line}" stroke-width="1"/>
   <text x="968" y="96" fill="${t.muted}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" letter-spacing="1.2">LONGEST STREAK</text>
-  <text x="968" y="147" fill="${t.accent}" font-family="'Instrument Sans', sans-serif" font-size="42" font-weight="600" letter-spacing="-1.6">${fmtInt(report.longestStreak.days)}d</text>
+  <text x="968" y="147" fill="${t.ink}" font-family="'Instrument Sans', sans-serif" font-size="42" font-weight="600" letter-spacing="-1.6">${fmtInt(report.longestStreak.days)}d</text>
 
   <!-- Row 3: Year Wall Matrix -->
   <text x="48" y="191" fill="${t.muted}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11" letter-spacing="1.2">/ ${weekCols}-WEEK ACTIVITY MATRIX (${fmtInt(report.totals.activeDays)} ACTIVE DAYS)</text>

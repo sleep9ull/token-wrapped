@@ -6,7 +6,7 @@
 - Agent / LLM docs: **[https://token-wrapped.com/llms.txt](https://token-wrapped.com/llms.txt)** ([llms-full.txt](https://token-wrapped.com/llms-full.txt))
 - Local CLI on npm: **[token-wrapped-cli](https://www.npmjs.com/package/token-wrapped-cli)**
 
-[![@sleep9ull 2026 Token Year Wall](https://token-wrapped.com/api/card.png?source=tokens&username=sleep9ull&year=2026&v=2)](https://token-wrapped.com/u/tokens/sleep9ull)
+[![@sleep9ull 2026 Token Year Wall](https://token-wrapped.com/api/card.png?source=tokens&username=sleep9ull&year=2026&v=3)](https://token-wrapped.com/u/tokens/sleep9ull)
 
 ---
 
