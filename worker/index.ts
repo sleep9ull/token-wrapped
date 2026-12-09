@@ -734,6 +734,61 @@ function parseCardTheme(raw: string | undefined): SvgThemeId {
   return raw === 'carbon' ? 'carbon' : 'sheet';
 }
 
+function bytesToBase64(bytes: Uint8Array): string {
+  let bin = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(bin);
+}
+
+async function loadAvatarDataUri(
+  env: Env | undefined,
+  origin: string,
+  report: YearWallReport
+): Promise<string | null> {
+  try {
+    if (report.source === 'tokens' && report.user.username.toLowerCase() === 'sleep9ull') {
+      const assetReq = new Request(`${origin}/demo-avatar.png`);
+      const res = env?.ASSETS ? await env.ASSETS.fetch(assetReq) : await fetch(assetReq);
+      if (!res.ok) return null;
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      if (bytes.length === 0 || bytes.length > 512 * 1024) return null;
+      return `data:image/png;base64,${bytesToBase64(bytes)}`;
+    }
+
+    const rawUrl = report.user.avatarUrl;
+    if (!rawUrl || !rawUrl.startsWith('https://')) return null;
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'https:' || !ALLOWED_AVATAR_HOSTS.has(parsed.hostname)) {
+      return null;
+    }
+    if (
+      parsed.hostname === 'avatars.githubusercontent.com' &&
+      !parsed.searchParams.has('s') &&
+      !parsed.searchParams.has('size')
+    ) {
+      parsed.searchParams.set('s', '200');
+    }
+
+    const res = await fetch(parsed.toString(), {
+      headers: { 'User-Agent': 'token-wrapped.com/1.0' },
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!res.ok) return null;
+
+    const ct = (res.headers.get('content-type') || 'image/png').split(';')[0].trim().toLowerCase();
+    if (!/^image\/(png|jpeg|jpg|webp)$/.test(ct)) return null;
+
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    if (bytes.length === 0 || bytes.length > 512 * 1024) return null;
+    return `data:${ct};base64,${bytesToBase64(bytes)}`;
+  } catch {
+    return null;
+  }
+}
+
 app.get('/api/card.svg', async (c) => {
   const source = parseSource(c.req.query('source'));
   const rawUser = (c.req.query('username') || 'sleep9ull').trim().replace(/^@/, '');
@@ -772,7 +827,7 @@ app.get('/api/card.png', async (c) => {
   }
 
   const origin = new URL(c.req.url).origin;
-  const cacheUrl = `https://cache.token-wrapped.internal/v1/card.png?source=${source}&u=${encodeURIComponent(
+  const cacheUrl = `https://cache.token-wrapped.internal/v2/card.png?source=${source}&u=${encodeURIComponent(
     rawUser.toLowerCase()
   )}&y=${year}&theme=${theme}`;
   const cacheReq = new Request(cacheUrl);
@@ -801,7 +856,8 @@ app.get('/api/card.png', async (c) => {
       loadOgFontBuffers(c.env, origin),
       ensureResvgWasm(),
     ]);
-    const svg = renderYearWallSvg(report, theme);
+    const avatarDataUri = await loadAvatarDataUri(c.env, origin, report);
+    const svg = renderYearWallSvg(report, theme, avatarDataUri);
 
     const resvg = new Resvg(svg, {
       fitTo: { mode: 'width', value: 1200 },
@@ -878,7 +934,7 @@ async function serveDynamicOgSpa(
 
   const ogImg = `${assetOrigin}/api/card.png?source=${source}&username=${encodeURIComponent(
     username
-  )}&year=2026${themeSuffix}`;
+  )}&year=2026${themeSuffix}&v=2`;
   const canonicalUrl = `${assetOrigin}/u/${source}/${encodeURIComponent(username)}`;
   const altText = `@${username}'s 2026 AI Token Year Wall`;
   const safeUser = escapeXml(username);
