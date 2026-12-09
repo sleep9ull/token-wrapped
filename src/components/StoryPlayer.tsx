@@ -156,7 +156,7 @@ const SLIDES: SlideSpec[] = [
             transition={{ duration: 0.5, delay: 0.44, ease: EASE_OUT }}
             style={{ fontSize: 16, color: 'rgba(30,30,30,0.68)', marginTop: 10 }}
           >
-            Your architectural year wall of AI tokens, streaks, and context efficiency.
+            Your architectural year wall of AI tokens, streaks, API value, and model stack.
           </motion.div>
         </div>
 
@@ -235,9 +235,8 @@ const SLIDES: SlideSpec[] = [
             transition={{ duration: 0.45, delay: 0.42, ease: EASE_OUT }}
             style={{ fontFamily: FONT_MONO, fontSize: 13, color: '#00A7C7', marginTop: 10 }}
           >
-            EST. VALUE{' '}
-            <CountUp value={report.totals.totalCost} format={formatCostFull} durationMs={1200} delayMs={420} /> · ~
-            <CountUp value={report.scale.equivalentNovels} format={formatInt} durationMs={1200} delayMs={460} /> NOVELS OF OUTPUT
+            ~<CountUp value={report.scale.equivalentNovels} format={formatInt} durationMs={1200} delayMs={420} /> NOVELS OF OUTPUT ·{' '}
+            <CountUp value={report.totals.distinctModels} format={formatInt} durationMs={900} delayMs={460} /> MODELS USED
           </motion.div>
         </div>
 
@@ -492,14 +491,33 @@ const SLIDES: SlideSpec[] = [
     },
   },
   {
-    id: 'cache',
+    id: 'cost',
     bg: '#1A6B78',
     fg: '#F4F4F4',
     accent: '#C4E817',
     line: 'rgba(244,244,244,0.22)',
-    durationMs: 5800,
+    durationMs: 6000,
     render: (report) => {
-      const hitPct = Math.max(0, Math.min(100, report.cache.cacheHitRate));
+      const activeMonths = Math.max(
+        1,
+        report.months.filter((m) => m.tokens > 0 || m.cost > 0).length
+      );
+      const costPerActiveMonth = report.totals.totalCost / activeMonths;
+      const topByCost = [...report.models]
+        .filter((m) => m.cost > 0)
+        .sort((a, b) => b.cost - a.cost)
+        .slice(0, 4);
+      const costDenom = Math.max(
+        1e-6,
+        report.totals.totalCost || topByCost.reduce((sum, m) => sum + m.cost, 0)
+      );
+      const segmentColors = [
+        '#C4E817',
+        'rgba(244,244,244,0.85)',
+        'rgba(244,244,244,0.52)',
+        'rgba(244,244,244,0.28)',
+      ];
+
       return (
         <div style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <motion.div
@@ -508,7 +526,7 @@ const SLIDES: SlideSpec[] = [
             transition={{ duration: 0.4, ease: EASE_OUT }}
             style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.12em', color: '#C4E817' }}
           >
-            / 05 · PROMPT CACHE EFFICIENCY
+            / 05 · API EQUIVALENT SPEND
           </motion.div>
 
           <div>
@@ -518,11 +536,11 @@ const SLIDES: SlideSpec[] = [
               transition={{ duration: 0.45, delay: 0.08, ease: EASE_OUT }}
               style={{ fontSize: 16, opacity: 0.84 }}
             >
-              Prompt caching saved approximately
+              At standard API pricing, your {report.year} tokens equal
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, scale: 0.76, y: 20 }}
+              initial={{ opacity: 0, scale: 0.72, y: 22 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 0.68, delay: 0.16, ease: EASE_OUT }}
               style={{
@@ -536,38 +554,64 @@ const SLIDES: SlideSpec[] = [
               }}
             >
               <CountUp
-                value={report.cache.estimatedSavingsUsd}
-                format={(n) => `~${formatCostFull(n)}`}
-                durationMs={1300}
+                value={report.totals.totalCost}
+                format={formatCostFull}
+                durationMs={1350}
                 delayMs={180}
               />
             </motion.div>
 
-            {/* Animated Cache Hit Gauge */}
+            {/* Animated API Cost Split Bar */}
             <div style={{ marginTop: 18 }}>
-              <div style={{ height: 10, background: 'rgba(244,244,244,0.18)', overflow: 'hidden' }}>
-                <motion.div
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: hitPct / 100 }}
-                  transition={{ duration: 1.05, delay: 0.36, ease: EASE_OUT }}
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    background: '#C4E817',
-                    transformOrigin: 'left',
-                  }}
-                />
+              <div
+                style={{
+                  height: 10,
+                  background: 'rgba(244,244,244,0.18)',
+                  overflow: 'hidden',
+                  display: 'flex',
+                  gap: 2,
+                }}
+              >
+                {topByCost.length > 0 ? (
+                  topByCost.map((m, idx) => (
+                    <motion.div
+                      key={m.model}
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: 0.72, delay: 0.36 + idx * 0.08, ease: EASE_OUT }}
+                      style={{
+                        width: `${Math.max(2, (m.cost / costDenom) * 100)}%`,
+                        height: '100%',
+                        background: segmentColors[idx] ?? 'rgba(244,244,244,0.28)',
+                        transformOrigin: 'left',
+                      }}
+                    />
+                  ))
+                ) : (
+                  <motion.div
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: 1.0, delay: 0.36, ease: EASE_OUT }}
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      background: '#C4E817',
+                      transformOrigin: 'left',
+                    }}
+                  />
+                )}
               </div>
+
               <motion.div
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.46, ease: EASE_OUT }}
+                transition={{ duration: 0.45, delay: 0.5, ease: EASE_OUT }}
                 style={{ fontFamily: FONT_MONO, fontSize: 13, marginTop: 10 }}
               >
-                <CountUp value={report.cache.cacheHitRate} format={(n) => `${n.toFixed(1)}%`} durationMs={1050} delayMs={380} />{' '}
-                HIT RATE ·{' '}
-                <CountUp value={report.cache.reuseMultiplier} format={(n) => `${n.toFixed(1)}×`} durationMs={1050} delayMs={420} />{' '}
-                CONTEXT REUSE
+                <CountUp value={report.averages.costPerActiveDay} format={formatCostFull} durationMs={1050} delayMs={380} />{' '}
+                / ACTIVE DAY ·{' '}
+                <CountUp value={costPerActiveMonth} format={formatCostFull} durationMs={1050} delayMs={420} />{' '}
+                / ACTIVE MONTH
               </motion.div>
             </div>
           </div>
@@ -576,9 +620,30 @@ const SLIDES: SlideSpec[] = [
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.72, ease: EASE_OUT }}
-            style={{ borderTop: '1px solid rgba(244,244,244,0.25)', paddingTop: 12, fontFamily: FONT_MONO, fontSize: 11.5 }}
+            style={{
+              borderTop: '1px solid rgba(244,244,244,0.25)',
+              paddingTop: 12,
+              fontFamily: FONT_MONO,
+              fontSize: 11.5,
+              display: 'flex',
+              justifyContent: 'space-between',
+            }}
           >
-            <CountUp value={report.cache.cacheReadTokens} format={formatTokens} durationMs={1100} delayMs={720} /> CACHED TOKENS READ
+            {report.busiestDay.cost > 0 ? (
+              <>
+                <span>PEAK DAY ({formatDateShort(report.busiestDay.date)})</span>
+                <span style={{ color: '#C4E817' }}>
+                  <CountUp value={report.busiestDay.cost} format={formatCostFull} durationMs={950} delayMs={720} />
+                </span>
+              </>
+            ) : (
+              <>
+                <span>TOTAL VOLUME</span>
+                <span style={{ color: '#C4E817' }}>
+                  <CountUp value={report.totals.totalTokens} format={formatTokens} durationMs={950} delayMs={720} />
+                </span>
+              </>
+            )}
           </motion.div>
         </div>
       );
@@ -590,10 +655,10 @@ const SLIDES: SlideSpec[] = [
     fg: '#1E1E1E',
     accent: '#1A6B78',
     line: 'rgba(30,30,30,0.16)',
-    durationMs: 6400,
+    durationMs: 7200,
     render: (report) => {
-      const top5 = report.models.slice(0, 5);
-      const maxS = top5[0]?.share || 1;
+      const top10 = report.models.slice(0, 10);
+      const maxS = top10[0]?.share || 1;
       const avatarSrc = resolveSafeAvatarSrc(report.user.avatarUrl, report.source, report.user.username);
       return (
         <div style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
@@ -607,7 +672,7 @@ const SLIDES: SlideSpec[] = [
           </motion.div>
 
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               {!report.isDemo && (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.7 }}
@@ -617,7 +682,7 @@ const SLIDES: SlideSpec[] = [
                   <ArchitecturalAvatar
                     src={avatarSrc}
                     initials={report.user.username.slice(0, 2).toUpperCase()}
-                    size={46}
+                    size={36}
                     bg="#1E1E1E"
                     fg="#EAEAEA"
                     borderColor="rgba(30,30,30,0.28)"
@@ -630,10 +695,10 @@ const SLIDES: SlideSpec[] = [
                 transition={{ duration: 0.5, delay: 0.18, ease: EASE_OUT }}
                 style={{ minWidth: 0 }}
               >
-                <div style={{ fontSize: 22, fontWeight: 600, letterSpacing: '-0.03em' }}>
+                <div style={{ fontSize: 19, fontWeight: 600, letterSpacing: '-0.03em' }}>
                   {report.persona.title}
                 </div>
-                <div style={{ fontFamily: FONT_MONO, fontSize: 11, color: 'rgba(30,30,30,0.65)' }}>
+                <div style={{ fontFamily: FONT_MONO, fontSize: 10.5, color: 'rgba(30,30,30,0.65)' }}>
                   {report.modelShift
                     ? `${formatShortModel(report.modelShift.fromModel)} → ${formatShortModel(report.modelShift.toModel)}`
                     : `${report.totals.distinctModels} models · ${report.totals.distinctClients} clients`}
@@ -641,29 +706,38 @@ const SLIDES: SlideSpec[] = [
               </motion.div>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 20 }}>
-              {top5.map((m, idx) => (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 12 }}>
+              {top10.map((m, idx) => (
                 <motion.div
                   key={m.model}
-                  initial={{ opacity: 0, y: 8 }}
+                  initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4, delay: 0.28 + idx * 0.08, ease: EASE_OUT }}
-                  style={{ display: 'flex', flexDirection: 'column', gap: 3 }}
+                  transition={{ duration: 0.36, delay: 0.22 + idx * 0.055, ease: EASE_OUT }}
+                  style={{ display: 'flex', flexDirection: 'column', gap: 2 }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontFamily: FONT_MONO, fontSize: 11 }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      gap: 8,
+                      fontFamily: FONT_MONO,
+                      fontSize: 10.5,
+                      lineHeight: 1.15,
+                    }}
+                  >
                     <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {idx + 1}. {formatShortModel(m.model)}
                     </span>
                     <span style={{ flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}>
-                      <CountUp value={m.tokens} format={formatTokens} durationMs={950} delayMs={340 + idx * 90} /> (
+                      <CountUp value={m.tokens} format={formatTokens} durationMs={850} delayMs={260 + idx * 55} /> (
                       {m.share.toFixed(1)}%)
                     </span>
                   </div>
-                  <div style={{ height: 7, background: 'rgba(30,30,30,0.1)', overflow: 'hidden' }}>
+                  <div style={{ height: 5, background: 'rgba(30,30,30,0.1)', overflow: 'hidden' }}>
                     <motion.div
                       initial={{ scaleX: 0 }}
                       animate={{ scaleX: 1 }}
-                      transition={{ duration: 0.72, delay: 0.34 + idx * 0.09, ease: EASE_OUT }}
+                      transition={{ duration: 0.62, delay: 0.26 + idx * 0.055, ease: EASE_OUT }}
                       style={{
                         width: `${(m.share / maxS) * 100}%`,
                         height: '100%',
