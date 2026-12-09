@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Download } from 'lucide-react';
 import type { YearWallReport } from '../shared/schema';
 import {
   FONT_MONO,
@@ -706,7 +707,7 @@ const SLIDES: SlideSpec[] = [
               </motion.div>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 12 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginTop: 10 }}>
               {top10.map((m, idx) => (
                 <motion.div
                   key={m.model}
@@ -784,11 +785,39 @@ export function StoryPlayer({ report, onFinish }: StoryPlayerProps) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [exporting, setExporting] = useState(false);
+  const [exportProgress, setExportProgress] = useState(0);
+  const [exportNote, setExportNote] = useState<string | null>(null);
   const elapsedRef = useRef(0);
   const lastTickRef = useRef<number | null>(null);
   const dirRef = useRef(1);
 
   const current = SLIDES[index];
+
+  const handleExportVideo = useCallback(async () => {
+    if (exporting) return;
+    setPaused(true);
+    setExporting(true);
+    setExportProgress(0);
+    setExportNote(null);
+    try {
+      const { exportStoryVideo } = await import('../utils/storyVideoExport');
+      const result = await exportStoryVideo(report, setExportProgress);
+      const url = URL.createObjectURL(result.blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `token-wrapped-${report.isDemo ? 'demo' : report.user.username}-${report.year}-story.${result.ext}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      setExportNote(`${result.width}×${result.height} ${result.ext.toUpperCase()} downloaded`);
+    } catch (err) {
+      setExportNote(err instanceof Error ? err.message : 'Video export failed');
+    } finally {
+      setExporting(false);
+    }
+  }, [exporting, report]);
 
   const goNext = useCallback(() => {
     if (index + 1 >= SLIDES.length) {
@@ -850,7 +879,7 @@ export function StoryPlayer({ report, onFinish }: StoryPlayerProps) {
   }, [goNext, goPrev, onFinish]);
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'center' }}>
+    <div className="tw-story-wrap">
       <div
         onPointerDown={() => setPaused(true)}
         onPointerUp={() => setPaused(false)}
@@ -929,11 +958,11 @@ export function StoryPlayer({ report, onFinish }: StoryPlayerProps) {
         {/* Left/Right Click Navigation */}
         <div
           onClick={goPrev}
-          style={{ position: 'absolute', left: 0, top: 68, bottom: 0, width: '32%', zIndex: 6, cursor: 'pointer' }}
+          style={{ position: 'absolute', left: 0, top: 68, bottom: 36, width: '32%', zIndex: 6, cursor: 'pointer' }}
         />
         <div
           onClick={goNext}
-          style={{ position: 'absolute', right: 0, top: 68, bottom: 0, width: '68%', zIndex: 6, cursor: 'pointer' }}
+          style={{ position: 'absolute', right: 0, top: 68, bottom: 36, width: '68%', zIndex: 6, cursor: 'pointer' }}
         />
 
         <AnimatePresence mode="wait" custom={dirRef.current}>
@@ -950,6 +979,54 @@ export function StoryPlayer({ report, onFinish }: StoryPlayerProps) {
             {current.render(report)}
           </motion.div>
         </AnimatePresence>
+
+        {/* Persistent Curated Watermark Footer */}
+        <div
+          style={{
+            borderTop: `1px solid ${current.line}`,
+            paddingTop: 8,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 8,
+            fontFamily: FONT_MONO,
+            fontSize: 10.5,
+            opacity: 0.72,
+            position: 'relative',
+            zIndex: 4,
+            flexShrink: 0,
+          }}
+        >
+          <span style={{ whiteSpace: 'nowrap' }}>curated by token-wrapped.com</span>
+          <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {report.isDemo ? `${report.year} PREVIEW` : `@${report.user.username} · ${report.year}`}
+          </span>
+        </div>
+      </div>
+
+      {/* Story Export Bar */}
+      <div className="tw-story-actions">
+        <button
+          type="button"
+          className="tw-btn-primary"
+          disabled={exporting}
+          onClick={handleExportVideo}
+        >
+          <Download size={15} />
+          {exporting
+            ? `Rendering MP4 ${Math.round(exportProgress * 100)}%`
+            : 'Download MP4'}
+        </button>
+
+        <span
+          style={{
+            fontFamily: FONT_MONO,
+            fontSize: 11,
+            color: exportNote ? 'var(--teal)' : 'var(--muted)',
+          }}
+        >
+          {exportNote ?? 'Tap / ← → · Hold to pause'}
+        </span>
       </div>
     </div>
   );
