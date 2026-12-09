@@ -97,7 +97,7 @@ export function ReportWorkspace({
   refreshing = false,
 }: ReportWorkspaceProps) {
   const t = copy;
-  const [mode, setMode] = useState<WorkspaceMode>('wall');
+  const [mode, setMode] = useState<WorkspaceMode>('story');
   const [layoutId, setLayoutId] = useState<CardLayoutId>(() =>
     typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
       ? 'portrait'
@@ -292,38 +292,44 @@ export function ReportWorkspace({
           )}
         </div>
 
-        {/* Mode Segmented Control */}
-        <div className="tw-ws-modes" role="tablist" aria-label="View mode">
+        {/* Mode Controls: standalone borderless Story button + Year Wall / Full Telemetry switcher */}
+        <div className="tw-ws-mode-controls">
           <button
             type="button"
-            role="tab"
-            aria-pressed={mode === 'wall'}
-            className="essay-seg"
-            onClick={() => setMode('wall')}
-          >
-            <Layers size={12} className="tw-seg-icon" />
-            {t.modeWall}
-          </button>
-          <button
-            type="button"
-            role="tab"
             aria-pressed={mode === 'story'}
-            className="essay-seg"
+            className={`tw-story-text-btn${mode === 'story' ? ' is-active' : ''}`}
             onClick={() => setMode('story')}
           >
-            <Play size={12} className="tw-seg-icon" />
-            {t.modeStory}
+            <Play
+              size={12}
+              fill={mode === 'story' ? 'currentColor' : 'none'}
+              className="tw-story-text-icon"
+            />
+            <span>{t.modeStory}</span>
           </button>
-          <button
-            type="button"
-            role="tab"
-            aria-pressed={mode === 'telemetry'}
-            className="essay-seg"
-            onClick={() => setMode('telemetry')}
-          >
-            <BarChart3 size={12} className="tw-seg-icon" />
-            {t.modeTelemetry}
-          </button>
+
+          <div className="tw-ws-modes" role="tablist" aria-label="View mode">
+            <button
+              type="button"
+              role="tab"
+              aria-pressed={mode === 'wall'}
+              className="essay-seg"
+              onClick={() => setMode('wall')}
+            >
+              <Layers size={12} className="tw-seg-icon" />
+              {t.modeWall}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-pressed={mode === 'telemetry'}
+              className="essay-seg"
+              onClick={() => setMode('telemetry')}
+            >
+              <BarChart3 size={12} className="tw-seg-icon" />
+              {t.modeTelemetry}
+            </button>
+          </div>
         </div>
       </div>
 

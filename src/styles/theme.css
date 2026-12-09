@@ -563,6 +563,43 @@ select:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.tw-ws-mode-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.tw-story-text-btn {
+  background: transparent;
+  border: none;
+  padding: 6px 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.16s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tw-story-text-btn:hover {
+  color: var(--ink);
+}
+
+.tw-story-text-btn.is-active {
+  color: var(--teal);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1.5px;
+}
+
 .tw-ws-modes {
   display: inline-flex;
   align-items: center;
@@ -666,6 +703,7 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  overflow: hidden;
   transition: background-color 0.32s ease;
   user-select: none;
 }
@@ -766,10 +804,23 @@ select:focus-visible {
     justify-self: end;
   }
 
+  .tw-ws-mode-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .tw-story-text-btn {
+    font-size: 0.7rem;
+    gap: 4px;
+  }
+
   .tw-ws-modes {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex: 1;
+    width: auto;
     gap: 3px;
   }
 
@@ -880,7 +931,7 @@ select:focus-visible {
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 360px) {
   .tw-seg-icon {
     display: none;
   }

@@ -41,6 +41,7 @@ export function App() {
     };
   }, []);
   const [activeReport, setActiveReport] = useState<YearWallReport | null>(null);
+  const [reportKey, setReportKey] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [communityStats, setCommunityStats] = useState<CommunityWallStats | null>(null);
@@ -88,6 +89,9 @@ export function App() {
           throw new Error(payload?.error || `HTTP ${res.status}`);
         }
         setActiveReport(payload);
+        if (!refresh) {
+          setReportKey((k) => k + 1);
+        }
         if (pushUrl) {
           window.history.pushState(null, '', `/u/${source}/${encodeURIComponent(username)}`);
         }
@@ -111,6 +115,7 @@ export function App() {
       try {
         const report = await decodeLocalPayloadToken(hash);
         setActiveReport(report);
+        setReportKey((k) => k + 1);
         window.history.replaceState(null, '', '/');
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Unable to decode local report');
@@ -125,6 +130,7 @@ export function App() {
       if (await decodeHashIfPresent()) return;
       if (window.location.pathname === '/demo') {
         setActiveReport(demoReport);
+        setReportKey((k) => k + 1);
         return;
       }
       const route = parseRoutePath(window.location.pathname);
@@ -158,6 +164,7 @@ export function App() {
   const handleReportReady = (report: YearWallReport) => {
     setError(null);
     setActiveReport(report);
+    setReportKey((k) => k + 1);
     if (report.isDemo) {
       window.history.pushState(null, '', '/demo');
     } else if (report.source === 'tokens' || report.source === 'tokscale' || report.source === 'viberank') {
@@ -221,6 +228,7 @@ export function App() {
       <main className="sheet-main">
         {activeReport ? (
           <ReportWorkspace
+            key={reportKey}
             report={activeReport}
             onBackHome={handleBackHome}
             refreshing={loading}

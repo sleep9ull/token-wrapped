@@ -22,6 +22,58 @@ interface StoryPlayerProps {
   onFinish: () => void;
 }
 
+const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
+const SLIDE_VARIANTS = {
+  enter: (dir: number) => ({ opacity: 0, x: dir * 24 }),
+  center: { opacity: 1, x: 0 },
+  exit: (dir: number) => ({ opacity: 0, x: dir * -18 }),
+};
+
+function CountUp({
+  value,
+  format,
+  durationMs = 1100,
+  delayMs = 0,
+}: {
+  value: number;
+  format: (n: number) => string;
+  durationMs?: number;
+  delayMs?: number;
+}) {
+  const [display, setDisplay] = useState(() => format(0));
+  const formatRef = useRef(format);
+  formatRef.current = format;
+
+  useEffect(() => {
+    if (!Number.isFinite(value) || value <= 0) {
+      setDisplay(formatRef.current(value));
+      return;
+    }
+    let raf = 0;
+    const startAt = performance.now() + delayMs;
+    const tick = (now: number) => {
+      if (now < startAt) {
+        setDisplay(formatRef.current(0));
+        raf = requestAnimationFrame(tick);
+        return;
+      }
+      const raw = Math.min(1, (now - startAt) / durationMs);
+      const eased = 1 - Math.pow(1 - raw, 3.2);
+      setDisplay(formatRef.current(value * eased));
+      if (raw < 1) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        setDisplay(formatRef.current(value));
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, durationMs, delayMs]);
+
+  return <span style={{ fontVariantNumeric: 'tabular-nums' }}>{display}</span>;
+}
+
 interface SlideSpec {
   id: string;
   bg: string;
@@ -39,29 +91,95 @@ const SLIDES: SlideSpec[] = [
     fg: '#1E1E1E',
     accent: '#1A6B78',
     line: 'rgba(30,30,30,0.16)',
-    durationMs: 4200,
+    durationMs: 4600,
     render: (report) => (
       <div style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-        <div style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.12em', color: '#1A6B78' }}>
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: EASE_OUT }}
+          style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.12em', color: '#1A6B78' }}
+        >
           / 01 · {report.isDemo ? 'PREVIEW DEMO' : `${report.sourceLabel.toUpperCase()} EDITION`}
-        </div>
+        </motion.div>
+
         <div>
-          <div style={{ fontFamily: FONT_SANS, fontSize: 'clamp(4.5rem, 11vw, 7rem)', fontWeight: 500, letterSpacing: '-0.05em', lineHeight: 0.95 }}>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.84, y: 30 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.72, delay: 0.1, ease: EASE_OUT }}
+            style={{
+              fontFamily: FONT_SANS,
+              fontSize: 'clamp(4.5rem, 11vw, 7rem)',
+              fontWeight: 500,
+              letterSpacing: '-0.05em',
+              lineHeight: 0.95,
+              transformOrigin: 'left center',
+            }}
+          >
             {report.year}
-          </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: 0.65, delay: 0.28, ease: EASE_OUT }}
+            style={{
+              width: 84,
+              height: 3,
+              background: '#1A6B78',
+              marginTop: 12,
+              transformOrigin: 'left',
+            }}
+          />
+
           {!report.isDemo && (
-            <div style={{ fontFamily: FONT_SANS, fontSize: 'clamp(1.6rem, 4vw, 2.4rem)', fontWeight: 500, letterSpacing: '-0.03em', marginTop: 12 }}>
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.34, ease: EASE_OUT }}
+              style={{
+                fontFamily: FONT_SANS,
+                fontSize: 'clamp(1.6rem, 4vw, 2.4rem)',
+                fontWeight: 500,
+                letterSpacing: '-0.03em',
+                marginTop: 14,
+              }}
+            >
               @{report.user.username}
-            </div>
+            </motion.div>
           )}
-          <div style={{ fontSize: 16, color: 'rgba(30,30,30,0.68)', marginTop: 8 }}>
+
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.44, ease: EASE_OUT }}
+            style={{ fontSize: 16, color: 'rgba(30,30,30,0.68)', marginTop: 10 }}
+          >
             Your architectural year wall of AI tokens, streaks, and context efficiency.
-          </div>
+          </motion.div>
         </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'space-between', borderTop: '1px solid rgba(30,30,30,0.2)', paddingTop: 12, fontFamily: FONT_MONO, fontSize: 11 }}>
+
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.56, ease: EASE_OUT }}
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 6,
+            justifyContent: 'space-between',
+            borderTop: '1px solid rgba(30,30,30,0.2)',
+            paddingTop: 12,
+            fontFamily: FONT_MONO,
+            fontSize: 11,
+          }}
+        >
           <span>{report.firstActiveDate} → {report.lastActiveDate}</span>
-          <span>{formatInt(report.totals.activeDays)} ACTIVE DAYS</span>
-        </div>
+          <span>
+            <CountUp value={report.totals.activeDays} format={formatInt} durationMs={900} delayMs={520} /> ACTIVE DAYS
+          </span>
+        </motion.div>
       </div>
     ),
   },
@@ -71,32 +189,81 @@ const SLIDES: SlideSpec[] = [
     fg: '#111827',
     accent: '#00A7C7',
     line: '#DCE4EC',
-    durationMs: 5200,
+    durationMs: 5800,
     render: (report) => (
       <div style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-        <div style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.12em', color: '#5B6572' }}>
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: EASE_OUT }}
+          style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.12em', color: '#5B6572' }}
+        >
           / 02 · TOTAL VOLUME
-        </div>
+        </motion.div>
+
         <div>
-          <div style={{ fontSize: 18, color: '#5B6572' }}>
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.08, ease: EASE_OUT }}
+            style={{ fontSize: 18, color: '#5B6572' }}
+          >
             In {report.year}, you processed
-          </div>
-          <div style={{ fontFamily: FONT_SANS, fontSize: 'clamp(4rem, 10vw, 6.2rem)', fontWeight: 600, letterSpacing: '-0.05em', lineHeight: 0.95, color: '#111827', marginTop: 8 }}>
-            {formatTokens(report.totals.totalTokens)}
-          </div>
-          <div style={{ fontFamily: FONT_MONO, fontSize: 13, color: '#00A7C7', marginTop: 10 }}>
-            EST. VALUE {formatCostFull(report.totals.totalCost)} · ~{formatInt(report.scale.equivalentNovels)} NOVELS OF OUTPUT
-          </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.72, y: 22 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.16, ease: EASE_OUT }}
+            style={{
+              fontFamily: FONT_SANS,
+              fontSize: 'clamp(4rem, 10vw, 6.2rem)',
+              fontWeight: 600,
+              letterSpacing: '-0.05em',
+              lineHeight: 0.95,
+              color: '#111827',
+              marginTop: 8,
+              transformOrigin: 'left center',
+            }}
+          >
+            <CountUp value={report.totals.totalTokens} format={formatTokens} durationMs={1350} delayMs={160} />
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.42, ease: EASE_OUT }}
+            style={{ fontFamily: FONT_MONO, fontSize: 13, color: '#00A7C7', marginTop: 10 }}
+          >
+            EST. VALUE{' '}
+            <CountUp value={report.totals.totalCost} format={formatCostFull} durationMs={1200} delayMs={420} /> · ~
+            <CountUp value={report.scale.equivalentNovels} format={formatInt} durationMs={1200} delayMs={460} /> NOVELS OF OUTPUT
+          </motion.div>
         </div>
+
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-          <div style={{ padding: 12, border: '1px solid #DCE4EC', background: '#FFFFFF' }}>
+          <motion.div
+            initial={{ opacity: 0, y: 18, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.48, delay: 0.56, ease: EASE_OUT }}
+            style={{ padding: 12, border: '1px solid #DCE4EC', background: '#FFFFFF' }}
+          >
             <div style={{ fontFamily: FONT_MONO, fontSize: 10, color: '#5B6572' }}>DAILY AVERAGE</div>
-            <div style={{ fontSize: 22, fontWeight: 600, marginTop: 4 }}>{formatTokens(report.averages.tokensPerActiveDay)}</div>
-          </div>
-          <div style={{ padding: 12, border: '1px solid #DCE4EC', background: '#FFFFFF' }}>
+            <div style={{ fontSize: 22, fontWeight: 600, marginTop: 4 }}>
+              <CountUp value={report.averages.tokensPerActiveDay} format={formatTokens} durationMs={950} delayMs={620} />
+            </div>
+          </motion.div>
+          <motion.div
+            initial={{ opacity: 0, y: 18, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.48, delay: 0.68, ease: EASE_OUT }}
+            style={{ padding: 12, border: '1px solid #DCE4EC', background: '#FFFFFF' }}
+          >
             <div style={{ fontFamily: FONT_MONO, fontSize: 10, color: '#5B6572' }}>ACTIVE DAYS</div>
-            <div style={{ fontSize: 22, fontWeight: 600, marginTop: 4 }}>{formatInt(report.totals.activeDays)}</div>
-          </div>
+            <div style={{ fontSize: 22, fontWeight: 600, marginTop: 4 }}>
+              <CountUp value={report.totals.activeDays} format={formatInt} durationMs={950} delayMs={720} />
+            </div>
+          </motion.div>
         </div>
       </div>
     ),
@@ -107,39 +274,90 @@ const SLIDES: SlideSpec[] = [
     fg: '#EAEAEA',
     accent: '#C4E817',
     line: 'rgba(234,234,234,0.16)',
-    durationMs: 5200,
+    durationMs: 5800,
     render: (report) => (
       <div style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-        <div style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.12em', color: '#C4E817' }}>
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: EASE_OUT }}
+          style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.12em', color: '#C4E817' }}
+        >
           / 03 · CONSISTENCY
-        </div>
+        </motion.div>
+
         <div>
-          <div style={{ fontFamily: FONT_SANS, fontSize: 'clamp(4.5rem, 11vw, 7rem)', fontWeight: 600, letterSpacing: '-0.05em', lineHeight: 0.92, color: '#C4E817' }}>
-            {formatInt(report.longestStreak.days)}
-          </div>
-          <div style={{ fontSize: 28, fontWeight: 500, letterSpacing: '-0.025em', marginTop: 8 }}>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.68, y: 24 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.12, ease: EASE_OUT }}
+            style={{
+              fontFamily: FONT_SANS,
+              fontSize: 'clamp(4.5rem, 11vw, 7rem)',
+              fontWeight: 600,
+              letterSpacing: '-0.05em',
+              lineHeight: 0.92,
+              color: '#C4E817',
+              transformOrigin: 'left center',
+            }}
+          >
+            <CountUp value={report.longestStreak.days} format={formatInt} durationMs={1250} delayMs={140} />
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.28, ease: EASE_OUT }}
+            style={{ fontSize: 28, fontWeight: 500, letterSpacing: '-0.025em', marginTop: 8 }}
+          >
             consecutive active days
-          </div>
-          <div style={{ fontFamily: FONT_MONO, fontSize: 12, color: 'rgba(234,234,234,0.68)', marginTop: 10 }}>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.36, ease: EASE_OUT }}
+            style={{ fontFamily: FONT_MONO, fontSize: 12, color: 'rgba(234,234,234,0.68)', marginTop: 10 }}
+          >
             {formatDateShort(report.longestStreak.startDate)} → {formatDateShort(report.longestStreak.endDate)}
-          </div>
+          </motion.div>
+
           <div style={{ display: 'flex', gap: 5, marginTop: 22 }}>
             {Array.from({ length: 14 }, (_, i) => (
-              <div
+              <motion.div
                 key={i}
+                initial={{ scaleY: 0, opacity: 0.3 }}
+                animate={{ scaleY: 1, opacity: 1 }}
+                transition={{ duration: 0.35, delay: 0.42 + i * 0.045, ease: EASE_OUT }}
                 style={{
                   flex: 1,
                   height: 16,
+                  transformOrigin: 'bottom',
                   background: i >= 11 ? '#C4E817' : 'rgba(234,234,234,0.22)',
                 }}
               />
             ))}
           </div>
         </div>
-        <div style={{ borderTop: '1px solid rgba(234,234,234,0.16)', paddingTop: 12, fontFamily: FONT_MONO, fontSize: 11.5, display: 'flex', justifyContent: 'space-between' }}>
+
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.78, ease: EASE_OUT }}
+          style={{
+            borderTop: '1px solid rgba(234,234,234,0.16)',
+            paddingTop: 12,
+            fontFamily: FONT_MONO,
+            fontSize: 11.5,
+            display: 'flex',
+            justifyContent: 'space-between',
+          }}
+        >
           <span>7+ DAY STREAKS</span>
-          <span style={{ color: '#C4E817' }}>{report.streaksOverWeek}×</span>
-        </div>
+          <span style={{ color: '#C4E817' }}>
+            <CountUp value={report.streaksOverWeek} format={formatInt} durationMs={850} delayMs={800} />×
+          </span>
+        </motion.div>
       </div>
     ),
   },
@@ -149,58 +367,126 @@ const SLIDES: SlideSpec[] = [
     fg: '#1E1E1E',
     accent: '#1A6B78',
     line: 'rgba(30,30,30,0.16)',
-    durationMs: 5400,
+    durationMs: 6200,
     render: (report) => {
       const peakIdx = (report.peakMonth || 1) - 1;
       const maxMonth = Math.max(1, ...report.months.map((m) => m.tokens));
       const maxWk = Math.max(1, ...report.weekdays.map((w) => w.share));
       return (
         <div style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-          <div style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.12em', color: '#1A6B78' }}>
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: EASE_OUT }}
+            style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.12em', color: '#1A6B78' }}
+          >
             / 04 · MONTHLY & WEEKLY CADENCE
-          </div>
+          </motion.div>
+
           <div>
-            <div style={{ fontSize: 15, color: 'rgba(30,30,30,0.68)' }}>
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.08, ease: EASE_OUT }}
+              style={{ fontSize: 15, color: 'rgba(30,30,30,0.68)' }}
+            >
               Peak month {MONTH_NAMES[peakIdx]} · Peak weekday {WEEKDAY_NAMES[report.busiestWeekday]}s
-            </div>
-            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 5, height: 100, marginTop: 16, padding: '10px', border: '1px solid rgba(30,30,30,0.16)', background: '#F4F4F4' }}>
-              {report.months.map((m) => (
-                <div key={m.month} style={{ flex: 1, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center', gap: 4 }}>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.14, ease: EASE_OUT }}
+              style={{
+                display: 'flex',
+                alignItems: 'flex-end',
+                gap: 5,
+                height: 100,
+                marginTop: 16,
+                padding: '10px',
+                border: '1px solid rgba(30,30,30,0.16)',
+                background: '#F4F4F4',
+              }}
+            >
+              {report.months.map((m, idx) => {
+                const barHeight = m.tokens > 0 ? Math.max(4, (m.tokens / maxMonth) * 68) : 3;
+                return (
                   <div
+                    key={m.month}
                     style={{
-                      width: '100%',
-                      height: m.tokens > 0 ? Math.max(4, (m.tokens / maxMonth) * 68) : 3,
-                      background: m.month === report.peakMonth ? '#1A6B78' : 'rgba(30,30,30,0.32)',
+                      flex: 1,
+                      height: '100%',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'flex-end',
+                      alignItems: 'center',
+                      gap: 4,
                     }}
-                  />
-                  <span style={{ fontFamily: FONT_MONO, fontSize: 8.5 }}>{MONTH_SHORT[m.month - 1][0]}</span>
-                </div>
-              ))}
-            </div>
+                  >
+                    <motion.div
+                      initial={{ scaleY: 0 }}
+                      animate={{ scaleY: 1 }}
+                      transition={{ duration: 0.65, delay: 0.2 + idx * 0.045, ease: EASE_OUT }}
+                      style={{
+                        width: '100%',
+                        height: barHeight,
+                        transformOrigin: 'bottom',
+                        background: m.month === report.peakMonth ? '#1A6B78' : 'rgba(30,30,30,0.32)',
+                      }}
+                    />
+                    <span style={{ fontFamily: FONT_MONO, fontSize: 8.5 }}>{MONTH_SHORT[m.month - 1][0]}</span>
+                  </div>
+                );
+              })}
+            </motion.div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginTop: 14 }}>
-              {report.weekdays.map((w) => (
-                <div key={w.weekday} style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: FONT_MONO, fontSize: 10.5 }}>
+              {report.weekdays.map((w, idx) => (
+                <div
+                  key={w.weekday}
+                  style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: FONT_MONO, fontSize: 10.5 }}
+                >
                   <span style={{ width: 28 }}>{WEEKDAY_SHORT[w.weekday]}</span>
-                  <div style={{ flex: 1, height: 8, background: 'rgba(30,30,30,0.1)' }}>
-                    <div
+                  <div style={{ flex: 1, height: 8, background: 'rgba(30,30,30,0.1)', overflow: 'hidden' }}>
+                    <motion.div
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: 0.65, delay: 0.62 + idx * 0.055, ease: EASE_OUT }}
                       style={{
                         width: `${(w.share / maxWk) * 100}%`,
                         height: '100%',
+                        transformOrigin: 'left',
                         background: w.weekday === report.busiestWeekday ? '#1A6B78' : 'rgba(30,30,30,0.45)',
                       }}
                     />
                   </div>
-                  <span style={{ width: 38, textAlign: 'right' }}>{w.share.toFixed(0)}%</span>
+                  <span style={{ width: 38, textAlign: 'right' }}>
+                    <CountUp value={w.share} format={(n) => `${n.toFixed(0)}%`} durationMs={700} delayMs={620 + idx * 55} />
+                  </span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div style={{ padding: '10px 12px', background: '#1E1E1E', color: '#F4F4F4', fontFamily: FONT_MONO, fontSize: 11, display: 'flex', justifyContent: 'space-between' }}>
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.98, ease: EASE_OUT }}
+            style={{
+              padding: '10px 12px',
+              background: '#1E1E1E',
+              color: '#F4F4F4',
+              fontFamily: FONT_MONO,
+              fontSize: 11,
+              display: 'flex',
+              justifyContent: 'space-between',
+            }}
+          >
             <span>RECORD DAY: {report.busiestDay.date}</span>
-            <span style={{ color: '#C4E817' }}>{formatTokens(report.busiestDay.tokens)}</span>
-          </div>
+            <span style={{ color: '#C4E817' }}>
+              <CountUp value={report.busiestDay.tokens} format={formatTokens} durationMs={900} delayMs={1020} />
+            </span>
+          </motion.div>
         </div>
       );
     },
@@ -211,28 +497,92 @@ const SLIDES: SlideSpec[] = [
     fg: '#F4F4F4',
     accent: '#C4E817',
     line: 'rgba(244,244,244,0.22)',
-    durationMs: 5200,
-    render: (report) => (
-      <div style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-        <div style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.12em', color: '#C4E817' }}>
-          / 05 · PROMPT CACHE EFFICIENCY
-        </div>
-        <div>
-          <div style={{ fontSize: 16, opacity: 0.84 }}>
-            Prompt caching saved approximately
+    durationMs: 5800,
+    render: (report) => {
+      const hitPct = Math.max(0, Math.min(100, report.cache.cacheHitRate));
+      return (
+        <div style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: EASE_OUT }}
+            style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.12em', color: '#C4E817' }}
+          >
+            / 05 · PROMPT CACHE EFFICIENCY
+          </motion.div>
+
+          <div>
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.08, ease: EASE_OUT }}
+              style={{ fontSize: 16, opacity: 0.84 }}
+            >
+              Prompt caching saved approximately
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.76, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.68, delay: 0.16, ease: EASE_OUT }}
+              style={{
+                fontFamily: FONT_SANS,
+                fontSize: 'clamp(3.6rem, 9vw, 5.4rem)',
+                fontWeight: 600,
+                letterSpacing: '-0.045em',
+                color: '#C4E817',
+                marginTop: 8,
+                transformOrigin: 'left center',
+              }}
+            >
+              <CountUp
+                value={report.cache.estimatedSavingsUsd}
+                format={(n) => `~${formatCostFull(n)}`}
+                durationMs={1300}
+                delayMs={180}
+              />
+            </motion.div>
+
+            {/* Animated Cache Hit Gauge */}
+            <div style={{ marginTop: 18 }}>
+              <div style={{ height: 10, background: 'rgba(244,244,244,0.18)', overflow: 'hidden' }}>
+                <motion.div
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: hitPct / 100 }}
+                  transition={{ duration: 1.05, delay: 0.36, ease: EASE_OUT }}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    background: '#C4E817',
+                    transformOrigin: 'left',
+                  }}
+                />
+              </div>
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: 0.46, ease: EASE_OUT }}
+                style={{ fontFamily: FONT_MONO, fontSize: 13, marginTop: 10 }}
+              >
+                <CountUp value={report.cache.cacheHitRate} format={(n) => `${n.toFixed(1)}%`} durationMs={1050} delayMs={380} />{' '}
+                HIT RATE ·{' '}
+                <CountUp value={report.cache.reuseMultiplier} format={(n) => `${n.toFixed(1)}×`} durationMs={1050} delayMs={420} />{' '}
+                CONTEXT REUSE
+              </motion.div>
+            </div>
           </div>
-          <div style={{ fontFamily: FONT_SANS, fontSize: 'clamp(3.6rem, 9vw, 5.4rem)', fontWeight: 600, letterSpacing: '-0.045em', color: '#C4E817', marginTop: 8 }}>
-            ~{formatCostFull(report.cache.estimatedSavingsUsd)}
-          </div>
-          <div style={{ fontFamily: FONT_MONO, fontSize: 13, marginTop: 10 }}>
-            {report.cache.cacheHitRate.toFixed(1)}% HIT RATE · {report.cache.reuseMultiplier.toFixed(1)}× CONTEXT REUSE
-          </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.72, ease: EASE_OUT }}
+            style={{ borderTop: '1px solid rgba(244,244,244,0.25)', paddingTop: 12, fontFamily: FONT_MONO, fontSize: 11.5 }}
+          >
+            <CountUp value={report.cache.cacheReadTokens} format={formatTokens} durationMs={1100} delayMs={720} /> CACHED TOKENS READ
+          </motion.div>
         </div>
-        <div style={{ borderTop: '1px solid rgba(244,244,244,0.25)', paddingTop: 12, fontFamily: FONT_MONO, fontSize: 11.5 }}>
-          {formatTokens(report.cache.cacheReadTokens)} CACHED TOKENS READ
-        </div>
-      </div>
-    ),
+      );
+    },
   },
   {
     id: 'stack',
@@ -240,29 +590,46 @@ const SLIDES: SlideSpec[] = [
     fg: '#1E1E1E',
     accent: '#1A6B78',
     line: 'rgba(30,30,30,0.16)',
-    durationMs: 5600,
+    durationMs: 6400,
     render: (report) => {
       const top5 = report.models.slice(0, 5);
       const maxS = top5[0]?.share || 1;
       const avatarSrc = resolveSafeAvatarSrc(report.user.avatarUrl, report.source, report.user.username);
       return (
         <div style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-          <div style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.12em', color: '#1A6B78' }}>
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: EASE_OUT }}
+            style={{ fontFamily: FONT_MONO, fontSize: 11, letterSpacing: '0.12em', color: '#1A6B78' }}
+          >
             / 06 · STACK & ARCHETYPE
-          </div>
+          </motion.div>
+
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               {!report.isDemo && (
-                <ArchitecturalAvatar
-                  src={avatarSrc}
-                  initials={report.user.username.slice(0, 2).toUpperCase()}
-                  size={46}
-                  bg="#1E1E1E"
-                  fg="#EAEAEA"
-                  borderColor="rgba(30,30,30,0.28)"
-                />
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.7 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.5, delay: 0.12, ease: EASE_OUT }}
+                >
+                  <ArchitecturalAvatar
+                    src={avatarSrc}
+                    initials={report.user.username.slice(0, 2).toUpperCase()}
+                    size={46}
+                    bg="#1E1E1E"
+                    fg="#EAEAEA"
+                    borderColor="rgba(30,30,30,0.28)"
+                  />
+                </motion.div>
               )}
-              <div style={{ minWidth: 0 }}>
+              <motion.div
+                initial={{ opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.5, delay: 0.18, ease: EASE_OUT }}
+                style={{ minWidth: 0 }}
+              >
                 <div style={{ fontSize: 22, fontWeight: 600, letterSpacing: '-0.03em' }}>
                   {report.persona.title}
                 </div>
@@ -271,30 +638,68 @@ const SLIDES: SlideSpec[] = [
                     ? `${formatShortModel(report.modelShift.fromModel)} → ${formatShortModel(report.modelShift.toModel)}`
                     : `${report.totals.distinctModels} models · ${report.totals.distinctClients} clients`}
                 </div>
-              </div>
+              </motion.div>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 20 }}>
               {top5.map((m, idx) => (
-                <div key={m.model} style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                <motion.div
+                  key={m.model}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: 0.28 + idx * 0.08, ease: EASE_OUT }}
+                  style={{ display: 'flex', flexDirection: 'column', gap: 3 }}
+                >
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontFamily: FONT_MONO, fontSize: 11 }}>
                     <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {idx + 1}. {formatShortModel(m.model)}
                     </span>
-                    <span style={{ flexShrink: 0 }}>{formatTokens(m.tokens)} ({m.share.toFixed(1)}%)</span>
+                    <span style={{ flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}>
+                      <CountUp value={m.tokens} format={formatTokens} durationMs={950} delayMs={340 + idx * 90} /> (
+                      {m.share.toFixed(1)}%)
+                    </span>
                   </div>
-                  <div style={{ height: 7, background: 'rgba(30,30,30,0.1)' }}>
-                    <div style={{ width: `${(m.share / maxS) * 100}%`, height: '100%', background: idx === 0 ? '#1A6B78' : '#1E1E1E' }} />
+                  <div style={{ height: 7, background: 'rgba(30,30,30,0.1)', overflow: 'hidden' }}>
+                    <motion.div
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: 0.72, delay: 0.34 + idx * 0.09, ease: EASE_OUT }}
+                      style={{
+                        width: `${(m.share / maxS) * 100}%`,
+                        height: '100%',
+                        transformOrigin: 'left',
+                        background: idx === 0 ? '#1A6B78' : '#1E1E1E',
+                      }}
+                    />
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
 
-          <div style={{ padding: '10px 12px', background: '#C4E817', color: '#1E1E1E', fontFamily: FONT_MONO, fontSize: 11, fontWeight: 600, display: 'flex', justifyContent: 'space-between' }}>
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.86, ease: EASE_OUT }}
+            style={{
+              padding: '10px 12px',
+              background: '#C4E817',
+              color: '#1E1E1E',
+              fontFamily: FONT_MONO,
+              fontSize: 11,
+              fontWeight: 600,
+              display: 'flex',
+              justifyContent: 'space-between',
+            }}
+          >
             <span>READY FOR YOUR YEAR WALL</span>
-            <span>OPEN WALL →</span>
-          </div>
+            <motion.span
+              animate={{ x: [0, 4, 0] }}
+              transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut', delay: 1.2 }}
+            >
+              OPEN WALL →
+            </motion.span>
+          </motion.div>
         </div>
       );
     },
@@ -307,6 +712,7 @@ export function StoryPlayer({ report, onFinish }: StoryPlayerProps) {
   const [progress, setProgress] = useState(0);
   const elapsedRef = useRef(0);
   const lastTickRef = useRef<number | null>(null);
+  const dirRef = useRef(1);
 
   const current = SLIDES[index];
 
@@ -314,6 +720,7 @@ export function StoryPlayer({ report, onFinish }: StoryPlayerProps) {
     if (index + 1 >= SLIDES.length) {
       onFinish();
     } else {
+      dirRef.current = 1;
       elapsedRef.current = 0;
       setProgress(0);
       setIndex((i) => i + 1);
@@ -321,6 +728,7 @@ export function StoryPlayer({ report, onFinish }: StoryPlayerProps) {
   }, [index, onFinish]);
 
   const goPrev = useCallback(() => {
+    dirRef.current = -1;
     elapsedRef.current = 0;
     setProgress(0);
     setIndex((i) => Math.max(0, i - 1));
@@ -380,6 +788,18 @@ export function StoryPlayer({ report, onFinish }: StoryPlayerProps) {
           border: `1px solid ${current.line}`,
         }}
       >
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            pointerEvents: 'none',
+            backgroundImage: `linear-gradient(${current.line} 1px, transparent 1px), linear-gradient(90deg, ${current.line} 1px, transparent 1px)`,
+            backgroundSize: '28px 28px',
+            opacity: 0.22,
+            zIndex: 1,
+          }}
+        />
         <FrameCrosshairs color={current.accent} />
 
         {/* Segmented Progress Bar */}
@@ -442,13 +862,15 @@ export function StoryPlayer({ report, onFinish }: StoryPlayerProps) {
           style={{ position: 'absolute', right: 0, top: 68, bottom: 0, width: '68%', zIndex: 6, cursor: 'pointer' }}
         />
 
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" custom={dirRef.current}>
           <motion.div
             key={current.id}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.22 }}
+            custom={dirRef.current}
+            variants={SLIDE_VARIANTS}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{ duration: 0.28, ease: EASE_OUT }}
             style={{ flex: 1, minHeight: 0, position: 'relative', zIndex: 4 }}
           >
             {current.render(report)}
