@@ -307,13 +307,13 @@ export function ReportWorkspace({
           {isRemote && onRefreshRemote && (
             <button
               type="button"
-              className="essay-control essay-control-btn tw-ws-refresh-btn"
+              className="tw-ws-refresh-btn"
               onClick={onRefreshRemote}
               disabled={refreshing}
               title="Refresh live data"
             >
               <RefreshCw size={12} />
-              <span style={{ marginLeft: 5 }}>{refreshing ? '...' : 'Refresh'}</span>
+              <span>{refreshing ? '...' : 'Refresh'}</span>
             </button>
           )}
         </div>

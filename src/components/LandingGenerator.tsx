@@ -88,7 +88,7 @@ export function LandingGenerator({
         </p>
 
         <div className="tw-hero-row">
-          <img src="/favicon.svg" alt="" className="tw-hero-icon" />
+          <img src="/favicon.svg?v=2" alt="" className="tw-hero-icon" />
           <span aria-hidden="true" className="tw-hero-divider" />
           <h1 className="tw-hero-title">
             <span className="tw-hero-line">Your AI year,</span>
