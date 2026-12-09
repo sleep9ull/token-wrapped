@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import demoRaw from './data/demo-sleep9ull.json';
 import { copy } from './i18n';
 import { decodeLocalPayloadToken, isLikelyGithubHandle } from './shared/localPayload';
@@ -28,6 +28,37 @@ function parseRoutePath(pathname: string): {
   return null;
 }
 
+const LOCAL_ANON_ID_KEY = 'tw_local_client_id';
+
+function getOrCreateLocalAnonId(): string {
+  try {
+    const existing = window.localStorage.getItem(LOCAL_ANON_ID_KEY);
+    if (
+      existing &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(existing)
+    ) {
+      return existing;
+    }
+    const next =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : (() => {
+            const bytes = new Uint8Array(16);
+            crypto.getRandomValues(bytes);
+            bytes[6] = (bytes[6] & 0x0f) | 0x40;
+            bytes[8] = (bytes[8] & 0x3f) | 0x80;
+            const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+            return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+          })();
+    window.localStorage.setItem(LOCAL_ANON_ID_KEY, next);
+    return next;
+  } catch {
+    return typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : '00000000-0000-4000-8000-000000000000';
+  }
+}
+
 export function App() {
   const demoReport = useMemo<YearWallReport>(() => {
     const normalized = normalizeTokensWrappedPayload(demoRaw);
@@ -49,6 +80,7 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [communityStats, setCommunityStats] = useState<CommunityWallStats | null>(null);
   const [communityLoading, setCommunityLoading] = useState(true);
+  const recordedLocalHashesRef = useRef<Set<string>>(new Set());
 
   const t = copy;
 
@@ -120,6 +152,19 @@ export function App() {
         setActiveReport(report);
         setReportKey((k) => k + 1);
         window.history.replaceState(null, '', '/');
+        if (!recordedLocalHashesRef.current.has(hash)) {
+          recordedLocalHashesRef.current.add(hash);
+          void fetch('/api/local-hit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ clientId: getOrCreateLocalAnonId() }),
+            keepalive: true,
+          })
+            .then(() => fetchCommunityStats(true))
+            .catch(() => {
+              // Non-blocking anonymous wrap counter
+            });
+        }
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Unable to decode local report');
         setActiveReport(null);

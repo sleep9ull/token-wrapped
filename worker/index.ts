@@ -42,6 +42,8 @@ app.use('*', async (c, next) => {
 });
 
 const VALID_USERNAME = /^[a-zA-Z0-9._-]{1,64}$/;
+const VALID_LOCAL_CLIENT_ID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ALLOWED_AVATAR_HOSTS = new Set([
   'avatars.githubusercontent.com',
   'github.com',
@@ -64,6 +66,10 @@ type ReqCountRow = {
 type SourceCountRow = {
   source: string;
   cnt: number;
+};
+
+type LocalCountRow = {
+  localUsers: number;
 };
 
 type RecentUserRow = {
@@ -102,6 +108,12 @@ export class WallDirectory extends DurableObject<Env> {
           total_requests INTEGER NOT NULL DEFAULT 0
         );
         INSERT OR IGNORE INTO global_stats (id, total_requests) VALUES (1, 0);
+        CREATE TABLE IF NOT EXISTS local_anon_users (
+          id_hash TEXT PRIMARY KEY,
+          request_count INTEGER NOT NULL DEFAULT 1,
+          first_wrapped_at INTEGER NOT NULL,
+          last_wrapped_at INTEGER NOT NULL
+        );
       `);
     });
   }
@@ -150,6 +162,24 @@ export class WallDirectory extends DurableObject<Env> {
     );
   }
 
+  async recordLocalWrap(idHash: string): Promise<void> {
+    const now = Date.now();
+    this.ctx.storage.sql.exec(
+      `INSERT INTO global_stats (id, total_requests) VALUES (1, 1)
+       ON CONFLICT(id) DO UPDATE SET total_requests = total_requests + 1`
+    );
+    this.ctx.storage.sql.exec(
+      `INSERT INTO local_anon_users (id_hash, request_count, first_wrapped_at, last_wrapped_at)
+       VALUES (?, 1, ?, ?)
+       ON CONFLICT(id_hash) DO UPDATE SET
+         request_count = local_anon_users.request_count + 1,
+         last_wrapped_at = excluded.last_wrapped_at`,
+      idHash,
+      now,
+      now
+    );
+  }
+
   async getSummary(limit = 30): Promise<CommunityWallStats> {
     const safeLimit = Math.min(60, Math.max(1, Math.floor(limit)));
     const aggRows = this.ctx.storage.sql
@@ -173,6 +203,14 @@ export class WallDirectory extends DurableObject<Env> {
     const bySource: Record<string, number> = {};
     for (const r of srcRows) {
       bySource[r.source] = Number(r.cnt);
+    }
+
+    const localRows = this.ctx.storage.sql
+      .exec<LocalCountRow>(`SELECT COUNT(*) AS localUsers FROM local_anon_users`)
+      .toArray();
+    const localUsers = Number(localRows[0]?.localUsers ?? 0);
+    if (localUsers > 0) {
+      bySource['local'] = localUsers;
     }
 
     const recentRows = this.ctx.storage.sql
@@ -202,7 +240,7 @@ export class WallDirectory extends DurableObject<Env> {
     }));
 
     return {
-      totalUsers: Number(agg.totalUsers ?? 0),
+      totalUsers: Number(agg.totalUsers ?? 0) + localUsers,
       totalRequests,
       totalTokens: Number(agg.totalTokens ?? 0),
       totalCost: Number(agg.totalCost ?? 0),
@@ -213,6 +251,7 @@ export class WallDirectory extends DurableObject<Env> {
 
   async resetAll(): Promise<void> {
     this.ctx.storage.sql.exec(`DELETE FROM wrapped_users`);
+    this.ctx.storage.sql.exec(`DELETE FROM local_anon_users`);
     this.ctx.storage.sql.exec(`UPDATE global_stats SET total_requests = 0 WHERE id = 1`);
   }
 }
@@ -496,6 +535,11 @@ async function tokensMatch(expected: string, provided: string): Promise<boolean>
   return diff === 0;
 }
 
+async function sha256Hex(raw: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 const EMPTY_COMMUNITY_STATS: CommunityWallStats = {
   totalUsers: 0,
   totalRequests: 0,
@@ -552,6 +596,47 @@ app.get('/api/community', async (c) => {
       })
     );
     return c.json(EMPTY_COMMUNITY_STATS, 200, { 'Cache-Control': 'no-store' });
+  }
+});
+
+app.post('/api/local-hit', async (c) => {
+  let body: { clientId?: unknown } | null = null;
+  try {
+    body = (await c.req.json()) as { clientId?: unknown };
+  } catch {
+    body = null;
+  }
+  const clientId = typeof body?.clientId === 'string' ? body.clientId.trim() : '';
+  if (!VALID_LOCAL_CLIENT_ID.test(clientId)) {
+    return c.json({ error: 'Invalid clientId' }, 400, { 'Cache-Control': 'no-store' });
+  }
+
+  if (!c.env?.WALL_DIRECTORY) {
+    return c.json({ ok: false }, 200, { 'Cache-Control': 'no-store' });
+  }
+
+  try {
+    const idHash = await sha256Hex(`local:${clientId.toLowerCase()}`);
+    const stub = c.env.WALL_DIRECTORY.getByName('global');
+    await stub.recordLocalWrap(idHash);
+
+    const edgeCache =
+      typeof caches !== 'undefined' && 'default' in caches
+        ? (caches as unknown as { default: Cache }).default
+        : null;
+    if (edgeCache) {
+      await edgeCache.delete(new Request('https://cache.token-wrapped.internal/v1/community?limit=30'));
+    }
+
+    return c.json({ ok: true }, 200, { 'Cache-Control': 'no-store' });
+  } catch (err) {
+    console.log(
+      JSON.stringify({
+        event: 'local_hit_error',
+        error: err instanceof Error ? err.message : 'Unable to record local hit',
+      })
+    );
+    return c.json({ ok: false }, 500, { 'Cache-Control': 'no-store' });
   }
 });
 

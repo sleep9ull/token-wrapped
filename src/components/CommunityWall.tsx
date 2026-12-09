@@ -8,10 +8,11 @@ interface CommunityWallProps {
   onSelectUser: (source: 'tokens' | 'tokscale' | 'viberank', username: string, year: number) => void;
 }
 
-const SOURCE_LABELS: Record<'tokens' | 'tokscale' | 'viberank', string> = {
+const SOURCE_LABELS: Record<'tokens' | 'tokscale' | 'viberank' | 'local', string> = {
   tokens: 'tokens.ci',
   tokscale: 'tokscale.ai',
   viberank: 'viberank.app',
+  local: 'local',
 };
 
 const INITIAL_PALETTE = ['#1A6B78', '#334155', '#3F6212', '#0F766E', '#374151', '#4338CA'];
@@ -162,7 +163,7 @@ export function CommunityWall({ stats, loading = false, onSelectUser }: Communit
     return { rowA: finalA, rowB: finalB };
   }, [recent, useMarquee]);
 
-  const sourceEntries = (['tokens', 'tokscale', 'viberank'] as const)
+  const sourceEntries = (['tokens', 'tokscale', 'viberank', 'local'] as const)
     .map((key) => ({ key, label: SOURCE_LABELS[key], count: stats?.bySource?.[key] ?? 0 }))
     .filter((entry) => entry.count > 0);
 
@@ -259,19 +260,21 @@ export function CommunityWall({ stats, loading = false, onSelectUser }: Communit
             >
               {formatInt(stats.totalRequests)} REQUESTS
             </span>
-            <span
-              style={{
-                fontFamily: FONT_MONO,
-                fontSize: 11,
-                letterSpacing: '0.06em',
-                padding: '4px 10px',
-                background: 'rgba(255, 255, 255, 0.06)',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                color: '#F4F4F4',
-              }}
-            >
-              {formatTokens(stats.totalTokens)} TOKENS WRAPPED
-            </span>
+            {stats.totalTokens > 0 && (
+              <span
+                style={{
+                  fontFamily: FONT_MONO,
+                  fontSize: 11,
+                  letterSpacing: '0.06em',
+                  padding: '4px 10px',
+                  background: 'rgba(255, 255, 255, 0.06)',
+                  border: '1px solid rgba(255, 255, 255, 0.12)',
+                  color: '#F4F4F4',
+                }}
+              >
+                {formatTokens(stats.totalTokens)} TOKENS WRAPPED
+              </span>
+            )}
             {stats.totalCost > 0 && (
               <span
                 style={{

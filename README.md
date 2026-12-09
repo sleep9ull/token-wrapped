@@ -37,7 +37,7 @@ Optional flags:
 - `--year <year>` — Target calendar year (`2026` default)
 - `--url <origin>` — Target web app URL (`https://token-wrapped.com` default)
 
-`token-wrapped-cli` reads local token counters from `~/.claude/`, `~/.codex/`, `~/.pi/`, `~/.local/share/opencode/`, and `~/.gemini/`, compresses only aggregated usage stats into a `#local=tw1...` URL fragment, and opens your browser directly. Everything in the URL fragment stays strictly client-side and is never transmitted to any server.
+`token-wrapped-cli` reads local token counters from `~/.claude/`, `~/.codex/`, `~/.pi/`, `~/.local/share/opencode/`, and `~/.gemini/`, compresses only aggregated usage stats into a `#local=tw1...` URL fragment, and opens your browser directly. Everything in the URL fragment stays strictly client-side and is never transmitted to any server; opening a local report sends only a zero-PII anonymous counter ping (`POST /api/local-hit` with a hashed random browser UUID — no handle, logs, or token stats) to update the aggregate `SO FAR` counter without listing the user on the public wall.
 
 ---
 

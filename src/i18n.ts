@@ -15,7 +15,7 @@ export const copy = {
   quickSamples: 'Live example:',
   localPanelTitle: '100% local · Logs stay on your machine',
   localPanelSub:
-    'Run the CLI on desktop to scan local coding agent logs and open your Year Wall directly via URL #hash — nothing is uploaded.',
+    'Run the CLI on desktop to scan local logs via URL #hash — your logs, handle, and usage stats never leave your browser (only an anonymous wrap count is tallied).',
   modeWall: 'Year Wall',
   modeStory: 'Story Mode',
   modeTelemetry: 'Full Telemetry',
