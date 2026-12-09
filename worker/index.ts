@@ -443,7 +443,7 @@ app.get('/sitemap.xml', async (c) => {
       const seen = new Set<string>();
       for (const u of summary.recent) {
         if (!VALID_USERNAME.test(u.username)) continue;
-        const loc = `${origin}/u/${u.source}/${encodeURIComponent(u.username)}`;
+        const loc = `${origin}/u/${u.source}/${encodeURIComponent(u.username)}/${u.year || 2026}`;
         if (seen.has(loc)) continue;
         seen.add(loc);
         const lastmod =
@@ -921,10 +921,17 @@ app.get('/api/card.png', async (c) => {
   }
 });
 
+function parseRouteYear(raw: string | undefined): number {
+  const parsed = raw ? Number.parseInt(raw, 10) : NaN;
+  if (!Number.isFinite(parsed)) return 2026;
+  return Math.min(2030, Math.max(2024, parsed));
+}
+
 async function serveDynamicOgSpa(
   c: { req: { raw: Request; url: string }; env: Env },
   source: DataSourceId,
-  username: string
+  username: string,
+  year = 2026
 ) {
   const assetUrl = new URL('/index.html', c.req.url);
   if (!c.env?.ASSETS) {
@@ -940,32 +947,27 @@ async function serveDynamicOgSpa(
   const assetOrigin = isLocal ? reqUrl.origin : 'https://token-wrapped.com';
   const rawTheme = reqUrl.searchParams.get('theme') ?? undefined;
   const theme = parseCardTheme(rawTheme);
-  const rawVer = reqUrl.searchParams.get('v');
-  const safeVer = sanitizeCardVersion(rawVer);
   const themeSuffix = theme !== 'sheet' ? `&theme=${theme}` : '';
 
-  const pageTitle = `@${username}'s 2026 AI Token Year Wall — Token Wrapped`;
-  const ogTitle = `@${username}'s 2026 AI Token Year Wall`;
-  const desc = `Every prompt, model, and coding streak from 2026 — @${username}'s architectural AI Token Year Wall.`;
+  const pageTitle = `@${username}'s ${year} AI Token Year Wall — Token Wrapped`;
+  const ogTitle = `@${username}'s ${year} AI Token Year Wall`;
+  const desc = `Every prompt, model, and coding streak from ${year} — @${username}'s architectural AI Token Year Wall.`;
 
   const ogImg = `${assetOrigin}/api/card.png?source=${source}&username=${encodeURIComponent(
     username
-  )}&year=2026${themeSuffix}&v=${encodeURIComponent(safeVer)}`;
-  const canonicalUrl = `${assetOrigin}/u/${source}/${encodeURIComponent(username)}`;
-  const ogParams = new URLSearchParams();
-  if (theme !== 'sheet') ogParams.set('theme', theme);
-  if (rawVer && rawVer.trim() === safeVer) ogParams.set('v', safeVer);
-  const ogPageUrl = ogParams.toString() ? `${canonicalUrl}?${ogParams.toString()}` : canonicalUrl;
+  )}&year=${year}${themeSuffix}&v=3`;
+  const canonicalUrl = `${assetOrigin}/u/${source}/${encodeURIComponent(username)}/${year}`;
+  const ogPageUrl = theme !== 'sheet' ? `${canonicalUrl}?theme=${theme}` : canonicalUrl;
   const altText = ogTitle;
   const safeSource = escapeXml(source);
   const safeImg = escapeXml(ogImg);
   const fallbackHtml = [
     '<div style="max-width:760px;margin:48px auto;padding:0 20px;font-family:system-ui,-apple-system,sans-serif;color:#1E1E1E;line-height:1.6;">',
-    `<p style="font-family:ui-monospace,monospace;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:#6E6D6A;">/ 2026 AI TOKEN YEAR WALL · ${safeSource}</p>`,
+    `<p style="font-family:ui-monospace,monospace;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:#6E6D6A;">/ ${year} AI TOKEN YEAR WALL · ${safeSource}</p>`,
     `<h1>${escapeXml(ogTitle)}</h1>`,
     `<p>${escapeXml(desc)}</p>`,
     `<p><img src="${safeImg}" alt="${escapeXml(altText)}" style="max-width:100%;height:auto;border:1px solid #C8C7C3;" /></p>`,
-    `<p><a href="${assetOrigin}/">Generate your own 2026 AI Token Year Wall</a> · <a href="${assetOrigin}/llms.txt">Agent Documentation</a></p>`,
+    `<p><a href="${assetOrigin}/">Generate your own ${year} AI Token Year Wall</a> · <a href="${assetOrigin}/llms.txt">Agent Documentation</a></p>`,
     '</div>',
   ].join('');
 
@@ -1132,15 +1134,22 @@ app.get('/demo', async (c) => {
   });
 });
 
+app.get('/u/:source/:username/:year', async (c) => {
+  const source = parseSource(c.req.param('source'));
+  const username = c.req.param('username').trim().replace(/^@/, '');
+  const year = parseRouteYear(c.req.param('year'));
+  return serveDynamicOgSpa(c, source, username, year);
+});
+
 app.get('/u/:source/:username', async (c) => {
   const source = parseSource(c.req.param('source'));
   const username = c.req.param('username').trim().replace(/^@/, '');
-  return serveDynamicOgSpa(c, source, username);
+  return serveDynamicOgSpa(c, source, username, 2026);
 });
 
 app.get('/u/:username', async (c) => {
   const username = c.req.param('username').trim().replace(/^@/, '');
-  return serveDynamicOgSpa(c, 'tokens', username);
+  return serveDynamicOgSpa(c, 'tokens', username, 2026);
 });
 
 app.all('*', (c) => {

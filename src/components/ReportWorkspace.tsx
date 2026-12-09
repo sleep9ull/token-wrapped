@@ -44,22 +44,6 @@ function resolveInitialTheme(): WallThemeId {
   return 'sheet';
 }
 
-const CARD_OG_VERSION = '3';
-
-function buildShareSnapshotVersion(report: YearWallReport): string {
-  const datePart = (report.asOfDate || report.lastActiveDate || String(report.year))
-    .replace(/[^0-9]/g, '')
-    .slice(-6);
-  const sig = Math.abs(
-    Math.round(report.totals.totalTokens / 1e6) * 31 +
-      report.longestStreak.days * 17 +
-      Math.round(report.totals.totalCost)
-  )
-    .toString(36)
-    .slice(0, 5);
-  return `${CARD_OG_VERSION}.${datePart}${sig ? `-${sig}` : ''}`;
-}
-
 function buildShareCopy(
   dest: ShareDestinationId,
   report: YearWallReport,
@@ -177,22 +161,14 @@ export function ReportWorkspace({
     (report.source === 'tokens' || report.source === 'tokscale' || report.source === 'viberank');
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://token-wrapped.com';
   const themeQuery = activeTheme.id !== 'sheet' ? `?theme=${activeTheme.id}` : '';
-  const canonicalShareUrl = isRemote
-    ? `${origin}/u/${report.source}/${encodeURIComponent(report.user.username)}${themeQuery}`
-    : origin;
-  const shareParams = new URLSearchParams();
-  if (activeTheme.id !== 'sheet') {
-    shareParams.set('theme', activeTheme.id);
-  }
-  shareParams.set('v', buildShareSnapshotVersion(report));
   const shareUrl = isRemote
-    ? `${origin}/u/${report.source}/${encodeURIComponent(report.user.username)}?${shareParams.toString()}`
+    ? `${origin}/u/${report.source}/${encodeURIComponent(report.user.username)}/${report.year}${themeQuery}`
     : origin;
   const svgUrl = `${origin}/api/card.svg?source=${report.source}&username=${encodeURIComponent(
     report.user.username
   )}&year=${report.year}&theme=${activeTheme.id}`;
-  const mdSnippet = `[![@${report.user.username} ${report.year} Token Year Wall](${svgUrl})](${canonicalShareUrl})`;
-  const htmlSnippet = `<a href="${canonicalShareUrl}"><img alt="@${report.user.username} ${report.year} Token Year Wall" src="${svgUrl}" /></a>`;
+  const mdSnippet = `[![@${report.user.username} ${report.year} Token Year Wall](${svgUrl})](${shareUrl})`;
+  const htmlSnippet = `<a href="${shareUrl}"><img alt="@${report.user.username} ${report.year} Token Year Wall" src="${svgUrl}" /></a>`;
 
   const flashToast = (msg: string) => {
     setToast(msg);

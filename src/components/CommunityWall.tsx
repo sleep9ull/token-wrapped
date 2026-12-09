@@ -77,7 +77,7 @@ function AvatarChip({
   user: CommunityWallUser;
   onSelectUser: CommunityWallProps['onSelectUser'];
 }) {
-  const href = `/u/${user.source}/${encodeURIComponent(user.username)}`;
+  const href = `/u/${user.source}/${encodeURIComponent(user.username)}/${user.year || 2026}`;
   const title = `@${user.username} · ${SOURCE_LABELS[user.source]} · ${formatTokens(user.totalTokens)} tokens`;
 
   return (
@@ -105,7 +105,7 @@ function UserWallPill({
   user: CommunityWallUser;
   onSelectUser: CommunityWallProps['onSelectUser'];
 }) {
-  const href = `/u/${user.source}/${encodeURIComponent(user.username)}`;
+  const href = `/u/${user.source}/${encodeURIComponent(user.username)}/${user.year || 2026}`;
   const title = `@${user.username} · ${SOURCE_LABELS[user.source]} · ${formatTokens(user.totalTokens)} tokens`;
 
   return (

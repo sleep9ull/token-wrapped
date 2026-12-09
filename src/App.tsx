@@ -11,16 +11,19 @@ import { ReportWorkspace } from './components/ReportWorkspace';
 function parseRoutePath(pathname: string): {
   source: DataSourceId;
   username: string;
+  year: number;
 } | null {
   const parts = pathname.split('/').filter(Boolean);
   if (parts[0] === 'u' && parts.length === 2) {
-    return { source: 'tokens', username: decodeURIComponent(parts[1]) };
+    return { source: 'tokens', username: decodeURIComponent(parts[1]), year: 2026 };
   }
   if (parts[0] === 'u' && parts.length >= 3) {
     const src = parts[1];
     const source: DataSourceId =
       src === 'tokscale' || src === 'viberank' || src === 'tokens' ? src : 'tokens';
-    return { source, username: decodeURIComponent(parts[2]) };
+    const rawYear = parts[3] ? Number.parseInt(parts[3], 10) : NaN;
+    const year = Number.isFinite(rawYear) && rawYear >= 2024 && rawYear <= 2030 ? rawYear : 2026;
+    return { source, username: decodeURIComponent(parts[2]), year };
   }
   return null;
 }
@@ -93,7 +96,7 @@ export function App() {
           setReportKey((k) => k + 1);
         }
         if (pushUrl) {
-          window.history.pushState(null, '', `/u/${source}/${encodeURIComponent(username)}`);
+          window.history.pushState(null, '', `/u/${source}/${encodeURIComponent(username)}/${year}`);
         }
         void fetchCommunityStats(true);
       } catch (err) {
@@ -137,7 +140,7 @@ export function App() {
       if (route) {
         const src =
           route.source === 'tokscale' || route.source === 'viberank' ? route.source : 'tokens';
-        loadRemoteUser(src, route.username, 2026, false);
+        loadRemoteUser(src, route.username, route.year, false);
       } else {
         setActiveReport(null);
       }
@@ -178,7 +181,7 @@ export function App() {
         nextTitle = `@${activeReport.user.username}'s ${activeReport.year} AI Token Year Wall — Token Wrapped`;
         nextCanonical = `${origin}/u/${activeReport.source}/${encodeURIComponent(
           activeReport.user.username
-        )}`;
+        )}/${activeReport.year}`;
       } else {
         nextTitle = `@${activeReport.user.username}'s ${activeReport.year} Local AI Token Year Wall — Token Wrapped`;
       }
@@ -201,7 +204,7 @@ export function App() {
       window.history.pushState(
         null,
         '',
-        `/u/${report.source}/${encodeURIComponent(report.user.username)}`
+        `/u/${report.source}/${encodeURIComponent(report.user.username)}/${report.year}`
       );
     }
   };
