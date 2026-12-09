@@ -173,13 +173,16 @@ export function renderYearWallSvg(
     );
   }
 
-  const sourceBadge = report.sourceLabel.toUpperCase();
+  const sourceBadge = report.isDemo ? `${year} EDITION` : report.sourceLabel.toUpperCase();
   const badgeW = Math.max(96, Math.round(sourceBadge.length * 9.5 + 28));
   const badgeX = 1152 - badgeW;
 
   const handleText = `@${report.user.username}`;
   const handleFontSize = handleText.length > 20 ? 22 : handleText.length > 15 ? 26 : 31;
   const initials = report.user.username.slice(0, 2).toUpperCase();
+  const footerLeft = report.isDemo
+    ? 'token-wrapped.com'
+    : `token-wrapped.com/u/${report.source}/${report.user.username}`;
 
   // Row 4: 4-Tile Telemetry Strip (matches MonographWall exactly)
   const activityTile =
@@ -323,6 +326,20 @@ export function renderYearWallSvg(
     ? `<image href="${escXml(avatarDataUri)}" x="49" y="85" width="62" height="62" preserveAspectRatio="xMidYMid slice" clip-path="url(#tw-av-clip)"/><rect x="48" y="84" width="64" height="64" fill="none" stroke="${t.lineStrong}" stroke-width="1"/>`
     : `<rect x="48" y="84" width="64" height="64" fill="${t.ink}" stroke="${t.lineStrong}" stroke-width="1"/><text x="80" y="123" text-anchor="middle" fill="${t.bg}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="22" font-weight="600">${escXml(initials)}</text>`;
 
+  const identityBlock = report.isDemo
+    ? [
+        `<text x="48" y="108" fill="${t.ink}" font-family="'Instrument Sans', sans-serif" font-size="31" font-weight="500" letter-spacing="-1">${escXml(report.persona.title)}</text>`,
+        `<text x="48" y="129" fill="${t.accent}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" letter-spacing="0.8">${year} PREVIEW · DATA ONLY</text>`,
+        `<text x="48" y="147" fill="${t.muted}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" letter-spacing="0.5">${escXml(report.firstActiveDate)} — ${escXml(report.lastActiveDate)}</text>`,
+      ].join('')
+    : [
+        avatarEl,
+        `<line x1="128" y1="88" x2="128" y2="144" stroke="${t.lineStrong}" stroke-width="1"/>`,
+        `<text x="144" y="108" fill="${t.ink}" font-family="'Instrument Sans', sans-serif" font-size="${handleFontSize}" font-weight="500" letter-spacing="-1">${escXml(handleText)}</text>`,
+        `<text x="144" y="129" fill="${t.accent}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" letter-spacing="0.8">${escXml(report.persona.title.toUpperCase())}</text>`,
+        `<text x="144" y="147" fill="${t.muted}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" letter-spacing="0.5">${escXml(report.firstActiveDate)} — ${escXml(report.lastActiveDate)}</text>`,
+      ].join('');
+
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
   <defs>
@@ -358,11 +375,7 @@ export function renderYearWallSvg(
   <text x="${badgeX + badgeW / 2}" y="47" text-anchor="middle" fill="${t.bg}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="12" font-weight="600" letter-spacing="1">${escXml(sourceBadge)}</text>
 
   <!-- Row 2: Identity + 3 KPI Columns -->
-  ${avatarEl}
-  <line x1="128" y1="88" x2="128" y2="144" stroke="${t.lineStrong}" stroke-width="1"/>
-  <text x="144" y="108" fill="${t.ink}" font-family="'Instrument Sans', sans-serif" font-size="${handleFontSize}" font-weight="500" letter-spacing="-1">${escXml(handleText)}</text>
-  <text x="144" y="129" fill="${t.accent}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" letter-spacing="0.8">${escXml(report.persona.title.toUpperCase())}</text>
-  <text x="144" y="147" fill="${t.muted}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" letter-spacing="0.5">${escXml(report.firstActiveDate)} — ${escXml(report.lastActiveDate)}</text>
+  ${identityBlock}
 
   <line x1="452" y1="64" x2="452" y2="168" stroke="${t.line}" stroke-width="1"/>
   <text x="476" y="96" fill="${t.muted}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" letter-spacing="1.2">TOTAL TOKENS</text>
@@ -400,7 +413,7 @@ export function renderYearWallSvg(
   ${cacheRows}
 
   <!-- Row 6: Colophon Footer -->
-  <text x="48" y="595" fill="${t.muted}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="12" letter-spacing="0.6">token-wrapped.com/u/${escXml(report.source)}/${escXml(report.user.username)}</text>
+  <text x="48" y="595" fill="${t.muted}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="12" letter-spacing="0.6">${escXml(footerLeft)}</text>
   <text x="1152" y="595" text-anchor="end" fill="${t.muted}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="12" letter-spacing="0.6">UPDATED ${escXml(report.asOfDate)}</text>
 </svg>`;
 }

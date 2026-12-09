@@ -734,6 +734,11 @@ function parseCardTheme(raw: string | undefined): SvgThemeId {
   return raw === 'carbon' ? 'carbon' : 'sheet';
 }
 
+function sanitizeCardVersion(raw: string | null | undefined): string {
+  const cleaned = (raw || '').trim();
+  return /^[a-zA-Z0-9._-]{1,32}$/.test(cleaned) ? cleaned : '2';
+}
+
 function bytesToBase64(bytes: Uint8Array): string {
   let bin = '';
   const chunkSize = 0x8000;
@@ -794,6 +799,7 @@ app.get('/api/card.svg', async (c) => {
   const rawUser = (c.req.query('username') || 'sleep9ull').trim().replace(/^@/, '');
   const year = Math.min(2030, Math.max(2024, Number(c.req.query('year') || 2026) || 2026));
   const theme = parseCardTheme(c.req.query('theme'));
+  const isDemo = c.req.query('demo') === '1';
 
   if (!VALID_USERNAME.test(rawUser)) {
     return c.text('Invalid username', 400);
@@ -801,7 +807,8 @@ app.get('/api/card.svg', async (c) => {
 
   try {
     const report = await getWrappedReport(source, rawUser, year, false);
-    const svg = renderYearWallSvg(report, theme);
+    const renderReport = isDemo ? { ...report, isDemo: true } : report;
+    const svg = renderYearWallSvg(renderReport, theme);
     return new Response(svg, {
       status: 200,
       headers: {
@@ -821,6 +828,8 @@ app.get('/api/card.png', async (c) => {
   const rawUser = (c.req.query('username') || 'sleep9ull').trim().replace(/^@/, '');
   const year = Math.min(2030, Math.max(2024, Number(c.req.query('year') || 2026) || 2026));
   const theme = parseCardTheme(c.req.query('theme'));
+  const safeVer = sanitizeCardVersion(c.req.query('v'));
+  const isDemo = c.req.query('demo') === '1';
 
   if (!VALID_USERNAME.test(rawUser)) {
     return c.text('Invalid username', 400);
@@ -829,7 +838,7 @@ app.get('/api/card.png', async (c) => {
   const origin = new URL(c.req.url).origin;
   const cacheUrl = `https://cache.token-wrapped.internal/v2/card.png?source=${source}&u=${encodeURIComponent(
     rawUser.toLowerCase()
-  )}&y=${year}&theme=${theme}`;
+  )}&y=${year}&theme=${theme}&demo=${isDemo ? '1' : '0'}&v=${encodeURIComponent(safeVer)}`;
   const cacheReq = new Request(cacheUrl);
   const edgeCache =
     typeof caches !== 'undefined' && 'default' in caches
@@ -839,12 +848,14 @@ app.get('/api/card.png', async (c) => {
   if (edgeCache) {
     const hit = await edgeCache.match(cacheReq);
     if (hit) {
+      const hitLen = hit.headers.get('content-length');
       return new Response(hit.body, {
         status: 200,
         headers: {
           'Content-Type': 'image/png',
           'Cache-Control': 'public, max-age=1800',
           'Access-Control-Allow-Origin': '*',
+          ...(hitLen ? { 'Content-Length': hitLen } : {}),
         },
       });
     }
@@ -856,8 +867,9 @@ app.get('/api/card.png', async (c) => {
       loadOgFontBuffers(c.env, origin),
       ensureResvgWasm(),
     ]);
-    const avatarDataUri = await loadAvatarDataUri(c.env, origin, report);
-    const svg = renderYearWallSvg(report, theme, avatarDataUri);
+    const renderReport = isDemo ? { ...report, isDemo: true } : report;
+    const avatarDataUri = isDemo ? null : await loadAvatarDataUri(c.env, origin, report);
+    const svg = renderYearWallSvg(renderReport, theme, avatarDataUri);
 
     const resvg = new Resvg(svg, {
       fitTo: { mode: 'width', value: 1200 },
@@ -878,10 +890,11 @@ app.get('/api/card.png', async (c) => {
       resvg.free();
     }
 
-    const resHeaders = {
+    const resHeaders: Record<string, string> = {
       'Content-Type': 'image/png',
       'Cache-Control': 'public, max-age=1800',
       'Access-Control-Allow-Origin': '*',
+      'Content-Length': String(pngCopy.byteLength),
     };
 
     if (edgeCache) {
@@ -927,24 +940,29 @@ async function serveDynamicOgSpa(
   const assetOrigin = isLocal ? reqUrl.origin : 'https://token-wrapped.com';
   const rawTheme = reqUrl.searchParams.get('theme') ?? undefined;
   const theme = parseCardTheme(rawTheme);
+  const rawVer = reqUrl.searchParams.get('v');
+  const safeVer = sanitizeCardVersion(rawVer);
   const themeSuffix = theme !== 'sheet' ? `&theme=${theme}` : '';
 
-  const title = `@${username}'s 2026 AI Token Year Wall — Token Wrapped`;
+  const pageTitle = `@${username}'s 2026 AI Token Year Wall — Token Wrapped`;
+  const ogTitle = `@${username}'s 2026 AI Token Year Wall`;
   const desc = `Every prompt, model, and coding streak from 2026 — @${username}'s architectural AI Token Year Wall.`;
 
   const ogImg = `${assetOrigin}/api/card.png?source=${source}&username=${encodeURIComponent(
     username
-  )}&year=2026${themeSuffix}&v=2`;
+  )}&year=2026${themeSuffix}&v=${encodeURIComponent(safeVer)}`;
   const canonicalUrl = `${assetOrigin}/u/${source}/${encodeURIComponent(username)}`;
-  const ogPageUrl = `${canonicalUrl}${theme !== 'sheet' ? `?theme=${theme}` : ''}`;
-  const altText = `@${username}'s 2026 AI Token Year Wall`;
-  const safeUser = escapeXml(username);
+  const ogParams = new URLSearchParams();
+  if (theme !== 'sheet') ogParams.set('theme', theme);
+  if (rawVer && rawVer.trim() === safeVer) ogParams.set('v', safeVer);
+  const ogPageUrl = ogParams.toString() ? `${canonicalUrl}?${ogParams.toString()}` : canonicalUrl;
+  const altText = ogTitle;
   const safeSource = escapeXml(source);
   const safeImg = escapeXml(ogImg);
   const fallbackHtml = [
     '<div style="max-width:760px;margin:48px auto;padding:0 20px;font-family:system-ui,-apple-system,sans-serif;color:#1E1E1E;line-height:1.6;">',
     `<p style="font-family:ui-monospace,monospace;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:#6E6D6A;">/ 2026 AI TOKEN YEAR WALL · ${safeSource}</p>`,
-    `<h1>@${safeUser}'s 2026 AI Token Year Wall</h1>`,
+    `<h1>${escapeXml(ogTitle)}</h1>`,
     `<p>${escapeXml(desc)}</p>`,
     `<p><img src="${safeImg}" alt="${escapeXml(altText)}" style="max-width:100%;height:auto;border:1px solid #C8C7C3;" /></p>`,
     `<p><a href="${assetOrigin}/">Generate your own 2026 AI Token Year Wall</a> · <a href="${assetOrigin}/llms.txt">Agent Documentation</a></p>`,
@@ -954,7 +972,7 @@ async function serveDynamicOgSpa(
   const transformed = new HTMLRewriter()
     .on('title', {
       element(el) {
-        el.setInnerContent(title);
+        el.setInnerContent(pageTitle);
       },
     })
     .on('link[rel="canonical"]', {
@@ -964,12 +982,12 @@ async function serveDynamicOgSpa(
     })
     .on('meta[property="og:title"]', {
       element(el) {
-        el.setAttribute('content', title);
+        el.setAttribute('content', ogTitle);
       },
     })
     .on('meta[name="twitter:title"]', {
       element(el) {
-        el.setAttribute('content', title);
+        el.setAttribute('content', ogTitle);
       },
     })
     .on('meta[name="description"]', {
