@@ -59,10 +59,10 @@ function buildShareCopy(
             `Just unwrapped my ${report.year} in AI tokens.`,
             'Every late-night prompt, streak, and favorite model — mapped into one wall.',
             '',
-            `Wrap yours: ${homeUrl}`,
-            '',
             'My wall ↓',
             shareUrl,
+            '',
+            `Wrap yours: ${homeUrl}`,
           ].join('\n')
         : [
             `Just unwrapped my ${report.year} in AI tokens.`,
@@ -77,8 +77,8 @@ function buildShareCopy(
             `Wrapped up my ${report.year} AI coding year.`,
             'It’s wild seeing a whole year of prompts, models, and building cadence distilled into a single architectural wall.',
             '',
-            `Generate yours: ${homeUrl}`,
             `My Year Wall: ${shareUrl}`,
+            `Generate yours: ${homeUrl}`,
           ].join('\n')
         : [
             `Wrapped up my ${report.year} AI coding year.`,
@@ -89,20 +89,20 @@ function buildShareCopy(
           ].join('\n');
     case 'threads':
       return isRemote
-        ? `Unwrapped my ${report.year} in AI tokens — here’s what a full year of building with AI actually looks like.\n\nTry yours: ${homeUrl}\nMy wall: ${shareUrl}`
+        ? `Unwrapped my ${report.year} in AI tokens — here’s what a full year of building with AI actually looks like.\n\nMy wall: ${shareUrl}\nTry yours: ${homeUrl}`
         : `Unwrapped my ${report.year} in AI tokens — here’s what a full year of building with AI actually looks like.\n\nTry yours: ${homeUrl}`;
     case 'bluesky':
       return isRemote
-        ? `My ${report.year} AI coding year, unwrapped. Every prompt, model shift, and streak in one wall.\n\nWrap yours: ${homeUrl}\nMy wall: ${shareUrl}`
+        ? `My ${report.year} AI coding year, unwrapped. Every prompt, model shift, and streak in one wall.\n\nMy wall: ${shareUrl}\nWrap yours: ${homeUrl}`
         : `My ${report.year} AI coding year, unwrapped. Every prompt, model shift, and streak in one wall.\n\nWrap yours: ${homeUrl}`;
     case 'reddit':
       return isRemote
-        ? `Unwrapped my ${report.year} AI coding year into a Year Wall — models, cadence, and daily activity in one snapshot.\n\nGenerate yours: ${homeUrl}\nMy wall: ${shareUrl}`
+        ? `Unwrapped my ${report.year} AI coding year into a Year Wall — models, cadence, and daily activity in one snapshot.\n\nMy wall: ${shareUrl}\nGenerate yours: ${homeUrl}`
         : `Unwrapped my ${report.year} AI coding year into a Year Wall — models, cadence, and daily activity in one snapshot.\n\nGenerate yours here: ${homeUrl}`;
     case 'general':
     default:
       return isRemote
-        ? `My ${report.year} AI year, unwrapped.\n\nWrap yours: ${homeUrl}\nMy wall: ${shareUrl}`
+        ? `My ${report.year} AI year, unwrapped.\n\nMy wall: ${shareUrl}\nWrap yours: ${homeUrl}`
         : `My ${report.year} AI year, unwrapped — wrap yours:\n${homeUrl}`;
   }
 }
