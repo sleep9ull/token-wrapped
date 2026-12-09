@@ -51,6 +51,7 @@ function buildShareCopy(
   isRemote: boolean
 ): string {
   const homeUrl = 'https://token-wrapped.com';
+  const wrapYoursUrl = 'https://token-wrapped.com/new';
 
   switch (dest) {
     case 'x':
@@ -59,10 +60,10 @@ function buildShareCopy(
             `Just unwrapped my ${report.year} in AI tokens.`,
             'Every late-night prompt, streak, and favorite model — mapped into one wall.',
             '',
-            `Wrap yours: ${homeUrl}`,
-            '',
             'My wall ↓',
             shareUrl,
+            '',
+            `Wrap yours: ${wrapYoursUrl}`,
           ].join('\n')
         : [
             `Just unwrapped my ${report.year} in AI tokens.`,
@@ -78,7 +79,7 @@ function buildShareCopy(
             'It’s wild seeing a whole year of prompts, models, and building cadence distilled into a single architectural wall.',
             '',
             `My Year Wall: ${shareUrl}`,
-            `Generate yours: ${homeUrl}`,
+            `Generate yours: ${wrapYoursUrl}`,
           ].join('\n')
         : [
             `Wrapped up my ${report.year} AI coding year.`,
@@ -89,20 +90,20 @@ function buildShareCopy(
           ].join('\n');
     case 'threads':
       return isRemote
-        ? `Unwrapped my ${report.year} in AI tokens — here’s what a full year of building with AI actually looks like.\n\nMy wall: ${shareUrl}\nTry yours: ${homeUrl}`
+        ? `Unwrapped my ${report.year} in AI tokens — here’s what a full year of building with AI actually looks like.\n\nMy wall: ${shareUrl}\nTry yours: ${wrapYoursUrl}`
         : `Unwrapped my ${report.year} in AI tokens — here’s what a full year of building with AI actually looks like.\n\nTry yours: ${homeUrl}`;
     case 'bluesky':
       return isRemote
-        ? `My ${report.year} AI coding year, unwrapped. Every prompt, model shift, and streak in one wall.\n\nMy wall: ${shareUrl}\nWrap yours: ${homeUrl}`
+        ? `My ${report.year} AI coding year, unwrapped. Every prompt, model shift, and streak in one wall.\n\nMy wall: ${shareUrl}\nWrap yours: ${wrapYoursUrl}`
         : `My ${report.year} AI coding year, unwrapped. Every prompt, model shift, and streak in one wall.\n\nWrap yours: ${homeUrl}`;
     case 'reddit':
       return isRemote
-        ? `Unwrapped my ${report.year} AI coding year into a Year Wall — models, cadence, and daily activity in one snapshot.\n\nMy wall: ${shareUrl}\nGenerate yours: ${homeUrl}`
+        ? `Unwrapped my ${report.year} AI coding year into a Year Wall — models, cadence, and daily activity in one snapshot.\n\nMy wall: ${shareUrl}\nGenerate yours: ${wrapYoursUrl}`
         : `Unwrapped my ${report.year} AI coding year into a Year Wall — models, cadence, and daily activity in one snapshot.\n\nGenerate yours here: ${homeUrl}`;
     case 'general':
     default:
       return isRemote
-        ? `My ${report.year} AI year, unwrapped.\n\nMy wall: ${shareUrl}\nWrap yours: ${homeUrl}`
+        ? `My ${report.year} AI year, unwrapped.\n\nMy wall: ${shareUrl}\nWrap yours: ${wrapYoursUrl}`
         : `My ${report.year} AI year, unwrapped — wrap yours:\n${homeUrl}`;
   }
 }
@@ -169,6 +170,19 @@ export function ReportWorkspace({
   )}&year=${report.year}&theme=${activeTheme.id}`;
   const mdSnippet = `[![@${report.user.username} ${report.year} Token Year Wall](${svgUrl})](${shareUrl})`;
   const htmlSnippet = `<a href="${shareUrl}"><img alt="@${report.user.username} ${report.year} Token Year Wall" src="${svgUrl}" /></a>`;
+
+  useEffect(() => {
+    if (!isRemote) return;
+    const themeSuffix = activeTheme.id !== 'sheet' ? `&theme=${activeTheme.id}` : '';
+    const warmUrl = `/api/card.png?source=${report.source}&username=${encodeURIComponent(
+      report.user.username
+    )}&year=${report.year}${themeSuffix}&v=3`;
+    const controller = new AbortController();
+    fetch(warmUrl, { signal: controller.signal }).catch(() => {
+      // Best-effort edge cache warmup for social card crawlers
+    });
+    return () => controller.abort();
+  }, [isRemote, report.source, report.user.username, report.year, activeTheme.id]);
 
   const flashToast = (msg: string) => {
     setToast(msg);

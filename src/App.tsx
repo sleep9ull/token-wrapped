@@ -131,6 +131,11 @@ export function App() {
 
     const syncFromLocation = async () => {
       if (await decodeHashIfPresent()) return;
+      if (window.location.pathname === '/new') {
+        setActiveReport(null);
+        window.history.replaceState(null, '', '/');
+        return;
+      }
       if (window.location.pathname === '/demo') {
         setActiveReport(demoReport);
         setReportKey((k) => k + 1);

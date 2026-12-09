@@ -1063,6 +1063,47 @@ app.get('/', async (c) => {
   });
 });
 
+app.get('/new', async (c) => {
+  const assetUrl = new URL('/index.html', c.req.url);
+  if (!c.env?.ASSETS) {
+    return fetch(assetUrl.toString());
+  }
+  const res = await c.env.ASSETS.fetch(new Request(assetUrl.toString()));
+  const transformed = new HTMLRewriter()
+    .on('meta', {
+      element(el) {
+        const prop = el.getAttribute('property') || '';
+        const name = el.getAttribute('name') || '';
+        if (prop.startsWith('og:') || name.startsWith('twitter:')) {
+          el.remove();
+          return;
+        }
+        if (name === 'robots') {
+          el.setAttribute('content', 'noindex, nofollow');
+        }
+      },
+    })
+    .on('link[rel="canonical"]', {
+      element(el) {
+        el.remove();
+      },
+    })
+    .on('script#tw-ld-faq', {
+      element(el) {
+        el.remove();
+      },
+    })
+    .transform(res);
+
+  const headers = new Headers(transformed.headers);
+  headers.set('X-Robots-Tag', 'noindex, nofollow');
+  return new Response(transformed.body, {
+    status: transformed.status,
+    statusText: transformed.statusText,
+    headers,
+  });
+});
+
 app.get('/demo', async (c) => {
   const assetUrl = new URL('/index.html', c.req.url);
   if (!c.env?.ASSETS) {
