@@ -51,60 +51,34 @@ function buildShareCopy(
   isRemote: boolean
 ): string {
   const homeUrl = 'https://token-wrapped.com';
-  const wrapYoursUrl = 'https://token-wrapped.com/new';
+  const targetUrl = isRemote ? shareUrl : homeUrl;
 
   switch (dest) {
     case 'x':
-      return isRemote
-        ? [
-            `Just unwrapped my ${report.year} in AI tokens.`,
-            'Every late-night prompt, streak, and favorite model — mapped into one wall.',
-            '',
-            'My wall ↓',
-            shareUrl,
-            '',
-            `Wrap yours: ${wrapYoursUrl}`,
-          ].join('\n')
-        : [
-            `Just unwrapped my ${report.year} in AI tokens.`,
-            'Every late-night prompt, streak, and favorite model — mapped into one wall.',
-            '',
-            'Get yours ↓',
-            homeUrl,
-          ].join('\n');
+      return [
+        `Just unwrapped my ${report.year} in AI tokens.`,
+        'Every late-night prompt, streak, and favorite model — mapped into one wall.',
+        '',
+        'Wrap yours ↓',
+        targetUrl,
+      ].join('\n');
     case 'linkedin':
-      return isRemote
-        ? [
-            `Wrapped up my ${report.year} AI coding year.`,
-            'It’s wild seeing a whole year of prompts, models, and building cadence distilled into a single architectural wall.',
-            '',
-            `My Year Wall: ${shareUrl}`,
-            `Generate yours: ${wrapYoursUrl}`,
-          ].join('\n')
-        : [
-            `Wrapped up my ${report.year} AI coding year.`,
-            'It’s wild seeing a whole year of prompts, models, and building cadence distilled into a single architectural wall.',
-            '',
-            'Generate your own Year Wall:',
-            homeUrl,
-          ].join('\n');
+      return [
+        `Wrapped up my ${report.year} AI coding year.`,
+        'It’s wild seeing a whole year of prompts, models, and building cadence distilled into a single architectural wall.',
+        '',
+        'Generate your own Year Wall:',
+        targetUrl,
+      ].join('\n');
     case 'threads':
-      return isRemote
-        ? `Unwrapped my ${report.year} in AI tokens — here’s what a full year of building with AI actually looks like.\n\nMy wall: ${shareUrl}\nTry yours: ${wrapYoursUrl}`
-        : `Unwrapped my ${report.year} in AI tokens — here’s what a full year of building with AI actually looks like.\n\nTry yours: ${homeUrl}`;
+      return `Unwrapped my ${report.year} in AI tokens — here’s what a full year of building with AI actually looks like.\n\nWrap yours: ${targetUrl}`;
     case 'bluesky':
-      return isRemote
-        ? `My ${report.year} AI coding year, unwrapped. Every prompt, model shift, and streak in one wall.\n\nMy wall: ${shareUrl}\nWrap yours: ${wrapYoursUrl}`
-        : `My ${report.year} AI coding year, unwrapped. Every prompt, model shift, and streak in one wall.\n\nWrap yours: ${homeUrl}`;
+      return `My ${report.year} AI coding year, unwrapped. Every prompt, model shift, and streak in one wall.\n\nWrap yours: ${targetUrl}`;
     case 'reddit':
-      return isRemote
-        ? `Unwrapped my ${report.year} AI coding year into a Year Wall — models, cadence, and daily activity in one snapshot.\n\nMy wall: ${shareUrl}\nGenerate yours: ${wrapYoursUrl}`
-        : `Unwrapped my ${report.year} AI coding year into a Year Wall — models, cadence, and daily activity in one snapshot.\n\nGenerate yours here: ${homeUrl}`;
+      return `Unwrapped my ${report.year} AI coding year into a Year Wall — models, cadence, and daily activity in one snapshot.\n\nGenerate yours: ${targetUrl}`;
     case 'general':
     default:
-      return isRemote
-        ? `My ${report.year} AI year, unwrapped.\n\nMy wall: ${shareUrl}\nWrap yours: ${wrapYoursUrl}`
-        : `My ${report.year} AI year, unwrapped — wrap yours:\n${homeUrl}`;
+      return `My ${report.year} AI year, unwrapped — wrap yours:\n${targetUrl}`;
   }
 }
 
@@ -162,14 +136,17 @@ export function ReportWorkspace({
     (report.source === 'tokens' || report.source === 'tokscale' || report.source === 'viberank');
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://token-wrapped.com';
   const themeQuery = activeTheme.id !== 'sheet' ? `?theme=${activeTheme.id}` : '';
-  const shareUrl = isRemote
+  const wallUrl = isRemote
     ? `${origin}/u/${report.source}/${encodeURIComponent(report.user.username)}/${report.year}${themeQuery}`
+    : origin;
+  const shareUrl = isRemote
+    ? `${origin}/s/${report.source}/${encodeURIComponent(report.user.username)}/${report.year}${themeQuery}`
     : origin;
   const svgUrl = `${origin}/api/card.svg?source=${report.source}&username=${encodeURIComponent(
     report.user.username
   )}&year=${report.year}&theme=${activeTheme.id}`;
-  const mdSnippet = `[![@${report.user.username} ${report.year} Token Year Wall](${svgUrl})](${shareUrl})`;
-  const htmlSnippet = `<a href="${shareUrl}"><img alt="@${report.user.username} ${report.year} Token Year Wall" src="${svgUrl}" /></a>`;
+  const mdSnippet = `[![@${report.user.username} ${report.year} Token Year Wall](${svgUrl})](${wallUrl})`;
+  const htmlSnippet = `<a href="${wallUrl}"><img alt="@${report.user.username} ${report.year} Token Year Wall" src="${svgUrl}" /></a>`;
 
   useEffect(() => {
     if (!isRemote) return;

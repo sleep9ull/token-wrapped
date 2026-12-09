@@ -931,7 +931,8 @@ async function serveDynamicOgSpa(
   c: { req: { raw: Request; url: string }; env: Env },
   source: DataSourceId,
   username: string,
-  year = 2026
+  year = 2026,
+  mode: 'wall' | 'share' = 'wall'
 ) {
   const assetUrl = new URL('/index.html', c.req.url);
   if (!c.env?.ASSETS) {
@@ -950,15 +951,28 @@ async function serveDynamicOgSpa(
   const themeSuffix = theme !== 'sheet' ? `&theme=${theme}` : '';
 
   const pageTitle = `@${username}'s ${year} AI Token Year Wall — Token Wrapped`;
-  const ogTitle = `@${username}'s ${year} AI Token Year Wall`;
-  const desc = `Every prompt, model, and coding streak from ${year} — @${username}'s architectural AI Token Year Wall.`;
+  const ogTitle =
+    mode === 'share'
+      ? `@${username}'s ${year} AI Token Year Wall · Wrap yours`
+      : `@${username}'s ${year} AI Token Year Wall`;
+  const desc =
+    mode === 'share'
+      ? `Every prompt, model, and coding streak from ${year} — wrap your own AI Token Year Wall at token-wrapped.com.`
+      : `Every prompt, model, and coding streak from ${year} — @${username}'s architectural AI Token Year Wall.`;
 
   const ogImg = `${assetOrigin}/api/card.png?source=${source}&username=${encodeURIComponent(
     username
   )}&year=${year}${themeSuffix}&v=3`;
   const canonicalUrl = `${assetOrigin}/u/${source}/${encodeURIComponent(username)}/${year}`;
-  const ogPageUrl = theme !== 'sheet' ? `${canonicalUrl}?theme=${theme}` : canonicalUrl;
-  const altText = ogTitle;
+  const ogPageUrl =
+    mode === 'share'
+      ? `${assetOrigin}/s/${source}/${encodeURIComponent(username)}/${year}${
+          theme !== 'sheet' ? `?theme=${theme}` : ''
+        }`
+      : theme !== 'sheet'
+      ? `${canonicalUrl}?theme=${theme}`
+      : canonicalUrl;
+  const altText = `@${username}'s ${year} AI Token Year Wall`;
   const safeSource = escapeXml(source);
   const safeImg = escapeXml(ogImg);
   const fallbackHtml = [
@@ -979,7 +993,18 @@ async function serveDynamicOgSpa(
     })
     .on('link[rel="canonical"]', {
       element(el) {
-        el.setAttribute('href', canonicalUrl);
+        if (mode === 'share') {
+          el.remove();
+        } else {
+          el.setAttribute('href', canonicalUrl);
+        }
+      },
+    })
+    .on('meta[name="robots"]', {
+      element(el) {
+        if (mode === 'share') {
+          el.setAttribute('content', 'noindex, nofollow');
+        }
       },
     })
     .on('meta[property="og:title"]', {
@@ -1041,6 +1066,9 @@ async function serveDynamicOgSpa(
 
   const headers = new Headers(transformed.headers);
   headers.set('Link', '<https://token-wrapped.com/llms.txt>; rel="alternate"; type="text/plain"');
+  if (mode === 'share') {
+    headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
   return new Response(transformed.body, {
     status: transformed.status,
     statusText: transformed.statusText,
@@ -1173,6 +1201,24 @@ app.get('/demo', async (c) => {
     statusText: transformed.statusText,
     headers,
   });
+});
+
+app.get('/s/:source/:username/:year', async (c) => {
+  const source = parseSource(c.req.param('source'));
+  const username = c.req.param('username').trim().replace(/^@/, '');
+  const year = parseRouteYear(c.req.param('year'));
+  return serveDynamicOgSpa(c, source, username, year, 'share');
+});
+
+app.get('/s/:source/:username', async (c) => {
+  const source = parseSource(c.req.param('source'));
+  const username = c.req.param('username').trim().replace(/^@/, '');
+  return serveDynamicOgSpa(c, source, username, 2026, 'share');
+});
+
+app.get('/s/:username', async (c) => {
+  const username = c.req.param('username').trim().replace(/^@/, '');
+  return serveDynamicOgSpa(c, 'tokens', username, 2026, 'share');
 });
 
 app.get('/u/:source/:username/:year', async (c) => {

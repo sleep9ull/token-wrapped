@@ -131,7 +131,7 @@ export function App() {
 
     const syncFromLocation = async () => {
       if (await decodeHashIfPresent()) return;
-      if (window.location.pathname === '/new') {
+      if (window.location.pathname === '/new' || window.location.pathname.startsWith('/s/')) {
         setActiveReport(null);
         window.history.replaceState(null, '', '/');
         return;
