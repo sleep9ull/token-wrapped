@@ -241,11 +241,7 @@ export function LandingGenerator({
 
         {/* Step 02: Remote Handle OR Desktop Local CLI */}
         {source === 'local' && !localDisabled ? (
-          <LocalImportPanel
-            year={year}
-            usernameHint={username}
-            onReportReady={onReportReady}
-          />
+          <LocalImportPanel year={year} usernameHint={username} />
         ) : (
           <form onSubmit={handleSubmit} autoComplete="off" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div style={{ fontFamily: FONT_MONO, fontSize: '0.72rem', letterSpacing: '0.1em', color: 'var(--muted)', textTransform: 'uppercase' }}>
@@ -400,37 +396,40 @@ export function LandingGenerator({
           </ResponsiveCardFrame>
         </div>
       </section>
-
-      {/* Architectural Overview & Collapsible FAQ */}
-      <section className="tw-seo-section" aria-labelledby="tw-about-heading">
-        <div className="tw-seo-head">
-          <div style={{ fontFamily: FONT_MONO, fontSize: '0.72rem', letterSpacing: '0.12em', color: 'var(--muted)', textTransform: 'uppercase' }}>
-            / About & FAQ
-          </div>
-          <h2 id="tw-about-heading" className="tw-seo-title">
-            How Token Wrapped works
-          </h2>
-        </div>
-
-        <div className="tw-seo-grid">
-          {OVERVIEW_PILLARS.map((pillar) => (
-            <div key={pillar.kicker} className="tw-seo-card">
-              <div className="tw-seo-card-kicker">{pillar.kicker}</div>
-              <h3 className="tw-seo-card-title">{pillar.title}</h3>
-              <p className="tw-seo-card-body">{pillar.body}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="tw-faq-list">
-          {FAQ_ITEMS.map((item) => (
-            <details key={item.q} className="tw-faq-item">
-              <summary>{item.q}</summary>
-              <div className="tw-faq-body">{item.a}</div>
-            </details>
-          ))}
-        </div>
-      </section>
     </div>
+  );
+}
+
+export function LandingAboutFaq() {
+  return (
+    <section className="tw-seo-section" aria-labelledby="tw-about-heading">
+      <div className="tw-seo-head">
+        <div style={{ fontFamily: FONT_MONO, fontSize: '0.72rem', letterSpacing: '0.12em', color: 'var(--muted)', textTransform: 'uppercase' }}>
+          / About & FAQ
+        </div>
+        <h2 id="tw-about-heading" className="tw-seo-title">
+          How Token Wrapped works
+        </h2>
+      </div>
+
+      <div className="tw-seo-grid">
+        {OVERVIEW_PILLARS.map((pillar) => (
+          <div key={pillar.kicker} className="tw-seo-card">
+            <div className="tw-seo-card-kicker">{pillar.kicker}</div>
+            <h3 className="tw-seo-card-title">{pillar.title}</h3>
+            <p className="tw-seo-card-body">{pillar.body}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="tw-faq-list">
+        {FAQ_ITEMS.map((item) => (
+          <details key={item.q} className="tw-faq-item">
+            <summary>{item.q}</summary>
+            <div className="tw-faq-body">{item.a}</div>
+          </details>
+        ))}
+      </div>
+    </section>
   );
 }

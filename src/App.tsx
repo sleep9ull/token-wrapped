@@ -5,7 +5,7 @@ import { decodeLocalPayloadToken, isLikelyGithubHandle } from './shared/localPay
 import { normalizeTokensWrappedPayload } from './shared/normalize';
 import type { CommunityWallStats, DataSourceId, YearWallReport } from './shared/schema';
 import { CommunityWall } from './components/CommunityWall';
-import { LandingGenerator } from './components/LandingGenerator';
+import { LandingAboutFaq, LandingGenerator } from './components/LandingGenerator';
 import { ReportWorkspace } from './components/ReportWorkspace';
 
 function parseRoutePath(pathname: string): {
@@ -295,11 +295,14 @@ export function App() {
       </main>
 
       {!activeReport && (
-        <CommunityWall
-          stats={communityStats}
-          loading={communityLoading}
-          onSelectUser={(src, user, yr) => loadRemoteUser(src, user, yr, true)}
-        />
+        <>
+          <CommunityWall
+            stats={communityStats}
+            loading={communityLoading}
+            onSelectUser={(src, user, yr) => loadRemoteUser(src, user, yr, true)}
+          />
+          <LandingAboutFaq />
+        </>
       )}
 
       <footer className="site-footer">

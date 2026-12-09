@@ -1,26 +1,19 @@
 import { useState } from 'react';
 import { Check, Copy, Lock, Terminal } from 'lucide-react';
 import { copy } from '../i18n';
-import { decodeLocalPayloadToken } from '../shared/localPayload';
-import type { YearWallReport } from '../shared/schema';
 import { FONT_MONO } from '../theme/design';
 
 interface LocalImportPanelProps {
   year: number;
   usernameHint: string;
-  onReportReady: (report: YearWallReport) => void;
 }
 
 export function LocalImportPanel({
   year,
   usernameHint,
-  onReportReady,
 }: LocalImportPanelProps) {
   const t = copy;
   const [labelName, setLabelName] = useState(usernameHint || '');
-  const [pasteInput, setPasteInput] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [copiedCmd, setCopiedCmd] = useState(false);
 
   const cleanHandle = labelName.trim().replace(/^@/, '');
@@ -51,19 +44,6 @@ export function LocalImportPanel({
       setTimeout(() => setCopiedCmd(false), 1600);
     } catch {
       // Ignore clipboard restrictions
-    }
-  };
-
-  const handleDecodePaste = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      const report = await decodeLocalPayloadToken(pasteInput);
-      onReportReady(report);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to decode local payload');
-    } finally {
-      setBusy(false);
     }
   };
 
@@ -189,63 +169,7 @@ export function LocalImportPanel({
             <span style={{ marginLeft: 5 }}>{copiedCmd ? t.copied : 'Copy'}</span>
           </button>
         </div>
-
-        <div style={{ fontFamily: FONT_MONO, fontSize: 11, color: 'var(--muted)', lineHeight: 1.5 }}>
-          Detects handle from <code>--name</code>, <code>gh</code>, or <code>git config</code> (never OS username). You can also edit it after the wall opens.
-        </div>
       </div>
-
-      {/* Paste Code / Hash Fallback (for multiple browser profiles / --no-open / --copy) */}
-      <div
-        style={{
-          padding: 12,
-          border: '1px dashed var(--line-strong)',
-          background: 'var(--page)',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 8,
-        }}
-      >
-        <div style={{ fontFamily: FONT_MONO, fontSize: 11, color: 'var(--muted)' }}>
-          Already ran with <code>--no-open</code> or <code>--copy</code>? Paste the <code>tw1.…</code> code or URL:
-        </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          <input
-            type="text"
-            className="tw-input"
-            value={pasteInput}
-            onChange={(e) => setPasteInput(e.target.value)}
-            placeholder="tw1.… or https://token-wrapped.com/#local=tw1.…"
-            style={{ height: 40, flex: '1 1 280px', fontFamily: FONT_MONO, fontSize: 12 }}
-          />
-          <button
-            type="button"
-            className="tw-btn-ghost"
-            style={{ height: 40 }}
-            disabled={busy || !pasteInput.trim()}
-            onClick={handleDecodePaste}
-          >
-            {busy ? 'Decoding...' : 'Open Wall →'}
-          </button>
-        </div>
-      </div>
-
-      {error && (
-        <div
-          role="alert"
-          style={{
-            padding: '10px 12px',
-            border: '1px solid #B91C1C',
-            background: 'rgba(185, 28, 28, 0.08)',
-            color: '#991B1B',
-            fontFamily: FONT_MONO,
-            fontSize: 12,
-            lineHeight: 1.45,
-          }}
-        >
-          {error}
-        </div>
-      )}
     </div>
   );
 }
