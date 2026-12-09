@@ -921,7 +921,7 @@ app.get('/api/card.png', async (c) => {
   }
 
   const origin = new URL(c.req.url).origin;
-  const cacheUrl = `https://cache.token-wrapped.internal/v3/card.png?source=${source}&u=${encodeURIComponent(
+  const cacheUrl = `https://cache.token-wrapped.internal/v4/card.png?source=${source}&u=${encodeURIComponent(
     rawUser.toLowerCase()
   )}&y=${year}&theme=${theme}&demo=${isDemo ? '1' : '0'}&v=${encodeURIComponent(safeVer)}`;
   const cacheReq = new Request(cacheUrl);

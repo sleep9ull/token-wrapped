@@ -326,9 +326,14 @@ export function renderYearWallSvg(
     ? `<image href="${escXml(avatarDataUri)}" x="49" y="85" width="62" height="62" preserveAspectRatio="xMidYMid slice" clip-path="url(#tw-av-clip)"/><rect x="48" y="84" width="64" height="64" fill="none" stroke="${t.lineStrong}" stroke-width="1"/>`
     : `<rect x="48" y="84" width="64" height="64" fill="${t.ink}" stroke="${t.lineStrong}" stroke-width="1"/><text x="80" y="123" text-anchor="middle" fill="${t.bg}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="22" font-weight="600">${escXml(initials)}</text>`;
 
+  const personaText =
+    report.persona.title.length > 20
+      ? `${report.persona.title.slice(0, 19)}…`
+      : report.persona.title;
+
   const identityBlock = report.isDemo
     ? [
-        `<text x="48" y="108" fill="${t.ink}" font-family="'Instrument Sans', sans-serif" font-size="31" font-weight="500" letter-spacing="-1">${escXml(report.persona.title)}</text>`,
+        `<text x="48" y="108" fill="${t.ink}" font-family="'Instrument Sans', sans-serif" font-size="31" font-weight="500" letter-spacing="-1">${escXml(personaText)}</text>`,
         `<text x="48" y="129" fill="${t.accent}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" letter-spacing="0.8">${year} PREVIEW · DATA ONLY</text>`,
         `<text x="48" y="147" fill="${t.muted}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" letter-spacing="0.5">${escXml(report.firstActiveDate)} — ${escXml(report.lastActiveDate)}</text>`,
       ].join('')
@@ -336,7 +341,7 @@ export function renderYearWallSvg(
         avatarEl,
         `<line x1="128" y1="88" x2="128" y2="144" stroke="${t.lineStrong}" stroke-width="1"/>`,
         `<text x="144" y="108" fill="${t.ink}" font-family="'Instrument Sans', sans-serif" font-size="${handleFontSize}" font-weight="500" letter-spacing="-1">${escXml(handleText)}</text>`,
-        `<text x="144" y="129" fill="${t.accent}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" letter-spacing="0.8">${escXml(report.persona.title.toUpperCase())}</text>`,
+        `<text x="144" y="129" fill="${t.accent}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" letter-spacing="0.8">${escXml(personaText.toUpperCase())}</text>`,
         `<text x="144" y="147" fill="${t.muted}" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11.5" letter-spacing="0.5">${escXml(report.firstActiveDate)} — ${escXml(report.lastActiveDate)}</text>`,
       ].join('');
 

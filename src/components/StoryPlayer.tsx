@@ -710,7 +710,16 @@ const SLIDES: SlideSpec[] = [
                 transition={{ duration: 0.5, delay: 0.18, ease: EASE_OUT }}
                 style={{ minWidth: 0 }}
               >
-                <div style={{ fontSize: 19, fontWeight: 600, letterSpacing: '-0.03em' }}>
+                <div
+                  style={{
+                    fontSize: 19,
+                    fontWeight: 600,
+                    letterSpacing: '-0.03em',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
                   {report.persona.title}
                 </div>
                 <div style={{ fontFamily: FONT_MONO, fontSize: 10.5, color: 'rgba(30,30,30,0.65)' }}>

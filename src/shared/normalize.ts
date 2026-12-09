@@ -15,23 +15,23 @@ import type {
 export const PERSONA_CATALOG: Record<string, { title: string; summary: string }> = {
   cacheArchitect: {
     title: 'Cache Architect',
-    summary: 'Long-lived contexts and high prompt-cache hit rates kept your token bill lean all year.',
+    summary: 'Long-lived contexts and ultra-high prompt cache hit rates kept your token bill lean all year.',
   },
   marathonBuilder: {
     title: 'Marathon Builder',
     summary: 'Relentless consistency — you kept shipping day after day across multi-week streaks.',
   },
   heavyweightShipper: {
-    title: 'Heavyweight Shipper',
-    summary: 'You pushed massive token throughput and landed near the top of the leaderboard.',
+    title: 'Token Titan',
+    summary: 'You pushed massive token throughput and operated at monumental coding scale all year.',
   },
   multiAgentOrchestrator: {
-    title: 'Multi-Agent Orchestrator',
-    summary: 'You split your year across multiple AI coding environments instead of locking into one tool.',
+    title: 'Agent Conductor',
+    summary: 'You orchestrated workflows across multiple AI coding clients instead of locking into one tool.',
   },
   modelExplorer: {
     title: 'Model Explorer',
-    summary: 'You moved fast across new releases, testing models and switching leaders as the frontier shifted.',
+    summary: 'You moved fast across releases, testing frontier models and adapting as the landscape shifted.',
   },
   deepReasoner: {
     title: 'Deep Reasoner',
@@ -39,7 +39,15 @@ export const PERSONA_CATALOG: Record<string, { title: string; summary: string }>
   },
   weekendWarrior: {
     title: 'Weekend Warrior',
-    summary: 'Over a third of your AI coding volume happened on Saturdays and Sundays.',
+    summary: 'An outsized share of your AI coding volume happened on Saturdays and Sundays.',
+  },
+  sprintCatalyst: {
+    title: 'Burst Sprinter',
+    summary: 'Massive single-day build bursts towered over your daily average during key shipping pushes.',
+  },
+  dailyDriver: {
+    title: 'Daily Driver',
+    summary: 'You showed up across most of the calendar year, making AI coding part of your daily workflow.',
   },
   focusedCraftsman: {
     title: 'Focused Craftsman',
@@ -73,24 +81,87 @@ export function inferProvider(modelName: string): string {
 export function derivePersona(params: {
   totalTokens: number;
   longestStreakDays: number;
+  activeDays?: number;
   cacheHitRate: number;
   distinctClients: number;
   distinctModels: number;
   weekendShare: number;
   reasoningShare: number;
+  busiestDayTokens?: number;
+  tokensPerActiveDay?: number;
 }): PersonaInfo {
-  const candidates: string[] = [];
-  if (params.cacheHitRate >= 80) candidates.push('cacheArchitect');
-  if (params.longestStreakDays >= 45) candidates.push('marathonBuilder');
-  if (params.totalTokens >= 10_000_000_000) candidates.push('heavyweightShipper');
-  if (params.distinctClients >= 4) candidates.push('multiAgentOrchestrator');
-  if (params.distinctModels >= 15) candidates.push('modelExplorer');
-  if (params.reasoningShare >= 0.4) candidates.push('deepReasoner');
-  if (params.weekendShare >= 32) candidates.push('weekendWarrior');
-  if (candidates.length === 0) candidates.push('focusedCraftsman');
+  const activeDays = params.activeDays ?? 0;
+  const busiestDayTokens = params.busiestDayTokens ?? 0;
+  const tokensPerActiveDay = params.tokensPerActiveDay ?? 0;
+  const burstRatio = tokensPerActiveDay > 0 ? busiestDayTokens / tokensPerActiveDay : 0;
 
-  const id = candidates[0];
-  const secondaryIds = candidates.slice(1, 3);
+  const scored: Array<{ id: string; score: number }> = [];
+
+  if (params.longestStreakDays >= 30) {
+    scored.push({
+      id: 'marathonBuilder',
+      score: 38 + 56 * (1 - Math.exp(-(params.longestStreakDays - 30) / 85)),
+    });
+  }
+  if (params.totalTokens >= 5_000_000_000) {
+    const billions = params.totalTokens / 1_000_000_000;
+    scored.push({
+      id: 'heavyweightShipper',
+      score: 36 + 58 * (1 - Math.exp(-(billions - 5) / 28)),
+    });
+  }
+  if (params.distinctClients >= 3) {
+    scored.push({
+      id: 'multiAgentOrchestrator',
+      score: 40 + 52 * (1 - Math.exp(-(params.distinctClients - 3) / 4)),
+    });
+  }
+  if (params.distinctModels >= 12) {
+    scored.push({
+      id: 'modelExplorer',
+      score: 38 + 54 * (1 - Math.exp(-(params.distinctModels - 12) / 18)),
+    });
+  }
+  if (params.reasoningShare >= 0.18) {
+    scored.push({
+      id: 'deepReasoner',
+      score: 42 + 52 * (1 - Math.exp(-(params.reasoningShare - 0.18) / 0.22)),
+    });
+  }
+  if (params.weekendShare >= 28) {
+    scored.push({
+      id: 'weekendWarrior',
+      score: 42 + 52 * (1 - Math.exp(-(params.weekendShare - 28) / 14)),
+    });
+  }
+  if (activeDays >= 10 && burstRatio >= 6) {
+    scored.push({
+      id: 'sprintCatalyst',
+      score: 38 + 52 * (1 - Math.exp(-(burstRatio - 6) / 6)),
+    });
+  }
+  if (activeDays >= 120) {
+    scored.push({
+      id: 'dailyDriver',
+      score: 34 + 44 * (1 - Math.exp(-(activeDays - 120) / 110)),
+    });
+  }
+  if (params.cacheHitRate >= 93) {
+    scored.push({
+      id: 'cacheArchitect',
+      score: 30 + 42 * (1 - Math.exp(-(params.cacheHitRate - 93) / 3.5)),
+    });
+  }
+  if (params.distinctModels > 0 && params.distinctModels <= 5 && activeDays >= 20) {
+    scored.push({
+      id: 'focusedCraftsman',
+      score: 42 + Math.min(20, activeDays / 10),
+    });
+  }
+
+  scored.sort((a, b) => b.score - a.score);
+  const id = scored[0]?.id ?? 'focusedCraftsman';
+  const secondaryIds = scored.slice(1, 3).map((item) => item.id);
   const meta = resolvePersonaMeta(id);
   return {
     id,
@@ -623,11 +694,14 @@ export function buildReportFromDailyInputs(params: {
   const persona = derivePersona({
     totalTokens: effectiveTotalTokens,
     longestStreakDays: longestStreak.days,
+    activeDays: effActiveDays,
     cacheHitRate,
     distinctClients: clients.length,
     distinctModels: models.length,
     weekendShare,
     reasoningShare: effectiveTotalTokens > 0 ? effReasoning / effectiveTotalTokens : 0,
+    busiestDayTokens: busiestDay.tokens,
+    tokensPerActiveDay: effActiveDays > 0 ? effectiveTotalTokens / effActiveDays : 0,
   });
 
   return {
@@ -706,7 +780,31 @@ export function buildReportFromDailyInputs(params: {
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function normalizeTokensWrappedPayload(raw: any): YearWallReport {
-  const personaMeta = resolvePersonaMeta(raw?.persona?.id ?? 'cacheArchitect');
+  const totalTokens = raw.totals?.totalTokens ?? 0;
+  const reasoningTokens = raw.totals?.reasoningTokens ?? 0;
+  const activeDays = raw.totals?.activeDays ?? 0;
+  const distinctClients = raw.totals?.distinctClients ?? raw.clients?.length ?? 0;
+  const distinctModels = raw.totals?.distinctModels ?? raw.models?.length ?? 0;
+  const longestStreakDays = raw.longestStreak?.days ?? 0;
+  const cacheHitRate = raw.cache?.cacheHitRate ?? 0;
+  const weekendShare = raw.weekendShare ?? 0;
+  const busiestDayTokens = raw.busiestDay?.tokens ?? 0;
+  const tokensPerActiveDay =
+    raw.averages?.tokensPerActiveDay ?? (activeDays > 0 ? totalTokens / activeDays : 0);
+
+  const persona = derivePersona({
+    totalTokens,
+    longestStreakDays,
+    activeDays,
+    cacheHitRate,
+    distinctClients,
+    distinctModels,
+    weekendShare,
+    reasoningShare: totalTokens > 0 ? reasoningTokens / totalTokens : 0,
+    busiestDayTokens,
+    tokensPerActiveDay,
+  });
+
   return {
     source: 'tokens',
     sourceLabel: 'tokens.ci',
@@ -774,12 +872,7 @@ export function normalizeTokensWrappedPayload(raw: any): YearWallReport {
     models: raw.models ?? [],
     clients: raw.clients ?? [],
     providers: raw.providers ?? [],
-    persona: {
-      id: raw.persona?.id ?? 'focusedCraftsman',
-      title: personaMeta.title,
-      summary: personaMeta.summary,
-      secondaryIds: raw.persona?.secondaryIds ?? [],
-    },
+    persona,
   };
 }
 
