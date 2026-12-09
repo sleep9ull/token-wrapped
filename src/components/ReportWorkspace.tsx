@@ -46,36 +46,64 @@ function resolveInitialTheme(): WallThemeId {
 
 function buildShareCopy(
   dest: ShareDestinationId,
-  report: YearWallReport
+  report: YearWallReport,
+  shareUrl: string,
+  isRemote: boolean
 ): string {
-  const targetUrl = 'https://token-wrapped.com';
+  const homeUrl = 'https://token-wrapped.com';
 
   switch (dest) {
     case 'x':
-      return [
-        `Just unwrapped my ${report.year} in AI tokens.`,
-        'Every late-night prompt, streak, and favorite model — mapped into one wall.',
-        '',
-        'Get yours ↓',
-        targetUrl,
-      ].join('\n');
+      return isRemote
+        ? [
+            `Just unwrapped my ${report.year} in AI tokens.`,
+            'Every late-night prompt, streak, and favorite model — mapped into one wall.',
+            '',
+            `Wrap yours: ${homeUrl}`,
+            '',
+            'My wall ↓',
+            shareUrl,
+          ].join('\n')
+        : [
+            `Just unwrapped my ${report.year} in AI tokens.`,
+            'Every late-night prompt, streak, and favorite model — mapped into one wall.',
+            '',
+            'Get yours ↓',
+            homeUrl,
+          ].join('\n');
     case 'linkedin':
-      return [
-        `Wrapped up my ${report.year} AI coding year.`,
-        'It’s wild seeing a whole year of prompts, models, and building cadence distilled into a single architectural wall.',
-        '',
-        'Generate your own Year Wall:',
-        targetUrl,
-      ].join('\n');
+      return isRemote
+        ? [
+            `Wrapped up my ${report.year} AI coding year.`,
+            'It’s wild seeing a whole year of prompts, models, and building cadence distilled into a single architectural wall.',
+            '',
+            `Generate yours: ${homeUrl}`,
+            `My Year Wall: ${shareUrl}`,
+          ].join('\n')
+        : [
+            `Wrapped up my ${report.year} AI coding year.`,
+            'It’s wild seeing a whole year of prompts, models, and building cadence distilled into a single architectural wall.',
+            '',
+            'Generate your own Year Wall:',
+            homeUrl,
+          ].join('\n');
     case 'threads':
-      return `Unwrapped my ${report.year} in AI tokens — here’s what a full year of building with AI actually looks like.\n\nTry yours: ${targetUrl}`;
+      return isRemote
+        ? `Unwrapped my ${report.year} in AI tokens — here’s what a full year of building with AI actually looks like.\n\nTry yours: ${homeUrl}\nMy wall: ${shareUrl}`
+        : `Unwrapped my ${report.year} in AI tokens — here’s what a full year of building with AI actually looks like.\n\nTry yours: ${homeUrl}`;
     case 'bluesky':
-      return `My ${report.year} AI coding year, unwrapped. Every prompt, model shift, and streak in one wall.\n\nWrap yours: ${targetUrl}`;
+      return isRemote
+        ? `My ${report.year} AI coding year, unwrapped. Every prompt, model shift, and streak in one wall.\n\nWrap yours: ${homeUrl}\nMy wall: ${shareUrl}`
+        : `My ${report.year} AI coding year, unwrapped. Every prompt, model shift, and streak in one wall.\n\nWrap yours: ${homeUrl}`;
     case 'reddit':
-      return `Unwrapped my ${report.year} AI coding year into a Year Wall — models, cadence, and daily activity in one snapshot.\n\nGenerate yours here: ${targetUrl}`;
+      return isRemote
+        ? `Unwrapped my ${report.year} AI coding year into a Year Wall — models, cadence, and daily activity in one snapshot.\n\nGenerate yours: ${homeUrl}\nMy wall: ${shareUrl}`
+        : `Unwrapped my ${report.year} AI coding year into a Year Wall — models, cadence, and daily activity in one snapshot.\n\nGenerate yours here: ${homeUrl}`;
     case 'general':
     default:
-      return `My ${report.year} AI year, unwrapped — wrap yours:\n${targetUrl}`;
+      return isRemote
+        ? `My ${report.year} AI year, unwrapped.\n\nWrap yours: ${homeUrl}\nMy wall: ${shareUrl}`
+        : `My ${report.year} AI year, unwrapped — wrap yours:\n${homeUrl}`;
   }
 }
 
@@ -436,7 +464,7 @@ export function ReportWorkspace({
                         onClick={() =>
                           handleCopy(
                             dest.id,
-                            buildShareCopy(dest.id, report),
+                            buildShareCopy(dest.id, report, shareUrl, isRemote),
                             `Copied for ${dest.label}`
                           )
                         }
