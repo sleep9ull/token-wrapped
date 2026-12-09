@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import demoRaw from './data/demo-sleep9ull.json';
 import { copy } from './i18n';
+import { decodeLocalPayloadToken, isLikelyGithubHandle } from './shared/localPayload';
 import { normalizeTokensWrappedPayload } from './shared/normalize';
 import type { CommunityWallStats, DataSourceId, YearWallReport } from './shared/schema';
 import { CommunityWall } from './components/CommunityWall';
@@ -100,9 +101,28 @@ export function App() {
     [fetchCommunityStats]
   );
 
-  // Sync with initial URL (/demo or /u/:source/:username) and popstate
+  // Sync with initial URL (/demo, /u/:source/:username, #local=tw1...) and popstate / hashchange
   useEffect(() => {
-    const syncFromLocation = () => {
+    const decodeHashIfPresent = async (): Promise<boolean> => {
+      const hash = window.location.hash;
+      if (!hash.startsWith('#local=')) return false;
+      setLoading(true);
+      setError(null);
+      try {
+        const report = await decodeLocalPayloadToken(hash);
+        setActiveReport(report);
+        window.history.replaceState(null, '', '/');
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Unable to decode local report');
+        setActiveReport(null);
+      } finally {
+        setLoading(false);
+      }
+      return true;
+    };
+
+    const syncFromLocation = async () => {
+      if (await decodeHashIfPresent()) return;
       if (window.location.pathname === '/demo') {
         setActiveReport(demoReport);
         return;
@@ -117,9 +137,16 @@ export function App() {
       }
     };
 
-    syncFromLocation();
-    window.addEventListener('popstate', syncFromLocation);
-    return () => window.removeEventListener('popstate', syncFromLocation);
+    void syncFromLocation();
+    const onPopOrHash = () => {
+      void syncFromLocation();
+    };
+    window.addEventListener('popstate', onPopOrHash);
+    window.addEventListener('hashchange', onPopOrHash);
+    return () => {
+      window.removeEventListener('popstate', onPopOrHash);
+      window.removeEventListener('hashchange', onPopOrHash);
+    };
   }, [demoReport, loadRemoteUser]);
 
   const handleBackHome = () => {
@@ -141,6 +168,25 @@ export function App() {
       );
     }
   };
+
+  const handleUpdateLocalHandle = useCallback((nextHandle: string) => {
+    const clean = nextHandle.trim().replace(/^@/, '') || 'local';
+    const useGithub = isLikelyGithubHandle(clean);
+    setActiveReport((prev) => {
+      if (!prev || prev.source !== 'local') return prev;
+      return {
+        ...prev,
+        user: {
+          ...prev.user,
+          username: clean,
+          displayName: clean,
+          avatarUrl: useGithub
+            ? `https://github.com/${encodeURIComponent(clean)}.png?size=240`
+            : null,
+        },
+      };
+    });
+  }, []);
 
   return (
     <div className="sheet">
@@ -178,6 +224,11 @@ export function App() {
             report={activeReport}
             onBackHome={handleBackHome}
             refreshing={loading}
+            onUpdateLocalHandle={
+              activeReport.source === 'local' && !activeReport.isDemo
+                ? handleUpdateLocalHandle
+                : undefined
+            }
             onRefreshRemote={
               !activeReport.isDemo &&
               (activeReport.source === 'tokens' ||

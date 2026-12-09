@@ -83,6 +83,7 @@ interface ReportWorkspaceProps {
   report: YearWallReport;
   onBackHome: () => void;
   onRefreshRemote?: () => Promise<void>;
+  onUpdateLocalHandle?: (handle: string) => void;
   refreshing?: boolean;
 }
 
@@ -90,6 +91,7 @@ export function ReportWorkspace({
   report,
   onBackHome,
   onRefreshRemote,
+  onUpdateLocalHandle,
   refreshing = false,
 }: ReportWorkspaceProps) {
   const t = copy;
@@ -103,6 +105,8 @@ export function ReportWorkspace({
   const [exportBusy, setExportBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [copiedFlag, setCopiedFlag] = useState<ShareDestinationId | 'md' | 'html' | null>(null);
+  const [editingHandle, setEditingHandle] = useState(false);
+  const [handleDraft, setHandleDraft] = useState(report.user.username);
 
   const exportCardRef = useRef<HTMLDivElement>(null);
 
@@ -224,6 +228,53 @@ export function ReportWorkspace({
               </>
             )}
           </span>
+
+          {report.source === 'local' && !report.isDemo && onUpdateLocalHandle && (
+            editingHandle ? (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  onUpdateLocalHandle(handleDraft);
+                  setEditingHandle(false);
+                }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}
+              >
+                <input
+                  type="text"
+                  className="tw-input"
+                  value={handleDraft}
+                  onChange={(e) => setHandleDraft(e.target.value)}
+                  placeholder="handle"
+                  autoFocus
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  style={{ height: 30, width: 148, padding: '0 8px', fontSize: 12 }}
+                />
+                <button type="submit" className="essay-control essay-control-btn">
+                  Apply
+                </button>
+                <button
+                  type="button"
+                  className="essay-control essay-control-btn"
+                  onClick={() => setEditingHandle(false)}
+                >
+                  Cancel
+                </button>
+              </form>
+            ) : (
+              <button
+                type="button"
+                className="essay-control essay-control-btn"
+                onClick={() => {
+                  setHandleDraft(report.user.username);
+                  setEditingHandle(true);
+                }}
+              >
+                Edit @handle
+              </button>
+            )
+          )}
 
           {isRemote && onRefreshRemote && (
             <button
@@ -441,7 +492,7 @@ export function ReportWorkspace({
               <div style={{ fontSize: 13.5, color: 'var(--muted)' }}>
                 {report.isDemo
                   ? 'Preview demo shows sample data only — wrap your own handle to get a live share link & embeddable SVG badge.'
-                  : t.magpieNoEmbed}
+                  : t.localNoEmbed}
               </div>
             )}
           </section>

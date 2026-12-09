@@ -13,20 +13,9 @@ export const copy = {
   demoTitle: 'Preview: 2026 AI Token Year Wall',
   demoCta: 'Inspect full interactive wall →',
   quickSamples: 'Live example:',
-  magpiePanelTitle: 'Magpie integration (browser-only, with your consent)',
-  magpiePanelSub:
-    'Your Magpie gateway data and exported files are parsed strictly inside this browser tab. Nothing is uploaded to any server.',
-  consentLabel:
-    'I consent to reading my local Magpie gateway or exported Magpie usage file inside this browser tab.',
-  magpieGatewayTitle: 'Option A — Connect Local Magpie Gateway',
-  magpieGatewayHint:
-    'Requires adding this site in Magpie → Settings → Network and sharing → Web pages, plus a read-only gateway key.',
-  connectMagpie: 'Connect Magpie →',
-  magpieFileTitle: 'Option B — Import Magpie Export (Zero-Config, Exact Daily Heatmap)',
-  magpieFileHint:
-    'Export full 2026 history via CLI (recommended, includes exact daily timestamps & cost), or pick ~/.config/magpie/usage.jsonl / Magpie JSON.',
-  chooseMagpieFile: 'Select Magpie .csv / .jsonl / .json',
-  parsePasted: 'Generate from Pasted Magpie JSON / CSV →',
+  localPanelTitle: '100% local · Logs stay on your machine',
+  localPanelSub:
+    'Run the CLI on desktop to scan local coding agent logs and open your Year Wall directly via URL #hash — nothing is uploaded.',
   modeWall: 'Year Wall',
   modeTelemetry: 'Full Telemetry',
   newHandle: '← Switch user',
@@ -42,8 +31,8 @@ export const copy = {
   embedKicker: 'Embed in GitHub README & sites',
   copyMd: 'Copy Markdown',
   copyHtml: 'Copy <img> HTML',
-  magpieNoEmbed:
-    'Magpie reports stay private in your browser and have no remote server SVG URL. Use Download PNG above to save and share.',
+  localNoEmbed:
+    'Local reports stay private in your browser and have no remote URL. Use Download PNG above to save and share.',
   footerNote:
     'Turn your yearly AI coding token usage into a shareable Year Wall.',
 } as const;
