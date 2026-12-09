@@ -225,19 +225,27 @@ const SLIDES: SlideSpec[] = [
               color: '#111827',
               marginTop: 8,
               transformOrigin: 'left center',
+              whiteSpace: 'nowrap',
+              fontVariantNumeric: 'tabular-nums',
             }}
           >
             <CountUp value={report.totals.totalTokens} format={formatTokens} durationMs={1350} delayMs={160} />
           </motion.div>
 
           <motion.div
+            className="tw-story-inline-meta"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.42, ease: EASE_OUT }}
             style={{ fontFamily: FONT_MONO, fontSize: 13, color: '#00A7C7', marginTop: 10 }}
           >
-            ~<CountUp value={report.scale.equivalentNovels} format={formatInt} durationMs={1200} delayMs={420} /> NOVELS OF OUTPUT ·{' '}
-            <CountUp value={report.totals.distinctModels} format={formatInt} durationMs={900} delayMs={460} /> MODELS USED
+            <span className="tw-story-inline-item">
+              ~<CountUp value={report.scale.equivalentNovels} format={formatInt} durationMs={1200} delayMs={420} /> NOVELS OF OUTPUT
+            </span>
+            <span className="tw-story-inline-sep" aria-hidden="true">·</span>
+            <span className="tw-story-inline-item">
+              <CountUp value={report.totals.distinctModels} format={formatInt} durationMs={900} delayMs={460} /> MODELS USED
+            </span>
           </motion.div>
         </div>
 
@@ -552,6 +560,8 @@ const SLIDES: SlideSpec[] = [
                 color: '#C4E817',
                 marginTop: 8,
                 transformOrigin: 'left center',
+                whiteSpace: 'nowrap',
+                fontVariantNumeric: 'tabular-nums',
               }}
             >
               <CountUp
@@ -604,15 +614,19 @@ const SLIDES: SlideSpec[] = [
               </div>
 
               <motion.div
+                className="tw-story-inline-meta"
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45, delay: 0.5, ease: EASE_OUT }}
                 style={{ fontFamily: FONT_MONO, fontSize: 13, marginTop: 10 }}
               >
-                <CountUp value={report.averages.costPerActiveDay} format={formatCostFull} durationMs={1050} delayMs={380} />{' '}
-                / ACTIVE DAY ·{' '}
-                <CountUp value={costPerActiveMonth} format={formatCostFull} durationMs={1050} delayMs={420} />{' '}
-                / ACTIVE MONTH
+                <span className="tw-story-inline-item">
+                  <CountUp value={report.averages.costPerActiveDay} format={formatCostFull} durationMs={1050} delayMs={380} /> / ACTIVE DAY
+                </span>
+                <span className="tw-story-inline-sep" aria-hidden="true">·</span>
+                <span className="tw-story-inline-item">
+                  <CountUp value={costPerActiveMonth} format={formatCostFull} durationMs={1050} delayMs={420} /> / ACTIVE MONTH
+                </span>
               </motion.div>
             </div>
           </div>
