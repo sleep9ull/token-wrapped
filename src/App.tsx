@@ -81,6 +81,7 @@ export function App() {
   const [communityStats, setCommunityStats] = useState<CommunityWallStats | null>(null);
   const [communityLoading, setCommunityLoading] = useState(true);
   const recordedLocalHashesRef = useRef<Set<string>>(new Set());
+  const mainRef = useRef<HTMLElement>(null);
 
   const t = copy;
 
@@ -212,7 +213,25 @@ export function App() {
     setActiveReport(null);
     setError(null);
     window.history.pushState(null, '', '/');
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
+
+  const hasActiveReport = activeReport !== null;
+
+  useEffect(() => {
+    if (!hasActiveReport) return;
+    const isMobile = window.matchMedia('(max-width: 760px)').matches;
+    const rafId = window.requestAnimationFrame(() => {
+      if (isMobile && mainRef.current) {
+        const rect = mainRef.current.getBoundingClientRect();
+        const targetTop = Math.max(0, window.scrollY + rect.top - 8);
+        window.scrollTo({ top: targetTop, behavior: 'auto' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [hasActiveReport, reportKey]);
 
   useEffect(() => {
     const origin = 'https://token-wrapped.com';
@@ -308,7 +327,7 @@ export function App() {
         </span>
       </header>
 
-      <main className="sheet-main">
+      <main ref={mainRef} className="sheet-main">
         {activeReport ? (
           <ReportWorkspace
             key={reportKey}
