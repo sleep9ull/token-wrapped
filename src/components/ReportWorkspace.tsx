@@ -46,11 +46,9 @@ function resolveInitialTheme(): WallThemeId {
 
 function buildShareCopy(
   dest: ShareDestinationId,
-  report: YearWallReport,
-  shareUrl: string,
-  isRemote: boolean
+  report: YearWallReport
 ): string {
-  const targetUrl = isRemote ? shareUrl : 'https://token-wrapped.com';
+  const targetUrl = 'https://token-wrapped.com';
 
   switch (dest) {
     case 'x':
@@ -77,7 +75,7 @@ function buildShareCopy(
       return `Unwrapped my ${report.year} AI coding year into a Year Wall — models, cadence, and daily activity in one snapshot.\n\nGenerate yours here: ${targetUrl}`;
     case 'general':
     default:
-      return `My ${report.year} AI year, unwrapped — see the full Year Wall and wrap yours:\n${targetUrl}`;
+      return `My ${report.year} AI year, unwrapped — wrap yours:\n${targetUrl}`;
   }
 }
 
@@ -438,7 +436,7 @@ export function ReportWorkspace({
                         onClick={() =>
                           handleCopy(
                             dest.id,
-                            buildShareCopy(dest.id, report, shareUrl, isRemote),
+                            buildShareCopy(dest.id, report),
                             `Copied for ${dest.label}`
                           )
                         }
