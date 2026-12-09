@@ -206,7 +206,7 @@ export function LandingGenerator({
             onReportReady={onReportReady}
           />
         ) : (
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <form onSubmit={handleSubmit} autoComplete="off" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div style={{ fontFamily: FONT_MONO, fontSize: '0.72rem', letterSpacing: '0.1em', color: 'var(--muted)', textTransform: 'uppercase' }}>
               {t.handleLabel}
             </div>
@@ -230,14 +230,21 @@ export function LandingGenerator({
                   @
                 </span>
                 <input
-                  type="text"
+                  type="search"
+                  name="tw_handle_query"
                   className="tw-input"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder={t.usernamePlaceholder}
+                  autoComplete="off"
                   autoCapitalize="off"
                   autoCorrect="off"
                   spellCheck={false}
+                  enterKeyHint="go"
+                  data-1p-ignore="true"
+                  data-lpignore="true"
+                  data-bwignore="true"
+                  data-form-type="other"
                   style={{ flex: 1, minWidth: 0 }}
                 />
               </div>

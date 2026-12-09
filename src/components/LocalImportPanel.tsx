@@ -108,14 +108,20 @@ export function LocalImportPanel({
         </label>
         <input
           id="tw-local-handle"
-          type="text"
+          type="search"
+          name="tw_local_handle_query"
           className="tw-input"
           value={labelName}
           onChange={(e) => setLabelName(e.target.value)}
           placeholder="auto from git"
+          autoComplete="off"
           autoCapitalize="off"
           autoCorrect="off"
           spellCheck={false}
+          data-1p-ignore="true"
+          data-lpignore="true"
+          data-bwignore="true"
+          data-form-type="other"
           style={{ height: 38, flex: '1 1 200px', maxWidth: 280 }}
         />
       </div>

@@ -274,6 +274,7 @@ export function ReportWorkspace({
           {report.source === 'local' && !report.isDemo && onUpdateLocalHandle && (
             editingHandle ? (
               <form
+                autoComplete="off"
                 onSubmit={(e) => {
                   e.preventDefault();
                   onUpdateLocalHandle(handleDraft);
@@ -282,15 +283,21 @@ export function ReportWorkspace({
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}
               >
                 <input
-                  type="text"
+                  type="search"
+                  name="tw_edit_handle_query"
                   className="tw-input"
                   value={handleDraft}
                   onChange={(e) => setHandleDraft(e.target.value)}
                   placeholder="handle"
                   autoFocus
+                  autoComplete="off"
                   autoCapitalize="off"
                   autoCorrect="off"
                   spellCheck={false}
+                  data-1p-ignore="true"
+                  data-lpignore="true"
+                  data-bwignore="true"
+                  data-form-type="other"
                   style={{ height: 30, width: 148, padding: '0 8px', fontSize: 12 }}
                 />
                 <button type="submit" className="essay-control essay-control-btn">

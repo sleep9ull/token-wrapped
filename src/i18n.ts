@@ -6,7 +6,7 @@ export const copy = {
     'Turn a full year of AI coding tokens, streaks, and favorite models into one architectural Year Wall — ready to download, share, or embed.',
   sourceLabel: '/ 01 Choose Data Source',
   handleLabel: '/ 02 Enter Handle & Year',
-  usernamePlaceholder: 'username (e.g. sleep9ull)',
+  usernamePlaceholder: 'e.g. sleep9ull',
   generateBtn: 'Start Wrapping →',
   loadingBtn: 'Fetching public telemetry...',
   demoKicker: '/ Live Specimen',
