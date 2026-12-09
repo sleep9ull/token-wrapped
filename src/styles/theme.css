@@ -982,6 +982,133 @@ select:focus-visible {
   }
 }
 
+/* ── Year Wall architectural drafting reveal animation ── */
+@keyframes tw-draft-sheet {
+  0% {
+    opacity: 0;
+    transform: scale(0.988);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes tw-draft-scan {
+  0% {
+    top: -2%;
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.72;
+  }
+  85% {
+    opacity: 0.55;
+  }
+  100% {
+    top: 103%;
+    opacity: 0;
+  }
+}
+
+@keyframes tw-draft-wipe {
+  0% {
+    opacity: 0;
+    clip-path: inset(-2px 100% -2px 0);
+    transform: translateX(-4px);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(-2px 0 -2px 0);
+    transform: translateX(0);
+  }
+}
+
+@keyframes tw-draft-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tw-draft-bar-y {
+  0% {
+    transform: scaleY(0);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes tw-draft-cell {
+  0% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.tw-draft-sheet {
+  animation: tw-draft-sheet 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tw-draft-scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  pointer-events: none;
+  z-index: 20;
+  animation: tw-draft-scan 920ms cubic-bezier(0.32, 0.08, 0.24, 1) 40ms both;
+}
+
+.tw-draft-wipe {
+  animation: tw-draft-wipe 380ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
+}
+
+.tw-draft-rise {
+  animation: tw-draft-rise 360ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
+}
+
+.tw-draft-bar-y {
+  transform-origin: bottom center;
+  animation: tw-draft-bar-y 420ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
+}
+
+.tw-draft-cell {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tw-draft-cell 240ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tw-draft-sheet,
+  .tw-draft-wipe,
+  .tw-draft-rise,
+  .tw-draft-bar-y,
+  .tw-draft-cell {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+
+  .tw-draft-scanline {
+    display: none !important;
+  }
+}
+
 @media (max-width: 360px) {
   .tw-seg-icon {
     display: none;

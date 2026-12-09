@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { type CSSProperties, useMemo, useState } from 'react';
 import type { YearWallReport } from '../shared/schema';
 import {
   buildYearWallGrid,
@@ -16,6 +16,8 @@ interface TokenWallSvgProps {
   gap?: number;
   interactive?: boolean;
   fluid?: boolean;
+  animate?: boolean;
+  animateBaseDelayMs?: number;
 }
 
 export function TokenWallSvg({
@@ -25,6 +27,8 @@ export function TokenWallSvg({
   gap = 2.6,
   interactive = false,
   fluid = false,
+  animate = false,
+  animateBaseDelayMs = 180,
 }: TokenWallSvgProps) {
   const cells = useMemo(() => buildYearWallGrid(report), [report]);
   const [hovered, setHovered] = useState<WallCell | null>(null);
@@ -52,8 +56,10 @@ export function TokenWallSvg({
       >
         {cells.map((cell, idx) => {
           if (!cell.date) return null;
-          const x = Math.floor(idx / 7) * (cellSize + gap);
-          const y = (idx % 7) * (cellSize + gap);
+          const col = Math.floor(idx / 7);
+          const row = idx % 7;
+          const x = col * (cellSize + gap);
+          const y = row * (cellSize + gap);
           const isHot = interactive && hovered?.date && hovered.date === cell.date;
           const fill = theme.levels[cell.level] ?? theme.levels[0];
 
@@ -67,7 +73,13 @@ export function TokenWallSvg({
               fill={fill}
               stroke={isHot ? theme.highlight : 'none'}
               strokeWidth={isHot ? 1.5 : 0}
-              style={{ cursor: interactive ? 'crosshair' : undefined }}
+              className={animate ? 'tw-draft-cell' : undefined}
+              style={{
+                cursor: interactive ? 'crosshair' : undefined,
+                ...(animate
+                  ? ({ '--d': `${animateBaseDelayMs + col * 10 + row * 12}ms` } as CSSProperties)
+                  : {}),
+              }}
               onMouseEnter={interactive ? () => setHovered(cell) : undefined}
               onMouseLeave={interactive ? () => setHovered(null) : undefined}
             />

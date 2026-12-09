@@ -345,9 +345,9 @@ export function LandingGenerator({
             background={WALL_THEMES.sheet.bg}
           >
             {isMobile ? (
-              <TerminalBlueprint report={demoReport} theme={WALL_THEMES.sheet} />
+              <TerminalBlueprint report={demoReport} theme={WALL_THEMES.sheet} animate />
             ) : (
-              <MonographWall report={demoReport} theme={WALL_THEMES.sheet} />
+              <MonographWall report={demoReport} theme={WALL_THEMES.sheet} animate />
             )}
           </ResponsiveCardFrame>
         </div>

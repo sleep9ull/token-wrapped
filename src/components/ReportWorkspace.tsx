@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { domToBlob } from 'modern-screenshot';
 import {
   BarChart3,
@@ -137,6 +137,20 @@ export function ReportWorkspace({
   const [handleDraft, setHandleDraft] = useState(report.user.username);
 
   const exportCardRef = useRef<HTMLDivElement>(null);
+  const [draftTick, setDraftTick] = useState(0);
+  const prevReportRef = useRef(report);
+  const prevRefreshingRef = useRef(refreshing);
+
+  useEffect(() => {
+    const wasRefreshing = prevRefreshingRef.current;
+    prevRefreshingRef.current = refreshing;
+    const reportChanged = prevReportRef.current !== report;
+    prevReportRef.current = report;
+
+    if (reportChanged || (wasRefreshing && !refreshing)) {
+      setDraftTick((tick) => tick + 1);
+    }
+  }, [report, refreshing]);
 
   const activeLayout = CARD_LAYOUTS.find((l) => l.id === layoutId) ?? CARD_LAYOUTS[0];
   const activeTheme = WALL_THEME_LIST.find((th) => th.id === themeId) ?? WALL_THEME_LIST[0];
@@ -426,7 +440,12 @@ export function ReportWorkspace({
             height={activeLayout.height}
             background={activeTheme.bg}
           >
-            <CardComp report={report} theme={activeTheme} />
+            <CardComp
+              key={`${layoutId}-${themeId}-${draftTick}`}
+              report={report}
+              theme={activeTheme}
+              animate
+            />
           </ResponsiveCardFrame>
 
           {/* Action & Direct Share Bar */}

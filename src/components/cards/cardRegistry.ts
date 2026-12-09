@@ -7,6 +7,7 @@ import { PORTRAIT_H, PORTRAIT_W, TerminalBlueprint } from './TerminalBlueprint';
 export interface CardRenderProps {
   report: YearWallReport;
   theme: WallTheme;
+  animate?: boolean;
 }
 
 export type CardLayoutId = 'landscape' | 'portrait';

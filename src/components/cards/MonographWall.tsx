@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { CardRenderProps } from './cardRegistry';
 import {
   buildYearWallGrid,
@@ -20,7 +21,7 @@ import { TokenWallSvg } from '../TokenWallSvg';
 export const MONOGRAPH_W = 960;
 export const MONOGRAPH_H = 600;
 
-export function MonographWall({ report, theme }: CardRenderProps) {
+export function MonographWall({ report, theme, animate = false }: CardRenderProps) {
   const avatarSrc = resolveSafeAvatarSrc(report.user.avatarUrl, report.source, report.user.username);
   const topModels = report.models.slice(0, 4);
   const maxMonthTokens = Math.max(1, ...report.months.map((m) => m.tokens));
@@ -79,8 +80,12 @@ export function MonographWall({ report, theme }: CardRenderProps) {
     },
   ];
 
+  const draftDelay = (ms: number): CSSProperties | undefined =>
+    animate ? ({ '--d': `${ms}ms` } as CSSProperties) : undefined;
+
   return (
     <div
+      className={animate ? 'tw-draft-sheet' : undefined}
       style={{
         width: MONOGRAPH_W,
         height: MONOGRAPH_H,
@@ -104,14 +109,26 @@ export function MonographWall({ report, theme }: CardRenderProps) {
           background: theme.surface,
           border: `1px solid ${theme.line}`,
           position: 'relative',
+          overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
         }}
       >
         <FrameCrosshairs color={theme.plus} />
+        {animate && (
+          <div
+            aria-hidden="true"
+            className="tw-draft-scanline"
+            style={{
+              background: theme.accent,
+              boxShadow: `0 -14px 24px 2px ${theme.accent}`,
+            }}
+          />
+        )}
 
         {/* Row 1: Top Telemetry Header (42px) */}
         <div
+          className={animate ? 'tw-draft-wipe' : undefined}
           style={{
             height: 42,
             padding: '0 22px',
@@ -121,6 +138,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
             justifyContent: 'space-between',
             gap: 16,
             flexShrink: 0,
+            ...draftDelay(40),
           }}
         >
           <div style={{ ...typo.kicker, fontSize: 11, color: theme.muted, whiteSpace: 'nowrap' }}>
@@ -160,6 +178,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
         >
           {/* Identity */}
           <div
+            className={animate ? 'tw-draft-rise' : undefined}
             style={{
               padding: '0 22px',
               borderRight: `1px solid ${theme.line}`,
@@ -167,6 +186,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
               alignItems: 'center',
               gap: 14,
               minWidth: 0,
+              ...draftDelay(90),
             }}
           >
             {report.isDemo ? (
@@ -271,12 +291,14 @@ export function MonographWall({ report, theme }: CardRenderProps) {
 
           {/* KPI 1: Total Tokens */}
           <div
+            className={animate ? 'tw-draft-rise' : undefined}
             style={{
               padding: '16px 20px',
               borderRight: `1px solid ${theme.line}`,
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
+              ...draftDelay(130),
             }}
           >
             <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap' }}>Total Tokens</div>
@@ -296,12 +318,14 @@ export function MonographWall({ report, theme }: CardRenderProps) {
 
           {/* KPI 2: Est Spend */}
           <div
+            className={animate ? 'tw-draft-rise' : undefined}
             style={{
               padding: '16px 20px',
               borderRight: `1px solid ${theme.line}`,
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
+              ...draftDelay(170),
             }}
           >
             <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap' }}>Est. Spend</div>
@@ -321,11 +345,13 @@ export function MonographWall({ report, theme }: CardRenderProps) {
 
           {/* KPI 3: Longest Streak */}
           <div
+            className={animate ? 'tw-draft-rise' : undefined}
             style={{
               padding: '16px 20px',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
+              ...draftDelay(210),
             }}
           >
             <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap' }}>Longest Streak</div>
@@ -355,7 +381,16 @@ export function MonographWall({ report, theme }: CardRenderProps) {
             flexShrink: 0,
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+          <div
+            className={animate ? 'tw-draft-wipe' : undefined}
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 12,
+              ...draftDelay(180),
+            }}
+          >
             <span style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap' }}>
               / {weekCols}-Week Activity Matrix ({formatInt(report.totals.activeDays)} Active Days)
             </span>
@@ -377,7 +412,14 @@ export function MonographWall({ report, theme }: CardRenderProps) {
             </div>
           </div>
 
-          <TokenWallSvg report={report} theme={theme} width={866} gap={2.6} />
+          <TokenWallSvg
+            report={report}
+            theme={theme}
+            width={866}
+            gap={2.6}
+            animate={animate}
+            animateBaseDelayMs={180}
+          />
         </div>
 
         {/* Row 4: 4-Tile Telemetry Strip */}
@@ -393,6 +435,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
           {statTiles.map((tile, idx) => (
             <div
               key={tile.label}
+              className={animate ? 'tw-draft-rise' : undefined}
               style={{
                 padding: '11px 20px',
                 borderRight: idx < statTiles.length - 1 ? `1px solid ${theme.line}` : undefined,
@@ -400,6 +443,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
                 flexDirection: 'column',
                 justifyContent: 'space-between',
                 minWidth: 0,
+                ...draftDelay(420 + idx * 55),
               }}
             >
               <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap' }}>
@@ -463,11 +507,17 @@ export function MonographWall({ report, theme }: CardRenderProps) {
               gap: 10,
             }}
           >
-            <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap' }}>Top Models</div>
+            <div
+              className={animate ? 'tw-draft-wipe' : undefined}
+              style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap', ...draftDelay(530) }}
+            >
+              Top Models
+            </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {topModels.map((m, idx) => (
                 <div
                   key={m.model}
+                  className={animate ? 'tw-draft-wipe' : undefined}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -476,6 +526,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
                     fontFamily: FONT_MONO,
                     fontSize: 12,
                     lineHeight: 1.35,
+                    ...draftDelay(560 + idx * 55),
                   }}
                 >
                   <span
@@ -507,14 +558,17 @@ export function MonographWall({ report, theme }: CardRenderProps) {
               gap: 10,
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <div
+              className={animate ? 'tw-draft-wipe' : undefined}
+              style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, ...draftDelay(560) }}
+            >
               <span style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap' }}>Monthly Rhythm</span>
               <span style={{ ...typo.mono, fontSize: 10.5, color: theme.accent, whiteSpace: 'nowrap', flexShrink: 0 }}>
                 Peak: {peakMonthShort}
               </span>
             </div>
             <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4, flex: 1, minHeight: 68 }}>
-              {report.months.map((m) => {
+              {report.months.map((m, mIdx) => {
                 const h = m.tokens > 0 ? Math.max(4, (m.tokens / maxMonthTokens) * 66) : 3;
                 const isPeak = m.month === report.peakMonth;
                 return (
@@ -531,11 +585,13 @@ export function MonographWall({ report, theme }: CardRenderProps) {
                     }}
                   >
                     <div
+                      className={animate ? 'tw-draft-bar-y' : undefined}
                       style={{
                         width: '100%',
                         height: h,
                         background: isPeak ? theme.accent : theme.ink,
                         opacity: isPeak ? 1 : m.tokens > 0 ? 0.35 : 0.1,
+                        ...draftDelay(580 + mIdx * 28),
                       }}
                     />
                   </div>
@@ -553,25 +609,42 @@ export function MonographWall({ report, theme }: CardRenderProps) {
               gap: 10,
             }}
           >
-            <div style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap' }}>Cache & Cadence</div>
+            <div
+              className={animate ? 'tw-draft-wipe' : undefined}
+              style={{ ...typo.kicker, fontSize: 10, color: theme.muted, whiteSpace: 'nowrap', ...draftDelay(600) }}
+            >
+              Cache & Cadence
+            </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, ...typo.mono, fontSize: 12, lineHeight: 1.35 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+              <div
+                className={animate ? 'tw-draft-wipe' : undefined}
+                style={{ display: 'flex', justifyContent: 'space-between', gap: 8, ...draftDelay(645) }}
+              >
                 <span style={{ color: theme.muted, whiteSpace: 'nowrap', flexShrink: 0 }}>Cache hit</span>
                 <span style={{ color: theme.accent, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>
                   {report.cache.cacheHitRate.toFixed(1)}% ({report.cache.reuseMultiplier.toFixed(1)}×)
                 </span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+              <div
+                className={animate ? 'tw-draft-wipe' : undefined}
+                style={{ display: 'flex', justifyContent: 'space-between', gap: 8, ...draftDelay(690) }}
+              >
                 <span style={{ color: theme.muted, whiteSpace: 'nowrap', flexShrink: 0 }}>Est. saved</span>
                 <span style={{ color: theme.ink, whiteSpace: 'nowrap', flexShrink: 0 }}>{formatCost(report.cache.estimatedSavingsUsd)}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+              <div
+                className={animate ? 'tw-draft-wipe' : undefined}
+                style={{ display: 'flex', justifyContent: 'space-between', gap: 8, ...draftDelay(735) }}
+              >
                 <span style={{ color: theme.muted, whiteSpace: 'nowrap', flexShrink: 0 }}>Peak day</span>
                 <span style={{ color: theme.ink, whiteSpace: 'nowrap', flexShrink: 0 }}>
                   {peakDayShort} ({peakDayShare.toFixed(0)}%)
                 </span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+              <div
+                className={animate ? 'tw-draft-wipe' : undefined}
+                style={{ display: 'flex', justifyContent: 'space-between', gap: 8, ...draftDelay(780) }}
+              >
                 <span style={{ color: theme.muted, whiteSpace: 'nowrap', flexShrink: 0 }}>Lead client</span>
                 <span style={{ color: theme.ink, whiteSpace: 'nowrap', flexShrink: 0 }}>{report.clients[0]?.client ?? '—'}</span>
               </div>
@@ -581,6 +654,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
 
         {/* Row 6: Colophon Footer (34px) */}
         <div
+          className={animate ? 'tw-draft-wipe' : undefined}
           style={{
             height: 34,
             padding: '0 22px',
@@ -592,6 +666,7 @@ export function MonographWall({ report, theme }: CardRenderProps) {
             fontSize: 10.5,
             color: theme.muted,
             flexShrink: 0,
+            ...draftDelay(820),
           }}
         >
           <span style={{ whiteSpace: 'nowrap' }}>

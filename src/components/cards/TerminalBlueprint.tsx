@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { CardRenderProps } from './cardRegistry';
 import {
   FONT_MONO,
@@ -28,6 +29,8 @@ function SchematicBox({
   line,
   isDark,
   surfaceBg,
+  animateClass,
+  delayMs,
 }: {
   label: string;
   value: string;
@@ -37,9 +40,12 @@ function SchematicBox({
   line: string;
   isDark: boolean;
   surfaceBg: string;
+  animateClass?: string;
+  delayMs?: number;
 }) {
   return (
     <div
+      className={animateClass}
       style={{
         flex: 1,
         minWidth: 0,
@@ -52,6 +58,7 @@ function SchematicBox({
         justifyContent: 'space-between',
         height: 58,
         boxSizing: 'border-box',
+        ...(delayMs !== undefined ? ({ '--d': `${delayMs}ms` } as CSSProperties) : {}),
       }}
     >
       <span style={{ ...typo.kicker, fontSize: 8.5, opacity: highlight ? 0.84 : 0.68, whiteSpace: 'nowrap' }}>{label}</span>
@@ -71,10 +78,12 @@ function SchematicBox({
   );
 }
 
-export function TerminalBlueprint({ report, theme }: CardRenderProps) {
+export function TerminalBlueprint({ report, theme, animate = false }: CardRenderProps) {
   const accent = theme.accent;
   const gridLine = theme.isDark ? 'rgba(234,234,234,0.035)' : 'rgba(30,30,30,0.045)';
   const avatarSrc = resolveSafeAvatarSrc(report.user.avatarUrl, report.source, report.user.username);
+  const draftDelay = (ms: number): CSSProperties | undefined =>
+    animate ? ({ '--d': `${ms}ms` } as CSSProperties) : undefined;
 
   const bestMonth = MONTH_NAMES[(report.peakMonth || 1) - 1] ?? '—';
   const bestDay = WEEKDAY_NAMES[report.busiestWeekday] ?? '—';
@@ -115,6 +124,7 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
 
   return (
     <div
+      className={animate ? 'tw-draft-sheet' : undefined}
       style={{
         width: PORTRAIT_W,
         height: PORTRAIT_H,
@@ -136,6 +146,7 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
           padding: '15px 16px 13px',
           boxSizing: 'border-box',
           position: 'relative',
+          overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
@@ -143,9 +154,20 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
         }}
       >
         <FrameCrosshairs color={theme.plus} />
+        {animate && (
+          <div
+            aria-hidden="true"
+            className="tw-draft-scanline"
+            style={{
+              background: accent,
+              boxShadow: `0 -14px 24px 2px ${accent}`,
+            }}
+          />
+        )}
 
         {/* Header */}
         <div
+          className={animate ? 'tw-draft-wipe' : undefined}
           style={{
             minHeight: 28,
             paddingBottom: 9,
@@ -153,6 +175,7 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
+            ...draftDelay(40),
           }}
         >
           {report.isDemo ? (
@@ -199,10 +222,14 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
 
         {/* Hero Statement */}
         <div>
-          <div style={{ ...typo.mono, fontSize: 10.5, lineHeight: 1.2, color: theme.muted }}>
+          <div
+            className={animate ? 'tw-draft-wipe' : undefined}
+            style={{ ...typo.mono, fontSize: 10.5, lineHeight: 1.2, color: theme.muted, ...draftDelay(80) }}
+          >
             THIS YEAR I PROCESSED
           </div>
           <div
+            className={animate ? 'tw-draft-rise' : undefined}
             style={{
               fontFamily: FONT_SANS,
               fontSize: 60,
@@ -212,11 +239,13 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
               color: accent,
               marginTop: 4,
               whiteSpace: 'nowrap',
+              ...draftDelay(120),
             }}
           >
             {formatTokens(report.totals.totalTokens)}
           </div>
           <div
+            className={animate ? 'tw-draft-wipe' : undefined}
             style={{
               fontFamily: FONT_SANS,
               fontSize: 19,
@@ -226,6 +255,7 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
               color: theme.ink,
               marginTop: 5,
               whiteSpace: 'nowrap',
+              ...draftDelay(175),
             }}
           >
             tokens across {formatInt(report.totals.activeDays)} days.
@@ -235,7 +265,7 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
         {/* 5x2 Telemetry Grid + Secondary Models */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
-            {tiles.map((tile) => (
+            {tiles.map((tile, idx) => (
               <SchematicBox
                 key={tile.label}
                 label={tile.label}
@@ -246,12 +276,15 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
                 line={theme.line}
                 isDark={theme.isDark}
                 surfaceBg={theme.bg}
+                animateClass={animate ? 'tw-draft-rise' : undefined}
+                delayMs={animate ? 230 + idx * 35 : undefined}
               />
             ))}
           </div>
 
           {secondary && (
             <div
+              className={animate ? 'tw-draft-wipe' : undefined}
               style={{
                 ...typo.mono,
                 fontSize: 9.5,
@@ -260,6 +293,7 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',
+                ...draftDelay(545),
               }}
             >
               ALSO: {secondary}
@@ -277,7 +311,16 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
             gap: 8,
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+          <div
+            className={animate ? 'tw-draft-wipe' : undefined}
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 8,
+              ...draftDelay(520),
+            }}
+          >
             <span style={{ ...typo.kicker, fontSize: 8.5, color: theme.muted, whiteSpace: 'nowrap' }}>
               / {report.year} ACTIVITY MATRIX
             </span>
@@ -298,8 +341,16 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
               <span style={{ ...typo.mono, fontSize: 8, color: theme.muted, whiteSpace: 'nowrap' }}>MORE</span>
             </div>
           </div>
-          <TokenWallSvg report={report} theme={theme} width={314} gap={1.5} />
+          <TokenWallSvg
+            report={report}
+            theme={theme}
+            width={314}
+            gap={1.5}
+            animate={animate}
+            animateBaseDelayMs={520}
+          />
           <div
+            className={animate ? 'tw-draft-wipe' : undefined}
             style={{
               borderTop: `1px solid ${theme.line}`,
               paddingTop: 7,
@@ -310,6 +361,7 @@ export function TerminalBlueprint({ report, theme }: CardRenderProps) {
               ...typo.mono,
               fontSize: 9.5,
               color: theme.muted,
+              ...draftDelay(840),
             }}
           >
             <span style={{ whiteSpace: 'nowrap' }}>token-wrapped.com</span>
