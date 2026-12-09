@@ -28,6 +28,23 @@ function readPackageVersion(): string {
   }
 }
 
+function normalizeCliUrl(raw: string | undefined): string {
+  const trimmed = (raw || '').trim();
+  if (!/^https?:\/\//i.test(trimmed)) {
+    throw new Error('--url must start with http:// or https://');
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new Error(`Invalid --url value: ${trimmed}`);
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new Error('--url must use http:// or https://');
+  }
+  return trimmed.replace(/\/+$/, '');
+}
+
 function parseArgs(argv: string[]): CliOptions {
   const opts: CliOptions = {
     year: new Date().getFullYear(),
@@ -66,10 +83,9 @@ function parseArgs(argv: string[]): CliOptions {
         opts.year = parsed;
       }
     } else if (a === '--url') {
-      const next = argv[++i];
-      if (next) opts.url = next.replace(/\/+$/, '');
+      opts.url = normalizeCliUrl(argv[++i]);
     } else if (a.startsWith('--url=')) {
-      opts.url = a.slice('--url='.length).replace(/\/+$/, '') || opts.url;
+      opts.url = normalizeCliUrl(a.slice('--url='.length));
     }
   }
 
@@ -146,7 +162,7 @@ USAGE
   npx token-wrapped-cli [options]
 
 OPTIONS
-  --name <handle>   Set card handle & GitHub avatar (default: gh / git config)
+  --name <handle>   Set card handle & GitHub avatar (default: git config user.name)
   --year <YYYY>     Target year (default: current year)
   --no-open         Do not launch browser; print the tw1. code instead
   --copy, -c        Copy the tw1. code to your clipboard

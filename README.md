@@ -144,8 +144,16 @@ Scripts in `package.json`:
 
 ---
 
-## Privacy & Issues
+## Privacy, Data Handling & Disclaimer
 
-- Public trackers (`tokens.ci`, `tokscale.ai`, `viberank.app`) use only telemetry already published on public profiles.
-- Local CLI runs strictly on desktop and encodes aggregated counts into the client-side URL `#local=` hash—prompts, source code, and raw transcripts are never uploaded.
-- Found a bug or want support for another platform? Open an issue at [github.com/sleep9ull/token-wrapped/issues](https://github.com/sleep9ull/token-wrapped/issues).
+- **Zero cookies & zero tracking**: The frontend sets no analytics cookies or third-party trackers.
+- **Public tracker data (`tokens.ci`, `tokscale.ai`, `viberank.app`)**: Uses only telemetry that developers have already published on public profiles. Public lookups store minimal summary metadata (source, handle, display name, avatar URL, aggregate token/cost totals, timestamp) in `WallDirectory` for the Community Wall and `sitemap.xml`. Want a handle removed from the Community Wall / sitemap? Open an issue on GitHub and it will be removed promptly.
+- **Local CLI (`npx token-wrapped-cli`)**: Runs strictly on desktop with zero network requests and never reads prompts, code, API keys, `~/.config/gh/hosts.yml`, `git config user.email`, or OS login usernames. Aggregated token counts are compressed into the client-side `#local=` URL fragment and never uploaded to `token-wrapped.com`.
+- **No affiliation**: `token-wrapped` is an independent open-source project and is not affiliated with or endorsed by Anthropic, OpenAI, Google, GitHub, Cloudflare, tokens.ci, tokscale.ai, or viberank.app. All statistics and estimated API-equivalent costs are informational approximations provided as-is.
+- **Issues & takedown requests**: Found a bug or want support/removal? Open an issue at [github.com/sleep9ull/token-wrapped/issues](https://github.com/sleep9ull/token-wrapped/issues).
+
+---
+
+## License
+
+Licensed under the [MIT License](LICENSE).

@@ -1,6 +1,6 @@
 {
   "name": "token-wrapped-cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Scan local AI coding agent logs and draft an architectural 2026 Year Wall on token-wrapped.com — zero server upload.",
   "type": "module",
   "license": "MIT",
@@ -25,7 +25,8 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=18.0.0"

@@ -168,7 +168,7 @@ export async function decodeLocalPayloadToken(rawInput: string): Promise<YearWal
 
   const cleanUsername = String(payload.u || 'local').trim().replace(/^@/, '') || 'local';
   const displayName = String(payload.n || cleanUsername).trim() || cleanUsername;
-  const useGithubAvatar = payload.g === 1 || isLikelyGithubHandle(cleanUsername);
+  const useGithubAvatar = payload.g === 1;
 
   return buildReportFromDailyInputs({
     source: 'local',
