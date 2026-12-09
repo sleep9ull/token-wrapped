@@ -59,10 +59,10 @@ function buildShareCopy(
             `Just unwrapped my ${report.year} in AI tokens.`,
             'Every late-night prompt, streak, and favorite model — mapped into one wall.',
             '',
+            `Wrap yours: ${homeUrl}`,
+            '',
             'My wall ↓',
             shareUrl,
-            '',
-            `Wrap yours: ${homeUrl}`,
           ].join('\n')
         : [
             `Just unwrapped my ${report.year} in AI tokens.`,

@@ -1,58 +1,109 @@
 # Robots & AI Search Crawler Policy for token-wrapped.com
 # Full LLM-readable documentation: https://token-wrapped.com/llms.txt
 
+User-agent: Twitterbot
+Allow: /
+
+User-agent: facebookexternalhit
+Allow: /
+
+User-agent: LinkedInBot
+Allow: /
+
+User-agent: Discordbot
+Allow: /
+
+User-agent: Slackbot
+Allow: /
+
 User-agent: *
 Allow: /
 Allow: /api/card.png
 Allow: /api/card.svg
-Disallow: /api/
+Disallow: /api/wrapped
+Disallow: /api/community
+Disallow: /api/admin
+Disallow: /api/avatar
+Disallow: /api/health
 
 User-agent: OAI-SearchBot
 Allow: /
 Allow: /api/card.png
 Allow: /api/card.svg
-Disallow: /api/
+Disallow: /api/wrapped
+Disallow: /api/community
+Disallow: /api/admin
+Disallow: /api/avatar
+Disallow: /api/health
 
 User-agent: ChatGPT-User
 Allow: /
 Allow: /api/card.png
 Allow: /api/card.svg
-Disallow: /api/
+Disallow: /api/wrapped
+Disallow: /api/community
+Disallow: /api/admin
+Disallow: /api/avatar
+Disallow: /api/health
 
 User-agent: GPTBot
 Allow: /
 Allow: /api/card.png
 Allow: /api/card.svg
-Disallow: /api/
+Disallow: /api/wrapped
+Disallow: /api/community
+Disallow: /api/admin
+Disallow: /api/avatar
+Disallow: /api/health
 
 User-agent: ClaudeBot
 Allow: /
 Allow: /api/card.png
 Allow: /api/card.svg
-Disallow: /api/
+Disallow: /api/wrapped
+Disallow: /api/community
+Disallow: /api/admin
+Disallow: /api/avatar
+Disallow: /api/health
 
 User-agent: Claude-SearchBot
 Allow: /
 Allow: /api/card.png
 Allow: /api/card.svg
-Disallow: /api/
+Disallow: /api/wrapped
+Disallow: /api/community
+Disallow: /api/admin
+Disallow: /api/avatar
+Disallow: /api/health
 
 User-agent: PerplexityBot
 Allow: /
 Allow: /api/card.png
 Allow: /api/card.svg
-Disallow: /api/
+Disallow: /api/wrapped
+Disallow: /api/community
+Disallow: /api/admin
+Disallow: /api/avatar
+Disallow: /api/health
 
 User-agent: Google-Extended
 Allow: /
 Allow: /api/card.png
 Allow: /api/card.svg
-Disallow: /api/
+Disallow: /api/wrapped
+Disallow: /api/community
+Disallow: /api/admin
+Disallow: /api/avatar
+Disallow: /api/health
 
 User-agent: Applebot-Extended
 Allow: /
 Allow: /api/card.png
 Allow: /api/card.svg
-Disallow: /api/
+Disallow: /api/wrapped
+Disallow: /api/community
+Disallow: /api/admin
+Disallow: /api/avatar
+Disallow: /api/health
 
 Sitemap: https://token-wrapped.com/sitemap.xml

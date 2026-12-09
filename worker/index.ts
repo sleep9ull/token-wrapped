@@ -936,6 +936,7 @@ async function serveDynamicOgSpa(
     username
   )}&year=2026${themeSuffix}&v=2`;
   const canonicalUrl = `${assetOrigin}/u/${source}/${encodeURIComponent(username)}`;
+  const ogPageUrl = `${canonicalUrl}${theme !== 'sheet' ? `?theme=${theme}` : ''}`;
   const altText = `@${username}'s 2026 AI Token Year Wall`;
   const safeUser = escapeXml(username);
   const safeSource = escapeXml(source);
@@ -988,7 +989,7 @@ async function serveDynamicOgSpa(
     })
     .on('meta[property="og:url"]', {
       element(el) {
-        el.setAttribute('content', canonicalUrl);
+        el.setAttribute('content', ogPageUrl);
       },
     })
     .on('meta[property="og:image"]', {
